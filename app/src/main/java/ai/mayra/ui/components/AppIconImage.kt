@@ -11,7 +11,7 @@ import androidx.compose.ui.res.painterResource
 import ai.mayra.R
 
 /**
- * The real launcher icon (Mayra M mark), drawn from its adaptive-icon layers: the graphite background and the M foreground.
+ * The real launcher icon (Mayra logo), drawn from its adaptive-icon layers: the plum background and the logo foreground.
  * Both layers are 108 units with the visible part in the middle 72, so they are scaled 1.5x and clipped to this box.
  * Clip the caller's modifier to the shape you want (rounded square, circle).
  */
