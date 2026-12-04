@@ -18,7 +18,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /*
- * The pets' shared simulation (it was Gemmy's; every pet now runs on it): springs, fling physics, bounce, dizzy,
+ * The pets' shared simulation: springs, fling physics, bounce, dizzy,
  * particles, moods, tricks, wander, sleep, blink, treats and each pet's signature move.
  *
  * Power: full frame rate only while something moves (capped by the user's "while moving" rate), the user's hover rate

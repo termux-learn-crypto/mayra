@@ -1094,8 +1094,8 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                // The floating pet (Gemmy and friends: drag/fling, tap, double-tap, long-press menu; reacts to the
-                                // agent working). Shown after its one-time intro was answered and while on in Settings → Pets.
+                                // The floating pet (drag/fling, tap, double-tap, long-press menu; reacts to the
+                                // agent working). Shown while on in Settings → Pets.
                                 com.mayraa.ui.components.PetOverlay(
                                     prefs = chatViewModel.authPreferences,
                                     agentWorking = chatViewModel.isCurrentChatActivelyRunning,

@@ -80,7 +80,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
- * The floating pet (Gemmy and friends, Settings → Pets): a small cartoon buddy over every screen of the app.
+ * The floating pet (Settings → Pets): a small cartoon buddy over every screen of the app.
  *
  * Drawn entirely with a Compose Canvas: no images, no animation libraries (see ui/components/pet: PetSim is the
  * simulation and its power rules, PetArt and one file per pet the drawing). One frame loop advances it; only the draw
@@ -105,8 +105,7 @@ object PetSession {
 }
 
 /**
- * The app-wide overlay: shows the chosen pet only once the one-time intro was answered (so it never pops up during
- * setup) and while it is on in Settings → Pets.
+ * The app-wide overlay: shows the chosen pet while it is on in Settings → Pets.
  */
 @Composable
 fun PetOverlay(
@@ -114,11 +113,10 @@ fun PetOverlay(
     agentWorking: StateFlow<Boolean>,
     onOpenSettings: () -> Unit
 ) {
-    val enabled by prefs.isGemmyEnabled.collectAsState(initial = false)
-    val introSeen by prefs.hasSeenGemmyIntro.collectAsState(initial = false)
+    val enabled by prefs.isPetEnabled.collectAsState(initial = false)
     val hidden by PetSession.hidden.collectAsState()
     val json by prefs.petSettingsJson.collectAsState(initial = null)
-    if (!enabled || !introSeen || hidden) return
+    if (!enabled || hidden) return
     val raw = json ?: return // not loaded yet: don't flash the default pet first
     val settings = remember(raw) { PetSettings.fromJson(raw) }
     FloatingPet(settings, agentWorking, onOpenSettings)
@@ -403,14 +401,6 @@ fun PetPreview(
     }
 }
 
-/** Gemmy in place, as before (the one-time "Meet Gemmy" dialog). */
-@Composable
-fun GemmyPreview(
-    modifier: Modifier = Modifier,
-    zoom: Float = 1f
-) {
-    PetPreview(PetKind.GEMMY, modifier = modifier, zoom = zoom, showBubble = false)
-}
 
 @Composable
 internal fun MascotSpeechBubble(text: String, small: Boolean = false) {

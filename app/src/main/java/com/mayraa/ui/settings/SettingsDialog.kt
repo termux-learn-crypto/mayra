@@ -380,7 +380,7 @@ fun SettingsDialog(
     var claudePage by remember { mutableStateOf(initialClaudePage ?: com.mayraa.ui.claude.ClaudeSettingsPage.ACCOUNT) }
     // Settings → Language → the texts of this language
     var languageTextsId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(com.mayraa.i18n.LanguageManager.currentId) }
-    var petEditId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(com.mayraa.ui.components.pet.PetKind.GEMMY.id) }
+    var petEditId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(com.mayraa.ui.components.pet.PetKind.KITSU.id) }
     var openCodePage by remember { mutableStateOf(initialOpenCodePage ?: com.mayraa.ui.opencode.OpenCodeSettingsPage.SERVER) }
     LaunchedEffect(initialOpenCodePage) {
         if (initialOpenCodePage != null && openCode != null) {
@@ -1062,7 +1062,7 @@ private fun MainSettingsMenu(
     // Pets row: the chosen pet's name, or Off
     val petContext = LocalContext.current
     val petPrefs = remember(petContext) { com.mayraa.data.preferences.AuthPreferences(petContext) }
-    val petOn by petPrefs.isGemmyEnabled.collectAsState(initial = true)
+    val petOn by petPrefs.isPetEnabled.collectAsState(initial = true)
     val petJson by petPrefs.petSettingsJson.collectAsState(initial = "")
     val petValue = if (!petOn) L.common.off else com.mayraa.ui.components.pet.PetSettings.fromJson(petJson).let { it.look().name(it.kind) }
 

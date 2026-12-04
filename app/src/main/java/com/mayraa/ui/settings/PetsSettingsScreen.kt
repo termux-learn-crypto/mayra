@@ -90,7 +90,7 @@ private class PetPrefsState(val prefs: AuthPreferences, val enabled: Boolean, va
 private fun rememberPetPrefs(): Pair<PetPrefsState, ((PetSettings) -> PetSettings) -> Unit> {
     val context = LocalContext.current
     val prefs = remember(context) { AuthPreferences(context) }
-    val enabled by prefs.isGemmyEnabled.collectAsState(initial = true)
+    val enabled by prefs.isPetEnabled.collectAsState(initial = true)
     val json by prefs.petSettingsJson.collectAsState(initial = null)
     val settings = remember(json) { json?.let { PetSettings.fromJson(it) } }
     val scope = rememberCoroutineScope()
@@ -121,8 +121,7 @@ fun PetsSettingsScreen(onEditPet: (PetKind) -> Unit) {
         Surface(shape = RoundedCornerShape(18.dp), color = cardColor, modifier = Modifier.fillMaxWidth()) {
             val onTogglePet: (Boolean) -> Unit = { on ->
                 scope.launch {
-                    state.prefs.setGemmyEnabled(on)
-                    state.prefs.setHasSeenGemmyIntro(true) // decided here: no need for the intro dialog anymore
+                    state.prefs.setPetEnabled(on)
                 }
                 if (on) PetSession.hidden.value = false
             }

@@ -213,8 +213,8 @@ object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
         val prefs = vm.authPreferences
 
         scope.launch {
-            val chosen = combine(prefs.isGemmyEnabled, prefs.hasSeenGemmyIntro, prefs.petSettingsJson) { on, intro, json ->
-                if (on && intro) PetSettings.fromJson(json).takeIf { it.outside } else null
+            val chosen = combine(prefs.isPetEnabled, prefs.petSettingsJson) { on, json ->
+                if (on) PetSettings.fromJson(json).takeIf { it.outside } else null
             }
             combine(chosen, PetSession.hidden, hiddenOutside, VoiceCallLauncher.appVisible, agentTime) { s, hiddenInApp, hidden, appVisible, agent ->
                 s?.takeIf {

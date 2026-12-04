@@ -132,8 +132,7 @@ class AuthPreferences(private val context: Context) {
         val AGY_BINARY_PATH = stringPreferencesKey("agy_binary_path")
         val CLAUDE_BINARY_PATH = stringPreferencesKey("claude_binary_path")
         val HAS_SEEN_TERMINAL_LAUNCHER_ONBOARDING = androidx.datastore.preferences.core.booleanPreferencesKey("has_seen_terminal_launcher_onboarding")
-        val IS_GEMMY_ENABLED = androidx.datastore.preferences.core.booleanPreferencesKey("is_gemmy_enabled")
-        val HAS_SEEN_GEMMY_INTRO = androidx.datastore.preferences.core.booleanPreferencesKey("has_seen_gemmy_intro")
+        val IS_PET_ENABLED = androidx.datastore.preferences.core.booleanPreferencesKey("is_gemmy_enabled")
         val PET_SETTINGS_JSON = stringPreferencesKey("pet_settings_json")
         val TERMINAL_LAUNCHER_STYLE = stringPreferencesKey("terminal_launcher_style") // "ANTITERM" or "TERMUX"
         val IS_TERMINAL_LAUNCHER_ENABLED = androidx.datastore.preferences.core.booleanPreferencesKey("is_terminal_launcher_enabled")
@@ -1538,18 +1537,11 @@ class AuthPreferences(private val context: Context) {
         context.dataStore.edit { it[HAS_SEEN_TERMINAL_LAUNCHER_ONBOARDING] = seen }
     }
 
-    /** The floating pet (Gemmy and friends): on by default (Settings → Pets). */
-    val isGemmyEnabled: Flow<Boolean> = context.dataStore.data.map { it[IS_GEMMY_ENABLED] ?: true }
+    /** The floating pet: on by default (Settings → Pets). */
+    val isPetEnabled: Flow<Boolean> = context.dataStore.data.map { it[IS_PET_ENABLED] ?: true }
 
-    suspend fun setGemmyEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[IS_GEMMY_ENABLED] = enabled }
-    }
-
-    /** The one-time "Meet Gemmy" dialog was answered; Gemmy only appears after that. */
-    val hasSeenGemmyIntro: Flow<Boolean> = context.dataStore.data.map { it[HAS_SEEN_GEMMY_INTRO] ?: false }
-
-    suspend fun setHasSeenGemmyIntro(seen: Boolean) {
-        context.dataStore.edit { it[HAS_SEEN_GEMMY_INTRO] = seen }
+    suspend fun setPetEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[IS_PET_ENABLED] = enabled }
     }
 
     /** Settings → Pets as JSON (ui.components.pet.PetSettings); "" = all defaults. */

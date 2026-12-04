@@ -5,7 +5,6 @@ import org.json.JSONObject
 
 /** Every pet. [id] is what Settings saves; [emoji] follows its name in "I'm …!", [treatEmoji] is on the menu's Treat chip. */
 enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, val specialEmoji: String) {
-    GEMMY("gemmy", "💜", "⭐", "✨"),
     KITSU("kitsu", "🦊", "🍣", "🔥"),
     FROST("frost", "🐻‍❄️", "🐟", "🪓"),
     BEEP("beep", "🤖", "🔋", "📡"),
@@ -15,7 +14,6 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
     LOTL("lotl", "🦎", "🦐", "🫧");
 
     val displayName: String get() = when (this) {
-        GEMMY -> L.pets.gemmy.name
         KITSU -> L.pets.kitsu.name
         FROST -> L.pets.frost.name
         BEEP -> L.pets.beep.name
@@ -27,7 +25,6 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
 
     /** A few words under the name in the pet grid. */
     val tag: String get() = when (this) {
-        GEMMY -> L.pets.gemmy.tag
         KITSU -> L.pets.kitsu.tag
         FROST -> L.pets.frost.tag
         BEEP -> L.pets.beep.tag
@@ -39,7 +36,6 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
 
     /** What it is and does (the pet's own settings page). */
     val about: String get() = when (this) {
-        GEMMY -> L.pets.gemmy.about
         KITSU -> L.pets.kitsu.about
         FROST -> L.pets.frost.about
         BEEP -> L.pets.beep.about
@@ -51,7 +47,6 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
 
     /** The color sets (palette index = position); each pet's art has the same count. */
     val lookNames: List<String> get() = when (this) {
-        GEMMY -> listOf(L.pets.looks.classic, L.pets.looks.mint, L.pets.looks.sunset, L.pets.looks.midnight)
         KITSU -> listOf(L.pets.looks.amber, L.pets.looks.snow, L.pets.looks.spirit, L.pets.looks.shadow)
         FROST -> listOf(L.pets.looks.polar, L.pets.looks.arctic, L.pets.looks.honey, L.pets.looks.cocoa)
         BEEP -> listOf(L.pets.looks.silver, L.pets.looks.retro, L.pets.looks.rose, L.pets.looks.gold)
@@ -82,7 +77,6 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
 
     /** The signature move's name on the long-press menu and in Settings. */
     fun specialLabel(look: PetLook): String = when (this) {
-        GEMMY -> L.pets.gemmy.special
         KITSU -> L.pets.kitsu.special
         FROST -> if (look.option(this) == 0) L.pets.frost.special else L.pets.frost.specialNoAxe
         BEEP -> L.pets.beep.special
@@ -93,7 +87,7 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
     }
 
     companion object {
-        fun of(id: String?): PetKind = entries.firstOrNull { it.id == id } ?: GEMMY
+        fun of(id: String?): PetKind = entries.firstOrNull { it.id == id } ?: KITSU
     }
 }
 
@@ -112,12 +106,12 @@ enum class PetPower(val restAfter: Int, val idleFps: Int, val moveFps: Int) {
 }
 
 /**
- * Settings → Pets (saved as one JSON text). On/off stays the old "Gemmy enabled" switch, so existing choices carry over.
+ * Settings → Pets (saved as one JSON text). On/off stays the existing enabled switch, so existing choices carry over.
  * [restAfterS] / [sleepAfterS] 0 = never; [moveFps] 0 = every screen frame; [activity] 0 off … 3 often.
  * [outside]: also over the home screen and other apps (PetFloating), [outsideWhen] [OUTSIDE_ALWAYS] or [OUTSIDE_WORKING].
  */
 data class PetSettings(
-    val kind: PetKind = PetKind.GEMMY,
+    val kind: PetKind = PetKind.KITSU,
     val size: Float = 1f,
     val opacity: Float = 1f,
     val activity: Int = 2,
@@ -242,7 +236,6 @@ internal fun createPetArt(kind: PetKind, look: PetLook, d: Float): PetArt {
     val p = look.palette.coerceIn(0, 3)
     val o = look.option(kind)
     return when (kind) {
-        PetKind.GEMMY -> GemmyArt(d, p)
         PetKind.KITSU -> KitsuArt(d, p, tails = intArrayOf(1, 3, 5, 7, 9)[o.coerceIn(0, 4)])
         PetKind.FROST -> FrostArt(d, p, axe = o == 0)
         PetKind.BEEP -> BeepArt(d, p)
@@ -259,7 +252,6 @@ internal class PetLines(private val kind: PetKind, private val petName: String, 
     fun name(): String = L.pets.common.imName(petName, kind.emoji)
 
     fun hello(): String = when (kind) {
-        PetKind.GEMMY -> listOf("Hi! 👋", L.components.floatingMascot.heyThere, L.components.floatingMascot.helloFriend).random()
         PetKind.KITSU -> listOf("Hi! 👋", L.pets.kitsu.hello).random()
         PetKind.FROST -> listOf("Hi! 👋", L.pets.frost.hello).random()
         PetKind.BEEP -> listOf("Hi! 👋", L.pets.beep.hello).random()
@@ -271,11 +263,6 @@ internal class PetLines(private val kind: PetKind, private val petName: String, 
 
     fun tap(): String = (
         when (kind) {
-            PetKind.GEMMY -> listOf(
-                L.components.floatingMascot.heheThatTickles, L.components.floatingMascot.needAHand,
-                L.components.floatingMascot.letsBuildSomethingCool, L.components.floatingMascot.bugsWhere,
-                L.components.floatingMascot.youreDoingGreat, L.components.floatingMascot.coffeeBreak
-            )
             PetKind.KITSU -> listOf(L.pets.kitsu.tap1, L.pets.kitsu.tap2, L.pets.kitsu.tap3, L.pets.kitsu.tap4, L.pets.kitsu.tap5)
             PetKind.FROST -> listOf(L.pets.frost.tap1, L.pets.frost.tap2, L.pets.frost.tap3, L.pets.frost.tap4, L.pets.frost.tap5)
             PetKind.BEEP -> listOf(L.pets.beep.tap1, L.pets.beep.tap2, L.pets.beep.tap3, L.pets.beep.tap4, L.pets.beep.tap5)
@@ -287,7 +274,6 @@ internal class PetLines(private val kind: PetKind, private val petName: String, 
         ).random()
 
     fun special(): String = when (kind) {
-        PetKind.GEMMY -> L.pets.gemmy.specialLine
         PetKind.KITSU -> L.pets.kitsu.specialLine
         PetKind.FROST -> if (axe) L.pets.frost.specialLine else L.pets.frost.specialLineNoAxe
         PetKind.BEEP -> L.pets.beep.specialLine
@@ -307,7 +293,6 @@ internal class PetLines(private val kind: PetKind, private val petName: String, 
     fun eat(): String = listOf(
         L.pets.common.yum,
         when (kind) {
-            PetKind.GEMMY -> L.pets.gemmy.eat
             PetKind.KITSU -> L.pets.kitsu.eat
             PetKind.FROST -> L.pets.frost.eat
             PetKind.BEEP -> L.pets.beep.eat
@@ -321,7 +306,6 @@ internal class PetLines(private val kind: PetKind, private val petName: String, 
     fun work(): String = listOf(
         L.components.floatingMascot.onIt, "Thinking… 🤔", L.components.floatingMascot.agentIsCooking,
         when (kind) {
-            PetKind.GEMMY -> L.components.floatingMascot.onIt
             PetKind.KITSU -> L.pets.kitsu.work
             PetKind.FROST -> L.pets.frost.work
             PetKind.BEEP -> L.pets.beep.work
@@ -344,6 +328,6 @@ internal class PetLines(private val kind: PetKind, private val petName: String, 
     fun bye(): String = L.components.floatingMascot.byeBye
 
     companion object {
-        val EMPTY get() = PetLines(PetKind.GEMMY, "Gemmy")
+        val EMPTY get() = PetLines(PetKind.KITSU, "Kitsu")
     }
 }
