@@ -3,7 +3,7 @@
     <!-- Splash background: graphite, matching the icon (splash_colors.xml) -->
     <item android:drawable="@color/splash_bg" />
 
-    <!-- Centered Prism mark, the same size as the Android 12+ splash icon -->
+    <!-- Centered Mayra M mark, the same size as the Android 12+ splash icon -->
     <item
         android:gravity="center"
         android:width="288dp"
