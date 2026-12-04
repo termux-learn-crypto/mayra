@@ -189,10 +189,15 @@ android {
 
     signingConfigs {
         create("release") {
+            // Signing secrets are never committed: export MAYRA_STORE_PASSWORD and MAYRA_KEY_PASSWORD before a release
+            // build (or put mayraStorePassword / mayraKeyPassword in ~/.gradle/gradle.properties). Debug builds need none.
             storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "mayra"
-            keyPassword = "123456"
+            storePassword = System.getenv("MAYRA_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
+                ?: (findProperty("mayraStorePassword") as String?).orEmpty()
+            keyAlias = System.getenv("MAYRA_KEY_ALIAS")?.takeIf { it.isNotBlank() }
+                ?: (findProperty("mayraKeyAlias") as String?) ?: "mayra"
+            keyPassword = System.getenv("MAYRA_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                ?: (findProperty("mayraKeyPassword") as String?).orEmpty()
         }
     }
 

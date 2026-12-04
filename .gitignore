@@ -15,7 +15,11 @@
 local.properties
 *.jks
 *.keystore
+*.p12
 release.jks
+signing.properties
+.env
+.env.*
 
 # Go Daemon & Bridge Build Outputs
 server/bin/
