@@ -53,8 +53,8 @@ enum class RootfsMirror(val label: String) {
 }
 
 sealed class BootstrapSource {
-    /** The full rootfs from [mirror]. `BootstrapSource.Auto` on its own is the companion: GitHub. */
-    open class Auto(val mirror: RootfsMirror = RootfsMirror.GITHUB) : BootstrapSource() {
+    /** The full rootfs from [mirror]. `BootstrapSource.Auto` on its own uses Hugging Face, the only live mirror. */
+    open class Auto(val mirror: RootfsMirror = RootfsMirror.HUGGING_FACE) : BootstrapSource() {
         companion object Default : Auto()
     }
     object BaseMinimum : BootstrapSource()
@@ -72,7 +72,10 @@ object LocalEnvironmentManager {
     private const val UNPACK_RATIO = 3.2
     private val ENV_LABEL get() = L.local.environmentManager.theLinuxEnvironment
 
-    /** The full rootfs is per CPU: arm64 (GitHub + Hugging Face) and x86_64 (GitHub only for now), both in rootfs-v2. */
+    /**
+     * The full rootfs is per CPU. The arm64 zip lives on Hugging Face (the upstream GitHub release was deleted, so
+     * its old link is a 404 and is no longer offered); x86_64 only ever had the GitHub asset, kept as a fallback.
+     */
     private val IS_X86_64: Boolean = com.mayraa.BuildConfig.TARGET_ABI == "x86_64"
     const val HARDCODED_ROOTFS_TAG = "rootfs-v2"
     val HARDCODED_ROOTFS_ASSET: String = if (IS_X86_64) "bootrapz_x86_64_2026-11-20.zip" else "bootrapz_2026-11-19.zip"
@@ -87,8 +90,12 @@ object LocalEnvironmentManager {
         else "1fbf9c908375184a8c33c1ea6defbe9f74291488efee74f2760a08604a6f354b"
     /** The download size the installers show for "Full environment". */
     val ROOTFS_SIZE_LABEL: String = if (IS_X86_64) "~400 MB" else "~350 MB"
-    /** The mirrors that host this CPU's rootfs: the x86_64 one is only on GitHub. */
-    val ROOTFS_MIRRORS: List<RootfsMirror> = if (IS_X86_64) listOf(RootfsMirror.GITHUB) else RootfsMirror.values().toList()
+    /**
+     * The mirrors that host this CPU's rootfs. arm64 is only on Hugging Face now (the upstream GitHub release is gone,
+     * its download URL returns 404), so GitHub is not offered there; x86_64 only ever had the GitHub asset.
+     */
+    val ROOTFS_MIRRORS: List<RootfsMirror> =
+        if (IS_X86_64) listOf(RootfsMirror.GITHUB) else listOf(RootfsMirror.HUGGING_FACE)
     const val HUGGINGFACE_ROOTFS_URL = "https://huggingface.co/datasets/santoshkurmi/rootfs-v2/resolve/main/bootrapz_2026-11-19.zip"
     // pages where the user can download the same zip by hand (then install it with "From a ZIP file")
     const val GITHUB_ROOTFS_PAGE = "https://github.com/Santoshkurmi/mayra/releases/tag/rootfs-v2"
@@ -820,14 +827,14 @@ object LocalEnvironmentManager {
             }
         }
 
-        // 3. Fallback known weekly release tags
+        // 3. Fallback known weekly release tags (their assets are bootstrap-aarch64/arm/x86_64/i686.zip)
         val fallbackTags = listOf(
-            "bootstrap-2026.08.30-r1+apt.android-7",
-            "bootstrap-2026.08.23-r1+apt.android-7",
-            "bootstrap-2026.08.16-r1+apt.android-7",
-            "bootstrap-2026.08.09-r1+apt.android-7",
-            "bootstrap-2026.08.02-r1+apt.android-7",
-            "bootstrap-2026.07.26-r1+apt.android-7"
+            "bootstrap-2026.11.29-r1+apt.android-7",
+            "bootstrap-2026.11.15-r1+apt.android-7",
+            "bootstrap-2026.11.08-r1+apt.android-7",
+            "bootstrap-2026.11.01-r1+apt.android-7",
+            "bootstrap-2026.10.25-r1+apt.android-7",
+            "bootstrap-2026.10.18-r1+apt.android-7"
         )
         for (tag in fallbackTags) {
             val encodedTag = tag.replace("+", "%2B")

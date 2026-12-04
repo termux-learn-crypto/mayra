@@ -99,7 +99,7 @@ fun FullScreenLocalToolsInstaller(
         )
     }
     var showLogs by remember { mutableStateOf(false) }
-    var selectedMirror by remember { mutableStateOf(RootfsMirror.GITHUB) }
+    var selectedMirror by remember { mutableStateOf(LocalEnvironmentManager.ROOTFS_MIRRORS.first()) }
     // the site of the last full-rootfs download started here; null when the last install was something else
     var lastMirror by remember { mutableStateOf<RootfsMirror?>(null) }
 
