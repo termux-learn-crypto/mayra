@@ -1,8 +1,8 @@
-package ai.mayra.domain.chat
+package com.mayraa.domain.chat
 
-import ai.mayra.domain.model.MessageRole
-import ai.mayra.domain.model.ToolCall
-import ai.mayra.domain.model.ToolType
+import com.mayraa.domain.model.MessageRole
+import com.mayraa.domain.model.ToolCall
+import com.mayraa.domain.model.ToolType
 import exa.language_server_pb.ChatToolCall
 import exa.language_server_pb.CortexErrorDetails
 import exa.language_server_pb.CortexStepGeneric

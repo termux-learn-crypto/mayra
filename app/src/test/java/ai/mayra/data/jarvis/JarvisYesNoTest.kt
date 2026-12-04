@@ -1,6 +1,6 @@
-package ai.mayra.data.jarvis
+package com.mayraa.data.jarvis
 
-import ai.mayra.data.jarvis.JarvisYesNo.Decision
+import com.mayraa.data.jarvis.JarvisYesNo.Decision
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

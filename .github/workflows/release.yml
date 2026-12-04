@@ -22,7 +22,7 @@ jobs:
           # full history: the app's "What's new" page is generated from every commit of version.json
           fetch-depth: 0
 
-      # termux-am (termux/TermuxAm): am.apk is built from it for ai.mayra. Only this submodule: the build does not
+      # termux-am (termux/TermuxAm): am.apk is built from it for com.mayraa. Only this submodule: the build does not
       # need the others (termux-api, termux-x11, mayra-vscode, mayra-chrome-extension, mayra_mini_apps,
       # mayra_plugins).
       - name: Fetch the termux-am submodule

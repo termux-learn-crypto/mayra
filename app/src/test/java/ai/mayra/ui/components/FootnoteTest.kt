@@ -1,4 +1,4 @@
-package ai.mayra.ui.components
+package com.mayraa.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

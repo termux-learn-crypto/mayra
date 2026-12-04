@@ -1,4 +1,4 @@
-package ai.mayra.data.remote.core.hubws
+package com.mayraa.data.remote.core.hubws
 
 import exa.language_server_pb.ClientTrajectoryVerbosity
 import exa.language_server_pb.FetchAvailableModelsResponse

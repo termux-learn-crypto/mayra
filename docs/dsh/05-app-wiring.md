@@ -2,7 +2,7 @@
 
 `AgentKind` (`domain/model/AgentKind.kt`) gets `DSH` after `LOCAL`. **Best checklist: commit `ae71cde3` (added
 LOCAL, 35 files)** — `git show --stat ae71cde3`; a new agent touches nearly the same set. Paths below are under
-`app/src/main/java/ai/mayra/`; line numbers as of `643c8e25` (approximate).
+`app/src/main/java/com/mayraa/`; line numbers as of `643c8e25` (approximate).
 
 ## Compiler-checked (`when` over `AgentKind`)
 

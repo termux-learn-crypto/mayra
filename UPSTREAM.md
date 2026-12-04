@@ -14,7 +14,7 @@ nahi kiya jata.
 
 ## Mayra ka local environment (source se)
 
-- `app/src/main/java/ai/mayra/data/local/LocalEnvironmentManager.kt`
+- `app/src/main/java/com/mayraa/data/local/LocalEnvironmentManager.kt`
   - Full rootfs zip (~350 MB arm64 / ~400 MB x86_64) GitHub Releases ke
     `rootfs-v2` tag se download karta hai.
   - Download ke baad SHA-256 verify hota hai; phir zip app-private
@@ -22,7 +22,7 @@ nahi kiya jata.
   - `BootstrapSource.BaseMinimum` Termux packages ka chhota bootstrap bhi
     support karta hai; `LocalZipUri` se offline zip import bhi hota hai.
 - `LocalTerminalManager.kt` — unpacked userland me shell/terminal chalata hai.
-- `TermuxRelocation.kt` — Termux package paths ko `ai.mayra` package name
+- `TermuxRelocation.kt` — Termux package paths ko `com.mayraa` package name
   ke saath relocate karta hai (v2.0+).
 - `data/local/chroot/ChrootSetup.kt` — proot/chroot Ubuntu runtime setup.
 - `app/src/main/assets/bin/*` — helper scripts (git clone, backup/restore).

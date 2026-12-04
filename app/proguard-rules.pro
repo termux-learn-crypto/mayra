@@ -91,7 +91,7 @@
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 
 # Shizuku starts this class by name (from this APK) in a process of its own
--keep class ai.mayra.data.adb.DeviceShellService { <init>(...); }
+-keep class com.mayraa.data.adb.DeviceShellService { <init>(...); }
 
 # Keep CREATOR on every Parcelable, so view states saved by library or system views
 # (e.g. androidx ViewPager$SavedState) can be read back when the activity is recreated

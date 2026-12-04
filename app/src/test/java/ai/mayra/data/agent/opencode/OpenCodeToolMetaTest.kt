@@ -1,7 +1,7 @@
-package ai.mayra.data.agent.opencode
+package com.mayraa.data.agent.opencode
 
-import ai.mayra.domain.model.ToolCall
-import ai.mayra.i18n.L
+import com.mayraa.domain.model.ToolCall
+import com.mayraa.i18n.L
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals

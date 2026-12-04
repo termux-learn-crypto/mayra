@@ -1,4 +1,4 @@
-package ai.mayra.data.agent.opencode
+package com.mayraa.data.agent.opencode
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

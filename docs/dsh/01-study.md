@@ -1,7 +1,7 @@
 # 01 · Phone study (2026-12-02)
 
 Everything here was measured on the phone (OnePlus CPH2487, Android 16, kernel 5.10, arm64) in the debug app
-`ai.antidev`, with dsh **0.2.2-rc.5** (npm `latest` on that day; `0.2.3-alpha.3` was the newest alpha). A small
+`com.mayraa`, with dsh **0.2.2-rc.5** (npm `latest` on that day; `0.2.3-alpha.3` was the newest alpha). A small
 JSON-RPC driver did what the bridge will do: start `dsh --profile sdk`, send prompts, answer questions, follow the
 companion plugin's live stream. Models: OpenRouter free models, then **DeepSeek V4.1 Flash** through Sail (the user's
 key).

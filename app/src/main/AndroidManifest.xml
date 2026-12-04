@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- sharedUserId: Mayra's own Termux:API and Termux:X11 apps (same signing key) share its files. Adding or removing it
-     later would force users to reinstall, so it stays. It is the app's package name: ai.mayra (release), ai.antidev
-     (debug), so the two never claim the same shared user with different signing keys. -->
+     later would force users to reinstall, so it stays. It is the app's package name, com.mayraa, so those apps can
+     claim the same shared user with the same signing key. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:sharedUserId="${applicationId}">
@@ -54,7 +54,7 @@
         android:allowBackup="false"
         android:largeHeap="true"
         android:hasFragileUserData="true"
-        android:manageSpaceActivity="ai.mayra.ui.settings.ManageSpaceActivity"
+        android:manageSpaceActivity="com.mayraa.ui.settings.ManageSpaceActivity"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher"
@@ -278,13 +278,13 @@
 
         <!-- Termux Open Activity (termux-open / termux-open-url / xdg-open activity intent targets) -->
         <activity
-            android:name="ai.mayra.app.TermuxOpenActivity"
+            android:name="com.mayraa.app.TermuxOpenActivity"
             android:exported="true"
             android:permission="${applicationId}.permission.RUN_COMMAND"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
-                <action android:name="ai.mayra.app.TermuxUrlOpenActivity" />
-                <action android:name="ai.mayra.app.TermuxOpenActivity" />
+                <action android:name="com.mayraa.app.TermuxUrlOpenActivity" />
+                <action android:name="com.mayraa.app.TermuxOpenActivity" />
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -293,22 +293,22 @@
 
         <!-- Termux System Receiver (termux-setup-storage, reload_style) -->
         <receiver
-            android:name="ai.mayra.app.TermuxSystemReceiver"
+            android:name="com.mayraa.app.TermuxSystemReceiver"
             android:exported="true"
             android:permission="${applicationId}.permission.RUN_COMMAND">
             <intent-filter>
-                <action android:name="ai.mayra.app.request_storage_permissions" />
-                <action android:name="ai.mayra.app.reload_style" />
+                <action android:name="com.mayraa.app.request_storage_permissions" />
+                <action android:name="com.mayraa.app.reload_style" />
             </intent-filter>
         </receiver>
 
         <!-- Termux Open Receiver (termux-open, termux-open-url, xdg-open) -->
         <receiver
-            android:name="ai.mayra.app.TermuxOpenReceiver"
+            android:name="com.mayraa.app.TermuxOpenReceiver"
             android:exported="true"
             android:permission="${applicationId}.permission.RUN_COMMAND">
             <intent-filter>
-                <action android:name="ai.mayra.app.TermuxOpenReceiver" />
+                <action android:name="com.mayraa.app.TermuxOpenReceiver" />
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -321,14 +321,14 @@
             android:exported="true"
             android:permission="${applicationId}.permission.API">
             <intent-filter>
-                <action android:name="ai.mayra.api.ACTION_API" />
-                <action android:name="ai.mayra.api" />
+                <action android:name="com.mayraa.api.ACTION_API" />
+                <action android:name="com.mayraa.api" />
             </intent-filter>
         </receiver>
 
         <!-- Termux Service (termux-wake-lock, termux-wake-unlock, termux-service-stop) -->
         <service
-            android:name="ai.mayra.app.TermuxService"
+            android:name="com.mayraa.app.TermuxService"
             android:enabled="true"
             android:exported="true"
             android:permission="${applicationId}.permission.RUN_COMMAND"
@@ -337,15 +337,15 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Background terminal and AI language server execution" />
             <intent-filter>
-                <action android:name="ai.mayra.service_wake_lock" />
-                <action android:name="ai.mayra.service_wake_unlock" />
-                <action android:name="ai.mayra.service_stop" />
+                <action android:name="com.mayraa.service_wake_lock" />
+                <action android:name="com.mayraa.service_wake_unlock" />
+                <action android:name="com.mayraa.service_stop" />
             </intent-filter>
         </service>
 
         <!-- Android Automation (android_automation_mcp): screen reading, gestures and screenshots -->
         <service
-            android:name="ai.mayra.data.automation.AutomationAccessibilityService"
+            android:name="com.mayraa.data.automation.AutomationAccessibilityService"
             android:label="@string/accessibility_service_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
@@ -359,19 +359,19 @@
 
         <!-- Jarvis hands-free mode: keeps the microphone available while it listens for the wake phrase -->
         <service
-            android:name="ai.mayra.data.jarvis.JarvisService"
+            android:name="com.mayraa.data.jarvis.JarvisService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
         <!-- Antigravity voice call: keeps the microphone available while a call runs in the background -->
         <service
-            android:name="ai.mayra.data.voice.AgyVoiceCallService"
+            android:name="com.mayraa.data.voice.AgyVoiceCallService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
         <!-- Network Interceptor: a VPN only for the apps the user picks; their traffic goes to the netcap engine -->
         <service
-            android:name="ai.mayra.data.netcap.NetcapVpnService"
+            android:name="com.mayraa.data.netcap.NetcapVpnService"
             android:exported="false"
             android:permission="android.permission.BIND_VPN_SERVICE"
             android:foregroundServiceType="specialUse">
@@ -385,7 +385,7 @@
 
         <!-- Network Interceptor: shows Android's VPN permission dialog -->
         <activity
-            android:name="ai.mayra.data.netcap.NetcapConsentActivity"
+            android:name="com.mayraa.data.netcap.NetcapConsentActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -393,7 +393,7 @@
 
         <!-- Jarvis Quick Settings tile: tap to talk from anywhere -->
         <service
-            android:name="ai.mayra.data.jarvis.JarvisTileService"
+            android:name="com.mayraa.data.jarvis.JarvisTileService"
             android:exported="true"
             android:icon="@drawable/ic_jarvis_mic"
             android:label="Jarvis"
@@ -405,7 +405,7 @@
 
         <!-- Jarvis tile / shortcut: invisible screen that starts Jarvis listening while it is in front, then closes -->
         <activity
-            android:name="ai.mayra.data.jarvis.JarvisTalkActivity"
+            android:name="com.mayraa.data.jarvis.JarvisTalkActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:excludeFromRecents="true"
@@ -415,7 +415,7 @@
 
         <!-- Voice call Quick Settings tile: one tap calls Antigravity in the last chat that had a call -->
         <service
-            android:name="ai.mayra.data.voice.VoiceCallTileService"
+            android:name="com.mayraa.data.voice.VoiceCallTileService"
             android:exported="true"
             android:icon="@drawable/ic_voice_call"
             android:label="Voice call"
@@ -427,7 +427,7 @@
 
         <!-- Voice call tile / shortcut: invisible screen that starts the call while it is in front, then closes -->
         <activity
-            android:name="ai.mayra.data.voice.VoiceCallLaunchActivity"
+            android:name="com.mayraa.data.voice.VoiceCallLaunchActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:excludeFromRecents="true"
@@ -438,7 +438,7 @@
         <!-- Home screen: every shortcut, app-icon menu entry and widget tap opens this invisible screen with an
              mayra:// link; it hands it on and closes. Exported for Android 7 launchers; scripts need the app's key. -->
         <activity
-            android:name="ai.mayra.data.homescreen.HomeLaunchActivity"
+            android:name="com.mayraa.data.homescreen.HomeLaunchActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:excludeFromRecents="true"
@@ -448,7 +448,7 @@
 
         <!-- A widget's setup screen (when it is placed, and from its settings on Android 12+) -->
         <activity
-            android:name="ai.mayra.ui.homescreen.WidgetConfigActivity"
+            android:name="com.mayraa.ui.homescreen.WidgetConfigActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity="${applicationId}.widgetconfig"
@@ -462,7 +462,7 @@
         <!-- "Mayra script" in the launcher's widgets/shortcuts list (like Termux:Widget's): pick a script of
              ~/.shortcuts, the launcher gets its signed shortcut back. Exported: launchers start it. -->
         <activity
-            android:name="ai.mayra.ui.homescreen.ScriptShortcutActivity"
+            android:name="com.mayraa.ui.homescreen.ScriptShortcutActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:label="@string/shortcut_script_label"
@@ -478,7 +478,7 @@
         <!-- Scripts of ~/.shortcuts as Device controls buttons (Android 11+: power menu / Quick Settings tile).
              Only the system UI can bind it (BIND_CONTROLS). -->
         <service
-            android:name="ai.mayra.data.homescreen.ScriptControlsService"
+            android:name="com.mayraa.data.homescreen.ScriptControlsService"
             android:exported="true"
             android:label="@string/controls_scripts_label"
             android:permission="android.permission.BIND_CONTROLS"
@@ -490,7 +490,7 @@
 
         <!-- Home-screen widgets: Chats, Quick actions, One chat, Scripts -->
         <receiver
-            android:name="ai.mayra.ui.homescreen.ChatsWidgetReceiver"
+            android:name="com.mayraa.ui.homescreen.ChatsWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_chats_label">
             <intent-filter>
@@ -501,7 +501,7 @@
                 android:resource="@xml/widget_chats_info" />
         </receiver>
         <receiver
-            android:name="ai.mayra.ui.homescreen.ActionsWidgetReceiver"
+            android:name="com.mayraa.ui.homescreen.ActionsWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_actions_label">
             <intent-filter>
@@ -512,7 +512,7 @@
                 android:resource="@xml/widget_actions_info" />
         </receiver>
         <receiver
-            android:name="ai.mayra.ui.homescreen.ScriptsWidgetReceiver"
+            android:name="com.mayraa.ui.homescreen.ScriptsWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_scripts_label">
             <intent-filter>
@@ -525,7 +525,7 @@
 
         <!-- Holds the ADB pairing notification (code entry) while the user is in Developer options -->
         <service
-            android:name="ai.mayra.data.adb.AdbPairingService"
+            android:name="com.mayraa.data.adb.AdbPairingService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -543,7 +543,7 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <provider
-            android:name="ai.mayra.data.files.MayraFileProvider"
+            android:name="com.mayraa.data.files.MayraFileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
@@ -555,7 +555,7 @@
         <!-- Mayra's home (and the Ubuntu chroot's) in Android's file picker and Files app. Only the system picker
              (MANAGE_DOCUMENTS) can browse it; Settings → Files in other apps disables this component. -->
         <provider
-            android:name="ai.mayra.data.files.MayraDocumentsProvider"
+            android:name="com.mayraa.data.files.MayraDocumentsProvider"
             android:authorities="${applicationId}.documents"
             android:exported="true"
             android:grantUriPermissions="true"
@@ -568,20 +568,20 @@
         <!-- Mini Apps: the launcher grid, each app's root page (its own task / Recents card, one per app id via the
              data URI) and pushed pages (same task as their root) -->
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppsActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppsActivity"
             android:exported="true"
             android:theme="@style/Theme.Mayra.MiniApp"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize" />
         <!-- "Get apps": the mini apps of Mayra's GitHub catalog -->
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppStoreActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppStoreActivity"
             android:exported="false"
             android:theme="@style/Theme.Mayra.MiniApp"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize" />
         <!-- The mini app installer (like Android's for .apk): opening an .agapp from any app (WhatsApp, Telegram, Gmail,
              Files, a browser's downloads, Mayra's file explorer) shows the install / update screen over that app -->
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppInstallActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppInstallActivity"
             android:exported="true"
             android:label="Mini app installer"
             android:excludeFromRecents="true"
@@ -636,21 +636,21 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppActivity"
             android:exported="false"
             android:documentLaunchMode="intoExisting"
             android:theme="@style/Theme.Mayra.MiniApp"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|fontScale" />
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppPageActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppPageActivity"
             android:exported="false"
             android:theme="@style/Theme.Mayra.MiniApp"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|fontScale" />
         <!-- Mini app home-screen shortcuts and notification taps: bring the app forward as it was (or start it) -->
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppLaunchActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppLaunchActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -666,7 +666,7 @@
         </activity>
         <!-- "Mini app" in Android's share sheet: send text, links and files to a mini app that accepts them -->
         <activity
-            android:name="ai.mayra.ui.miniapps.MiniAppShareActivity"
+            android:name="com.mayraa.ui.miniapps.MiniAppShareActivity"
             android:exported="true"
             android:label="Mini app"
             android:excludeFromRecents="true"
@@ -682,15 +682,15 @@
         </activity>
         <!-- Mini app notification buttons that don't open the app, inline replies, swipe-away -->
         <receiver
-            android:name="ai.mayra.data.miniapps.MiniAppNotificationReceiver"
+            android:name="com.mayraa.data.miniapps.MiniAppNotificationReceiver"
             android:exported="false" />
         <!-- Mini app reminders and exact-time background tasks -->
         <receiver
-            android:name="ai.mayra.data.miniapps.MiniAppAlarmReceiver"
+            android:name="com.mayraa.data.miniapps.MiniAppAlarmReceiver"
             android:exported="false" />
         <!-- Android drops alarms on reboot (and shifts them on clock / time-zone changes): set them again -->
         <receiver
-            android:name="ai.mayra.data.miniapps.MiniAppBootReceiver"
+            android:name="com.mayraa.data.miniapps.MiniAppBootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -702,7 +702,7 @@
 
         <!-- Manage Space Activity (Clear Storage Interceptor) -->
         <activity
-            android:name="ai.mayra.ui.settings.ManageSpaceActivity"
+            android:name="com.mayraa.ui.settings.ManageSpaceActivity"
             android:exported="true"
             android:label="Mayra Space Manager"
             android:theme="@style/Theme.Gemini">
@@ -714,7 +714,7 @@
 
         <!-- Device Admin Receiver for Accidental Uninstall Protection -->
         <receiver
-            android:name="ai.mayra.data.admin.MayraDeviceAdminReceiver"
+            android:name="com.mayraa.data.admin.MayraDeviceAdminReceiver"
             android:permission="android.permission.BIND_DEVICE_ADMIN"
             android:exported="true">
             <meta-data

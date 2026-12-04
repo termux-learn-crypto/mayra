@@ -1,4 +1,4 @@
-package ai.mayra.netcaptest
+package com.mayraa.netcaptest
 
 import android.app.Activity
 import android.content.Intent
@@ -18,8 +18,8 @@ import java.io.File
 
 /**
  * Runs the traffic tests. From adb:
- *   am start -n ai.mayra.netcaptest/.MainActivity --es server 192.168.1.71 --es tests all [--ei rps 20 --ei seconds 15]
- * Each result goes to logcat (tag NCT) and all of them to files/results.json (run-as ai.mayra.netcaptest cat …).
+ *   am start -n com.mayraa.netcaptest/.MainActivity --es server 192.168.1.71 --es tests all [--ei rps 20 --ei seconds 15]
+ * Each result goes to logcat (tag NCT) and all of them to files/results.json (run-as com.mayraa.netcaptest cat …).
  */
 class MainActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -41,7 +41,7 @@ class MainActivity : Activity() {
     private fun handle(intent: Intent?) {
         val server = intent?.getStringExtra("server") ?: getSharedPreferences("t", MODE_PRIVATE).getString("server", null)
         if (server == null) {
-            out.text = "Start from adb:\nam start -n ai.mayra.netcaptest/.MainActivity --es server <pc ip> --es tests all"
+            out.text = "Start from adb:\nam start -n com.mayraa.netcaptest/.MainActivity --es server <pc ip> --es tests all"
             return
         }
         getSharedPreferences("t", MODE_PRIVATE).edit().putString("server", server).apply()

@@ -1,4 +1,4 @@
-package ai.mayra.ui.components
+package com.mayraa.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,7 +82,7 @@ class DiffAndDetailsTest {
 
     @Test
     fun textAfterTheBlockDoesNotRepeatTheReplysToolCards() {
-        val tool = ai.mayra.domain.model.ToolCall(id = "t1", name = "Read", command = "a.txt", status = "SUCCESS")
+        val tool = com.mayraa.domain.model.ToolCall(id = "t1", name = "Read", command = "a.txt", status = "SUCCESS")
         val blocks = parseMarkdownBlocks(
             "<!-- tool_call:t1 -->\n\n<details><summary>S</summary>\nbody\n</details> after\n\nend", listOf(tool)
         )

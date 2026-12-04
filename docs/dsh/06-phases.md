@@ -1,6 +1,6 @@
 # 06 · Phases, phone tests, risks
 
-Each phase ends with a test on the phone (debug app `ai.antidev` over adb, `run-as`), never only a compile. Models for
+Each phase ends with a test on the phone (debug app `com.mayraa` over adb, `run-as`), never only a compile. Models for
 tests: a DeepSeek key, or a custom OpenAI-compatible key (Sail worked; space requests ~40 s on sign-up credits),
 OpenRouter free models as a fallback (50 requests/day).
 

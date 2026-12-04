@@ -1,7 +1,7 @@
-package ai.mayra.data.remote
+package com.mayraa.data.remote
 
-import ai.mayra.ui.browser.BrowserExtension
-import ai.mayra.ui.browser.BrowserExtensionManager
+import com.mayraa.ui.browser.BrowserExtension
+import com.mayraa.ui.browser.BrowserExtensionManager
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +19,7 @@ class PromptExpansionTest {
         val dir = temporary.newFolder(id)
         File(dir, "skills").mkdirs()
         File(dir, "skills/upload.md").writeText("# Upload")
-        val skill = ai.mayra.ui.browser.ExtensionSkill("upload", "Upload", "", File(dir, "skills/upload.md").absolutePath, null)
+        val skill = com.mayraa.ui.browser.ExtensionSkill("upload", "Upload", "", File(dir, "skills/upload.md").absolutePath, null)
         BrowserExtensionManager.instance.extensions.add(BrowserExtension(id, id, "1", "", toolCount = tools, skillCount = 1, dirPath = dir.absolutePath, skills = listOf(skill)))
         return dir
     }

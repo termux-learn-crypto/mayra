@@ -1,10 +1,10 @@
-#!/data/data/ai.mayra/files/usr/bin/bash
+#!/data/data/com.mayraa/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.mayra/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.mayra/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/com.mayraa/files/usr/bin/bash" ]; then
+        exec "/data/data/com.mayraa/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -19,7 +19,7 @@ fi
 #
 # The zip is written as <output>.partial, tested entry by entry (unzip -t), and only then renamed to <output>:
 # a file named *.zip in the backups folder is always a complete, readable backup. Restore it in Mayra's
-# installer ("From a ZIP file"); a backup made in the com.termux app is rewritten for ai.mayra there.
+# installer ("From a ZIP file"); a backup made in the com.termux app is rewritten for com.mayraa there.
 # Works in both apps: paths come from $PREFIX/$HOME, else from where this script is installed.
 # ==============================================================================
 set -euo pipefail

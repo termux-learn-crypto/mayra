@@ -1,4 +1,4 @@
-package ai.mayra.ui.components
+package com.mayraa.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,16 +46,16 @@ class ToolCardTextTest {
         assertTrue(shellImagePaths("cd /sdcard/DCIM && ls a.png", "", "/home/u").isEmpty())
         // a copy: only where it went
         assertEquals(listOf("/tmp/b.jpg"), shellImagePaths("mkdir -p /tmp && cp /sdcard/a.jpg /tmp/b.jpg", "", "/home/u"))
-        assertEquals(listOf("/data/user/0/ai.mayra/files/home/p/cat.png"),
-            shellImagePaths("krea-image \"a cat\"", "Saved: /data/user/0/ai.mayra/files/home/p/cat.png", "/home/u"))
+        assertEquals(listOf("/data/user/0/com.mayraa/files/home/p/cat.png"),
+            shellImagePaths("krea-image \"a cat\"", "Saved: /data/user/0/com.mayraa/files/home/p/cat.png", "/home/u"))
     }
 
     @Test
     fun pathsRelativeToTheProjectOrHome() {
-        val home = "/data/user/0/ai.mayra/files/home"
+        val home = "/data/user/0/com.mayraa/files/home"
         assertEquals("src/main.kt", shortPath("$home/projects/app/src/main.kt", "$home/projects/app"))
         assertEquals("~/notes/a.md", shortPath("$home/notes/a.md", "$home/projects/app"))
-        assertEquals("~/x.png", shortPath("file:///data/user/0/ai.antidev/files/home/x.png", null))
+        assertEquals("~/x.png", shortPath("file:///data/user/0/com.mayraa/files/home/x.png", null))
         assertEquals("/sdcard/DCIM/Screenshots/s.jpg", shortPath("/sdcard/DCIM/Screenshots/s.jpg", "$home/projects/app"))
         assertEquals("./", shortPath("$home/projects/app/", "$home/projects/app"))
         assertEquals("~/projects/app/" to "main.kt", splitPath("~/projects/app/main.kt"))
@@ -77,12 +77,12 @@ class ToolCardTextTest {
 
     @Test
     fun numberedReadsLoseTheirNumbers() {
-        val strip = ai.mayra.domain.chat.NumberedLines::strip
+        val strip = com.mayraa.domain.chat.NumberedLines::strip
         assertEquals(12 to "a\n\nb", strip("    12→a\n    13→\n    14→b"))
         assertEquals(1 to "x: 1\ny", strip("1: x: 1\n2: y\n"))
         assertEquals(null, strip("plain text\n2: y"))
         assertEquals(null, strip("1: a\n3: b"))
-        assertEquals(" (lines 12-14)", ai.mayra.domain.chat.NumberedLines.range(12, 3))
+        assertEquals(" (lines 12-14)", com.mayraa.domain.chat.NumberedLines.range(12, 3))
     }
 
     @Test

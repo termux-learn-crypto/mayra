@@ -1,6 +1,6 @@
-package ai.mayra.data.agent.claude
+package com.mayraa.data.agent.claude
 
-import ai.mayra.domain.model.ToolCall
+import com.mayraa.domain.model.ToolCall
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals

@@ -31,7 +31,7 @@ Read in this order:
 ## Status
 
 - 2026-12-02: study done on the phone (01-study.md); plan written. No code yet.
-- Study copy on the phone: `ai.antidev` `~/dsh-study` (dsh 0.2.2-rc.5, ~1.4 GB, test keys). Delete when not needed.
+- Study copy on the phone: `com.mayraa` `~/dsh-study` (dsh 0.2.2-rc.5, ~1.4 GB, test keys). Delete when not needed.
 
 ## Next
 

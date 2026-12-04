@@ -1,4 +1,4 @@
-package ai.mayra.data.agent.claude
+package com.mayraa.data.agent.claude
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

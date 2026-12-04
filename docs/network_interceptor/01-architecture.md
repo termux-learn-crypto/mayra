@@ -4,7 +4,7 @@
 
 | Process | Language | Job |
 |---|---|---|
-| App (`ai.mayra`) | Kotlin | VPN service, starts and stops the engine, certificate install (root), tells the engine which app owns a connection, local server route `/network` for MCP, Network settings and screen |
+| App (`com.mayraa`) | Kotlin | VPN service, starts and stops the engine, certificate install (root), tells the engine which app owns a connection, local server route `/network` for MCP, Network settings and screen |
 | `netcap` engine | Go | everything else: TCP/IP stack, TLS, protocols, rules, scripts, storage, MCP, API |
 | Agents (Claude Code, Codex, OpenCode, AGY) | — | call `network_mcp` through the app's local server |
 

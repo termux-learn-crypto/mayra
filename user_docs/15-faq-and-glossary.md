@@ -10,7 +10,7 @@ This guide answers the most frequently asked questions about Mayra and provides 
 **A:** Yes, for local coding and terminal tasks! The built-in Linux environment, code editor, terminal, file manager, and notes work 100% offline. If you want AI assistance while offline, you can connect Mayra to an offline local model (e.g. Ollama running on your local network) using OpenCode. Cloud models require an active internet connection.
 
 ### Q: Where are my code files actually stored on my phone?
-**A:** Your files live in Mayra’s secure internal storage directory (`/data/user/0/ai.mayra/files/home/mayra` or `~/projects`). You can also link Mayra directly to your phone's public `Downloads` or `Documents` folder by running `termux-setup-storage` in the terminal.
+**A:** Your files live in Mayra’s secure internal storage directory (`/data/user/0/com.mayraa/files/home/mayra` or `~/projects`). You can also link Mayra directly to your phone's public `Downloads` or `Documents` folder by running `termux-setup-storage` in the terminal.
 
 ### Q: Will Mayra drain my phone's battery?
 **A:** Normal chatting, editing code, and browsing use very little battery—comparable to reading a web page. However, running heavy build scripts (like compiling C++ or building large projects) will use more CPU power. If battery life is a concern, use **Remote Server Mode** (see [Guide 12](12-server-mode-and-remote-access.md)) to let your computer do the heavy lifting while your phone stays cool.

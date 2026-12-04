@@ -1,4 +1,4 @@
-package ai.mayra.ui.components
+package com.mayraa.ui.components
 
 import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.ui.geometry.Offset

@@ -1,9 +1,9 @@
-package ai.mayra.data.agent.codex
+package com.mayraa.data.agent.codex
 
-import ai.mayra.data.agent.opencode.obj
-import ai.mayra.data.agent.opencode.str
-import ai.mayra.domain.model.ChatMessage
-import ai.mayra.domain.model.MessageRole
+import com.mayraa.data.agent.opencode.obj
+import com.mayraa.data.agent.opencode.str
+import com.mayraa.domain.model.ChatMessage
+import com.mayraa.domain.model.MessageRole
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals

@@ -1,4 +1,4 @@
-package ai.mayra.data.privatespace
+package com.mayraa.data.privatespace
 
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters

@@ -1,4 +1,4 @@
-package ai.mayra.data.local
+package com.mayraa.data.local
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

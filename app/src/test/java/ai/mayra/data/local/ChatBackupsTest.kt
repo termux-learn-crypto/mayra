@@ -1,6 +1,6 @@
-package ai.mayra.data.local
+package com.mayraa.data.local
 
-import ai.mayra.data.local.ChatBackups.Agent
+import com.mayraa.data.local.ChatBackups.Agent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assume.assumeTrue

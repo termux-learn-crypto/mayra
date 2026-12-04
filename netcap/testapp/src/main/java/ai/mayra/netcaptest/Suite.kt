@@ -1,4 +1,4 @@
-package ai.mayra.netcaptest
+package com.mayraa.netcaptest
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

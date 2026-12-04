@@ -1,8 +1,8 @@
-package ai.mayra.data.agent.claude
+package com.mayraa.data.agent.claude
 
-import ai.mayra.domain.model.MessageRole
-import ai.mayra.domain.model.ToolCall
-import ai.mayra.domain.model.ToolType
+import com.mayraa.domain.model.MessageRole
+import com.mayraa.domain.model.ToolCall
+import com.mayraa.domain.model.ToolType
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject

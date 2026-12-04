@@ -1,9 +1,9 @@
-package ai.mayra.domain.chat
+package com.mayraa.domain.chat
 
-import ai.mayra.domain.model.MessageRole
-import ai.mayra.domain.model.ToolType
-import ai.mayra.ui.components.MarkdownBlock
-import ai.mayra.ui.components.parseMarkdownBlocks
+import com.mayraa.domain.model.MessageRole
+import com.mayraa.domain.model.ToolType
+import com.mayraa.ui.components.MarkdownBlock
+import com.mayraa.ui.components.parseMarkdownBlocks
 import exa.language_server_pb.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

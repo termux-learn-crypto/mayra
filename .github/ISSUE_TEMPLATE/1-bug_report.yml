@@ -39,7 +39,7 @@ body:
       label: Build
       description: "Which Mayra app is installed."
       options:
-        - ai.mayra (the current app)
+        - com.mayraa (the current app)
         - com.termux (the old build)
         - I built it from source myself
         - I don't know

@@ -1,6 +1,6 @@
 # 04 · Chat: dsh events → today's chat
 
-App side lives in `app/src/main/java/ai/mayra/data/agent/dsh/` (`DshBridgeClient`, `DshChatBackend`,
+App side lives in `app/src/main/java/com/mayraa/data/agent/dsh/` (`DshBridgeClient`, `DshChatBackend`,
 `DshTranscript`, `DshPreferences`) and `ui/dsh/` (controls strip, model sheet, settings pages). **Template: Codex**
 (`data/agent/codex/`, `ui/codex/`), the closest agent today (JSON-RPC through the bridge, shadows for chats running off
 screen, paged history, approvals/questions). The old branch's `DshTranscript.kt` (`git show f5e59dea:…/dsh/DshTranscript.kt`)

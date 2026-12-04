@@ -1,7 +1,7 @@
-package ai.mayra.data.agent.opencode
+package com.mayraa.data.agent.opencode
 
-import ai.mayra.domain.model.MessageRole
-import ai.mayra.domain.model.ToolType
+import com.mayraa.domain.model.MessageRole
+import com.mayraa.domain.model.ToolType
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals

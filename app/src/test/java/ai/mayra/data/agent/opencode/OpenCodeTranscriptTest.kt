@@ -1,7 +1,7 @@
-package ai.mayra.data.agent.opencode
+package com.mayraa.data.agent.opencode
 
-import ai.mayra.domain.model.MessageRole
-import ai.mayra.domain.model.ToolType
+import com.mayraa.domain.model.MessageRole
+import com.mayraa.domain.model.ToolType
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -170,7 +170,7 @@ class OpenCodeTranscriptTest {
             {"question":"Which extras?","header":"Layout","multiple":true,"options":[{"label":"Search"},{"label":"Filters"}]}]}}"""))
         t.apply("form.created", questionForm("call_q"))
 
-        val replies = t.toChatMessages("ses_t").filter { it.role == ai.mayra.domain.model.MessageRole.ASSISTANT }
+        val replies = t.toChatMessages("ses_t").filter { it.role == com.mayraa.domain.model.MessageRole.ASSISTANT }
         // only the reply that asked shows the question, once
         assertTrue(replies.dropLast(1).all { it.toolCalls.isEmpty() })
         val call = replies.last().toolCalls.single()

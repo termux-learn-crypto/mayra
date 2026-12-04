@@ -1,6 +1,6 @@
 # 06 · Android app side
 
-## New Kotlin files (`app/src/main/java/ai/mayra/data/netcap/`)
+## New Kotlin files (`app/src/main/java/com/mayraa/data/netcap/`)
 
 | File | Job |
 |---|---|

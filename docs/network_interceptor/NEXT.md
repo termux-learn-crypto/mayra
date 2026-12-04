@@ -13,7 +13,7 @@ committed (the user commits; never commit, push or stash).
   dialog (start / stop commands, Copy). Test mode switch over adb: force-stop, add
   `<string name="capture_mode">root</string>` to `shared_prefs/netcap_prefs.xml`, start the app.
 
-- Phases 0–5 are built and tested on the phone: engine `netcap/` (Go), Android side `app/src/main/java/ai/mayra/data/netcap/`,
+- Phases 0–5 are built and tested on the phone: engine `netcap/` (Go), Android side `app/src/main/java/com/mayraa/data/netcap/`,
   Settings → Network Interceptor (`ui/settings/NetcapSettingsScreen.kt`), `network_mcp` through the app server `/network`.
 - Phase 5 (2026-11-28): `netcap/internal/script/` (goja; hooks, ctx, test sandbox, `js:` filters, inotify reload),
   `internal/service/scripts.go` (glue, ctx.query/send, findings texts), `internal/service/exthooks.go` +
@@ -22,7 +22,7 @@ committed (the user commits; never commit, push or stash).
   `net_findings` (group `scripts`). Also fixed: HTTP/2 requests whose body a hook read were stored as old + new body.
 - Engine tests: `cd netcap && GOTOOLCHAIN=local go test ./...` (all pass, also with `-race`; scripts and hooks in
   `internal/e2e/scripts_test.go`).
-- Phone test kit: `netcap/cmd/netcap-testserver` (on the PC) + `netcap/testapp` (Android app `ai.mayra.netcaptest`,
+- Phone test kit: `netcap/cmd/netcap-testserver` (on the PC) + `netcap/testapp` (Android app `com.mayraa.netcaptest`,
   32 tests in `all`, plus `script_http` and `script_ws`, which need the phone-test script below). Last run: 32/32 with
   a script on, script_http + script_ws pass, 4,000 requests at 200/s with a script on every request: 0 failed.
 - Size (android/arm64): netcap 29.4 MB raw / 7.4 MB xz (goja added 10.4 / 2.2 MB); bridge 15.1 / 4.4 MB.
@@ -54,7 +54,7 @@ committed (the user commits; never commit, push or stash).
   New Go modules: pick versions that need Go ≤ 1.26.5 (go.mod says 1.26.5; local Go is 1.27; CI uses the bridge's
   go.mod). `GOTOOLCHAIN=local go get <mod>@<version>`.
 - App (debug only, never release): `./gradlew :app:assembleDebug` → `adb -s 192.168.1.64:6666 install -r -d
-  app/build/outputs/apk/debug/mayra-debug.apk` → `adb shell am start -n ai.antidev/ai.mayra.MainActivity`.
+  app/build/outputs/apk/debug/mayra-debug.apk` → `adb shell am start -n com.mayraa/com.mayraa.MainActivity`.
   Reinstalling stops the capture; start it again through MCP.
 - MCP from the PC: `adb forward tcp:18768 tcp:8768`, header `X-Device-Id` = the app's SSAID (memory
   phone-adb-testing says how to read it), POST `http://127.0.0.1:18768/network`. A helper was `/tmp/mcp.py` (gone
@@ -62,17 +62,17 @@ committed (the user commits; never commit, push or stash).
 - Test server on the PC (192.168.1.71): `cd netcap && go build -o /tmp/netcap-testserver ./cmd/netcap-testserver &&
   /tmp/netcap-testserver &` (ports 18080 http/h2c, 18443 https self-signed, 18081 tcp, 18053 udp).
 - Test app: `cd netcap/testapp && ../../gradlew -p . assembleDebug --offline`, install, then
-  `adb shell am force-stop ai.mayra.netcaptest; adb shell am start -n ai.mayra.netcaptest/.MainActivity --es
+  `adb shell am force-stop com.mayraa.netcaptest; adb shell am start -n com.mayraa.netcaptest/.MainActivity --es
   server 192.168.1.71 --es tests all` (or a comma list; `--ei rps 100 --ei seconds 30` for the load test).
-  Results: `adb shell "run-as ai.mayra.netcaptest cat files/results.json"`; logcat tag `NCT`. The phone is often
+  Results: `adb shell "run-as com.mayraa.netcaptest cat files/results.json"`; logcat tag `NCT`. The phone is often
   locked: always force-stop first (a new intent to a stopped activity waits for a resume).
-- Capture the test app: MCP `net_capture {"action":"start","apps":["ai.mayra.netcaptest"]}`.
+- Capture the test app: MCP `net_capture {"action":"start","apps":["com.mayraa.netcaptest"]}`.
 - Engine profile on the phone: token from `/proc/<pid of netcap>/environ` (root), `adb forward tcp:18778 tcp:8778`,
   `curl "http://127.0.0.1:18778/debug/pprof/profile?seconds=15&token=…"`.
 
 ## Phone state the user allowed ("dev mode")
 
-"Agents may start a capture" is on, dev server `192.168.1.71` is set, `appops set ai.antidev ACTIVATE_VPN allow`
+"Agents may start a capture" is on, dev server `192.168.1.71` is set, `appops set com.mayraa ACTIVATE_VPN allow`
 was granted, the Mayra CA is a system certificate until reboot (reinstall: MCP `net_cert {"action":"install"}`).
 Rules r1–r8 exist, all off. Don't turn on safety settings' opposites without the user saying so.
 

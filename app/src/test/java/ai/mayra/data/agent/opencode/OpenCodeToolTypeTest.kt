@@ -1,6 +1,6 @@
-package ai.mayra.data.agent.opencode
+package com.mayraa.data.agent.opencode
 
-import ai.mayra.domain.model.ToolType
+import com.mayraa.domain.model.ToolType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

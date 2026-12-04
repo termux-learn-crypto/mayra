@@ -1,4 +1,4 @@
-package ai.mayra.ui.browser
+package com.mayraa.ui.browser
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

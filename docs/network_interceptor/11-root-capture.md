@@ -200,7 +200,7 @@ use the chosen mode. Agents can't switch the mode (it is the user's setting, lik
   (refused on this phone), UDP and DNS not listed. Load test (4,000 requests at 200/s) for CPU against VPN mode.
 - Next to a VPN: ProtonVPN on (the user logs in), root capture on, the test app's traffic shows and goes through Proton.
 - Cleanup: after Stop no `mayra_netcap` in `iptables -S` / `-t nat -S` / `ip6tables -S`; `kill -9` the engine → rules
-  gone within ~2 s and the test app works again; `am force-stop ai.antidev` → same; start twice → one jump only; kill
+  gone within ~2 s and the test app works again; `am force-stop com.mayraa` → same; start twice → one jump only; kill
   the watchdog with `-9`, then `am force-stop` + start Mayra → layer 5 cleans up.
 
 ## Phone test (2026-11-29, OnePlus, Android 16, Magisk)
@@ -215,7 +215,7 @@ use the chosen mode. Agents can't switch the mode (it is the user's setting, lik
 - Chrome captured in root mode: one QUIC packet refused (rule counter 1), 21 TCP connections redirected, pages load
   (Chrome showed "not decrypted": it needs the user store, as the cert matrix says).
 - Cleanup: Stop → 0 rules, 0 jumps, watchdog gone. `kill -9` the engine → rules gone in 400 ms (the app's own stop
-  was faster than the watchdog). `am force-stop ai.antidev` → the watchdog (out of the app's cgroup, survived the
+  was faster than the watchdog). `am force-stop com.mayraa` → the watchdog (out of the app's cgroup, survived the
   force-stop) removed everything ~1 s later ("the engine is gone"). Two starts in a row → one jump per table, one
   watchdog, two apps on two ports. A jump deleted by hand → put back within 5 s. Watchdog `kill -9` + force-stop →
   rules stay → the next Mayra start removed them (layer 5). No tunnel exists during a root capture.

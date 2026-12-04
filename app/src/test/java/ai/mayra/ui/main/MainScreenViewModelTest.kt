@@ -1,6 +1,6 @@
-package ai.mayra.ui.main
+package com.mayraa.ui.main
 
-import ai.mayra.data.DataRepository
+import com.mayraa.data.DataRepository
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
