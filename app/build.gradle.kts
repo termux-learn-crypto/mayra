@@ -199,6 +199,17 @@ android {
             keyPassword = System.getenv("MAYRA_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
                 ?: (findProperty("mayraKeyPassword") as String?).orEmpty()
         }
+        // One stable debug key, from the CI secrets, so every new debug APK updates over the previous one instead of
+        // needing an uninstall. Without it (local builds) Gradle's usual generated debug key is used.
+        val stableDebugKeystore = System.getenv("MAYRA_DEBUG_KEYSTORE")?.takeIf { it.isNotBlank() }
+        if (stableDebugKeystore != null) {
+            create("stableDebug") {
+                storeFile = file(stableDebugKeystore)
+                storePassword = System.getenv("MAYRA_DEBUG_STORE_PASSWORD")
+                keyAlias = System.getenv("MAYRA_DEBUG_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "mayradebug"
+                keyPassword = System.getenv("MAYRA_DEBUG_KEY_PASSWORD")
+            }
+        }
     }
 
     // Local ports differ per build so several can run side by side: the old com.termux build uses 1234/1235/8765,
@@ -210,6 +221,7 @@ android {
             buildConfigField("int", "BROWSER_MCP_PORT", "8768")
             // the Linux bridge for the Ubuntu chroot is packed (see hasChroot)
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("debug")}")
+            signingConfigs.findByName("stableDebug")?.let { signingConfig = it }
         }
         release {
             buildConfigField("int", "BRIDGE_PORT", "1236")

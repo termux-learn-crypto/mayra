@@ -178,6 +178,39 @@ class TermuxRelocationTest {
         }
     }
 
+    /**
+     * The published rootfs was built by the ai.antigem app: its ELF RUNPATH and scripts hold that package name. It has
+     * the same length as com.termux, so the same in-place rewrite fixes it (paths only: `ai.antigem.foo` Java names
+     * stay).
+     */
+    @Test
+    fun legacyAiAntigemPathsAreRewritten() {
+        val text = "/data/data/ai.antigem/files/usr/lib\n" +
+            "/data/user/0/ai.antigem/files/usr/bin/bash\n" +
+            "PREFIX=/data/data/ai.antigem/files/usr\n" +
+            "package ai.antigem.foo;\n"
+        assertEquals(
+            "/data/data/com.mayraa/files/usr/lib\n" +
+                "/data/user/0/com.mayraa/files/usr/bin/bash\n" +
+                "PREFIX=/data/data/com.mayraa/files/usr\n" +
+                "package ai.antigem.foo;\n",
+            String(TermuxRelocation.rewrite(text.toByteArray(), "com.mayraa"))
+        )
+        // an ELF RUNPATH string sits past the 256 KB chunk edge too
+        val bin = ByteArray(600_000)
+        val needle = "/data/data/ai.antigem/files/usr/lib".toByteArray()
+        val at = 300_001
+        System.arraycopy(needle, 0, bin, at, needle.size)
+        val f = File.createTempFile("legacy", ".bin")
+        try {
+            f.writeBytes(bin)
+            val expected = listOf((at + "/data/data/".length).toLong())
+            assertEquals(expected, TermuxRelocation.findAll(f, old, pathPatterns = listOf("ai.antigem".toByteArray())))
+        } finally {
+            f.delete()
+        }
+    }
+
     @Test
     fun rewriteChangesOnlyTheMatchedBytes() {
         val bytes = "x/com.termux y com.termux.termuxam z com.termux".toByteArray()

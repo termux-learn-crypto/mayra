@@ -34,13 +34,36 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Set up stable debug signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MAYRA_DEBUG_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.MAYRA_DEBUG_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MAYRA_DEBUG_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MAYRA_DEBUG_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::MAYRA_DEBUG_KEYSTORE_BASE64 is not set; this APK will use a new key"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/mayra-debug.keystore"
+          chmod 600 "$RUNNER_TEMP/signing/mayra-debug.keystore"
+          {
+            echo "MAYRA_DEBUG_KEYSTORE=$RUNNER_TEMP/signing/mayra-debug.keystore"
+            echo "MAYRA_DEBUG_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "MAYRA_DEBUG_KEY_ALIAS=$KEY_ALIAS"
+            echo "MAYRA_DEBUG_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Show APK
-        run: ls -lh app/build/outputs/apk/debug/
+      - name: Show APK and signing certificate
+        run: |
+          ls -lh app/build/outputs/apk/debug/
+          keytool -printcert -jarfile app/build/outputs/apk/debug/*.apk | grep -E "Owner:|SHA256:" | head -4
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

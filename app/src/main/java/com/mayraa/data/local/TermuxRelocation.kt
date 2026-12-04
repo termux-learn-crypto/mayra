@@ -31,6 +31,17 @@ object TermuxRelocation {
      */
     private const val RELEASE_PACKAGE = "com.mayraa"
 
+    /**
+     * Package names earlier builds of this app installed the Linux environment under. The published rootfs was
+     * prepared by the `ai.antigem` build, so its ELF DT_RUNPATH entries and scripts point at
+     * /data/data/ai.antigem/files/usr. Without rewriting them for com.mayraa the dynamic linker cannot find
+     * libandroid-support.so ("CANNOT LINK EXECUTABLE .../bash") and the shell verification fails.
+     *
+     * They have the same length as [TERMUX_PACKAGE], so they are replaced in place like it. Only a "name" right after
+     * a "/" is rewritten, so Java package names (`ai.antigem.foo`) stay untouched.
+     */
+    private val LEGACY_PACKAGES: List<ByteArray> = listOf("ai.antigem").map { it.toByteArray(Charsets.US_ASCII) }
+
     /** Zip-based files keep CRCs and dex files a checksum: rewriting bytes in them would corrupt them, so they are skipped. */
     private val SKIPPED_EXTENSIONS = setOf("apk", "jar", "zip", "aar", "whl", "dex", "jmod")
 
@@ -77,7 +88,11 @@ object TermuxRelocation {
         val old = TERMUX_PACKAGE.toByteArray(Charsets.US_ASCII)
         val new = newPackage.toByteArray(Charsets.US_ASCII)
         require(old.size == new.size) { "$newPackage must have the length of $TERMUX_PACKAGE" }
-        val release = if (releasePaths && newPackage != RELEASE_PACKAGE) RELEASE_PACKAGE.toByteArray(Charsets.US_ASCII) else null
+        // package paths that are rewritten too, in the same pass (only right after a "/"): a rootfs/backup made by
+        // another Mayra package or by an earlier build of this app (ai.antigem, the published rootfs)
+        val pathPatterns = ArrayList<ByteArray>(LEGACY_PACKAGES.size + 1)
+        if (releasePaths && newPackage != RELEASE_PACKAGE) pathPatterns.add(RELEASE_PACKAGE.toByteArray(Charsets.US_ASCII))
+        for (legacy in LEGACY_PACKAGES) if (!legacy.contentEquals(new)) pathPatterns.add(legacy)
         val stats = Stats()
         if (!root.exists()) return stats
         val dirs = ArrayDeque<File>().apply { add(root) }
@@ -89,11 +104,11 @@ object TermuxRelocation {
             for (f in children) {
                 val mode = try { Os.lstat(f.absolutePath).st_mode } catch (_: Exception) { continue }
                 when {
-                    OsConstants.S_ISLNK(mode) -> if (relink(f, newPackage, pathsOnly, release != null)) stats.links++
+                    OsConstants.S_ISLNK(mode) -> if (relink(f, newPackage, pathsOnly, pathPatterns)) stats.links++
                     OsConstants.S_ISDIR(mode) -> dirs.add(f)
                     OsConstants.S_ISREG(mode) -> {
                         stats.files++
-                        if (patchFile(f, mode, old, new, pathsOnly, release)) stats.patchedFiles++
+                        if (patchFile(f, mode, old, new, pathsOnly, pathPatterns)) stats.patchedFiles++
                         if (stats.files % 500 == 0) onProgress?.invoke(stats.files)
                     }
                 }
@@ -102,10 +117,11 @@ object TermuxRelocation {
         return stats
     }
 
-    private fun relink(link: File, newPackage: String, pathsOnly: Boolean, releasePaths: Boolean): Boolean {
+    private fun relink(link: File, newPackage: String, pathsOnly: Boolean, pathPatterns: List<ByteArray>): Boolean {
         val target = try { Os.readlink(link.absolutePath) } catch (_: Exception) { return false }
-        if (!target.contains(TERMUX_PACKAGE) && !(releasePaths && target.contains(RELEASE_PACKAGE))) return false
-        val newTarget = String(rewrite(target.toByteArray(Charsets.UTF_8), newPackage, pathsOnly, releasePaths), Charsets.UTF_8)
+        val hasOld = target.contains(TERMUX_PACKAGE) || pathPatterns.any { target.contains(String(it, Charsets.US_ASCII)) }
+        if (!hasOld) return false
+        val newTarget = String(rewrite(target.toByteArray(Charsets.UTF_8), newPackage, pathsOnly, pathPatterns), Charsets.UTF_8)
         if (newTarget == target) return false
         return try {
             link.delete()
@@ -117,10 +133,10 @@ object TermuxRelocation {
         }
     }
 
-    private fun patchFile(file: File, mode: Int, old: ByteArray, new: ByteArray, pathsOnly: Boolean, release: ByteArray?): Boolean {
+    private fun patchFile(file: File, mode: Int, old: ByteArray, new: ByteArray, pathsOnly: Boolean, pathPatterns: List<ByteArray>): Boolean {
         if (file.extension.lowercase() in SKIPPED_EXTENSIONS) return false
         return try {
-            val offsets = findAll(file, old, pathsOnly, release)
+            val offsets = findAll(file, old, pathsOnly, pathPatterns)
             if (offsets.isEmpty()) return false
             val perms = mode and 0xFFF
             val ownerWritable = (perms and 0x80) != 0 // S_IWUSR
@@ -144,13 +160,17 @@ object TermuxRelocation {
 
     /**
      * [bytes] with every "com.termux" replaced by [newPackage], except those followed by a [KEPT_SUFFIXES] entry and,
-     * with [pathsOnly], those not right after a "/". With [releasePaths] (and [newPackage] not the release one), every
-     * "com.mayraa" right after a "/" too.
+     * with [pathsOnly], those not right after a "/". A [LEGACY_PACKAGES] name and every [pathPatterns] entry are
+     * rewritten too, only right after a "/" (they are package paths, unlike the Java names a backup may keep).
      */
-    internal fun rewrite(bytes: ByteArray, newPackage: String, pathsOnly: Boolean = false, releasePaths: Boolean = false): ByteArray {
+    internal fun rewrite(bytes: ByteArray, newPackage: String, pathsOnly: Boolean = false, pathPatterns: List<ByteArray> = emptyList()): ByteArray {
         val old = TERMUX_PACKAGE.toByteArray(Charsets.US_ASCII)
         val new = newPackage.toByteArray(Charsets.US_ASCII)
-        val release = if (releasePaths && newPackage != RELEASE_PACKAGE) RELEASE_PACKAGE.toByteArray(Charsets.US_ASCII) else null
+        require(old.size == new.size) { "$newPackage must have the length of $TERMUX_PACKAGE" }
+        val pathOld = ArrayList<ByteArray>(pathPatterns.size + LEGACY_PACKAGES.size)
+        pathOld.addAll(pathPatterns)
+        for (legacy in LEGACY_PACKAGES) if (!legacy.contentEquals(new)) pathOld.add(legacy)
+        require(pathOld.all { it.size == old.size }) { "the patterns must have the same length" }
         val out = bytes.copyOf()
         var i = 0
         while (i <= out.size - old.size) {
@@ -158,10 +178,18 @@ object TermuxRelocation {
                 val inPath = !pathsOnly || (i > 0 && out[i - 1] == SLASH)
                 if (inPath && !keptAt(out, i + old.size, out.size)) System.arraycopy(new, 0, out, i, new.size)
                 i += old.size
-            } else if (release != null && matchesAt(out, i, release)) {
-                if (i > 0 && out[i - 1] == SLASH) System.arraycopy(new, 0, out, i, new.size)
-                i += release.size
-            } else i++
+            } else {
+                var matched = false
+                for (p in pathOld) {
+                    if (matchesAt(out, i, p)) {
+                        if (i > 0 && out[i - 1] == SLASH) System.arraycopy(new, 0, out, i, new.size)
+                        i += p.size
+                        matched = true
+                        break
+                    }
+                }
+                if (!matched) i++
+            }
         }
         return out
     }
@@ -177,15 +205,14 @@ object TermuxRelocation {
 
     /**
      * Offsets of every [pattern] in [file] that is to be rewritten (not followed by a [KEPT_SUFFIXES] entry), read in
-     * chunks; "com.termux" cannot overlap itself, so matches never do. [pathPattern] (as long as [pattern], and not
-     * overlapping it either: "com.mayraa"), when given, is found in the same pass, only right after a "/".
+     * chunks; "com.termux" cannot overlap itself, so matches never do. [pathPatterns] (as long as [pattern], and not
+     * overlapping it either: "com.mayraa" or "ai.antigem") are found in the same pass, only right after a "/".
      */
-    internal fun findAll(file: File, pattern: ByteArray, pathsOnly: Boolean = false, pathPattern: ByteArray? = null): List<Long> {
+    internal fun findAll(file: File, pattern: ByteArray, pathsOnly: Boolean = false, pathPatterns: List<ByteArray> = emptyList()): List<Long> {
         val result = ArrayList<Long>()
         val n = pattern.size
         val first = pattern[0]
-        require(pathPattern == null || pathPattern.size == n) { "the patterns must have the same length" }
-        val pathFirst: Byte = pathPattern?.get(0) ?: 0
+        require(pathPatterns.all { it.size == n }) { "the patterns must have the same length" }
         val buf = ByteArray(CHUNK + n - 1 + LOOKAHEAD)
         RandomAccessFile(file, "r").use { raf ->
             var base = 0L // file offset of buf[0]
@@ -203,10 +230,18 @@ object TermuxRelocation {
                         val inPath = !pathsOnly || (if (i > 0) buf[i - 1] else before) == SLASH
                         if (inPath && !keptAt(buf, i + n, len)) result.add(base + i)
                         i += n
-                    } else if (pathPattern != null && buf[i] == pathFirst && matchesAt(buf, i, pathPattern)) {
-                        if ((if (i > 0) buf[i - 1] else before) == SLASH) result.add(base + i)
-                        i += n
-                    } else i++
+                    } else {
+                        var matched = false
+                        for (p in pathPatterns) {
+                            if (buf[i] == p[0] && matchesAt(buf, i, p)) {
+                                if ((if (i > 0) buf[i - 1] else before) == SLASH) result.add(base + i)
+                                i += n
+                                matched = true
+                                break
+                            }
+                        }
+                        if (!matched) i++
+                    }
                 }
                 if (eof) break
                 // the bytes not scanned yet (at most n-1+LOOKAHEAD) move to the start of the buffer
