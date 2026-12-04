@@ -25,10 +25,10 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Jarvis as a manager: work the user hands over ("build the release and tell me when it's done") runs as a task in its
+ * Mayra as a manager: work the user hands over ("build the release and tell me when it's done") runs as a task in its
  * own chat. Every Claude task gets its own backend that stays attached to that chat, so its approvals, questions and
  * end are seen live even while other chats are on screen; Antigravity tasks are watched through the hub. Changes of a
- * task (finished, failed, stuck) are sent to [JarvisController.onTaskEvent], which tells the user or the Jarvis model.
+ * task (finished, failed, stuck) are sent to [JarvisController.onTaskEvent], which tells the user or the Mayra model.
  */
 object JarvisTasks {
     private const val TAG = "JarvisTasks"
@@ -69,9 +69,9 @@ object JarvisTasks {
         val resultChars: Int = 0,
         /** The current state was already reported (no repeat). */
         val reported: Boolean = true,
-        /** An existing chat the user named, not one Jarvis started. */
+        /** An existing chat the user named, not one Mayra started. */
         val adopted: Boolean = false,
-        /** The Jarvis manager that started it and gets its news: [JarvisManagers.VOICE] or a Jarvis text chat's id. */
+        /** The Mayra manager that started it and gets its news: [JarvisManagers.VOICE] or a Mayra text chat's id. */
         val owner: String = JarvisManagers.VOICE,
         /** The manager's team that works on it (empty: none). */
         val team: String = ""
@@ -97,7 +97,7 @@ object JarvisTasks {
     private val codexBackends = ConcurrentHashMap<String, com.mayraa.data.agent.codex.CodexChatBackend>()
     private val attachedAt = ConcurrentHashMap<String, Long>()
     private val progressSig = ConcurrentHashMap<String, String>()
-    /** Approvals waiting in Antigravity chats that are not on screen (tasks and the Jarvis chat), from the hub. */
+    /** Approvals waiting in Antigravity chats that are not on screen (tasks and the Mayra chat), from the hub. */
     private val agyPending = ConcurrentHashMap<String, List<Pair<ToolCall, String>>>()
     private val agyCheckedAt = ConcurrentHashMap<String, Long>()
     private val hub by lazy { AgyHubClient() }
@@ -124,16 +124,16 @@ object JarvisTasks {
     }
     fun isTask(id: String?): Boolean = id != null && _tasks.value.any { it.id == id }
     fun activeTasks(): List<Task> = _tasks.value.filter { it.active }
-    /** The tasks of one Jarvis manager (newest first); a task whose Jarvis chat is gone belongs to the voice chat. */
+    /** The tasks of one Mayra manager (newest first); a task whose Mayra chat is gone belongs to the voice chat. */
     fun ownedBy(owner: String): List<Task> = _tasks.value.filter { JarvisManagers.ownerOrVoice(it.owner) == owner }
 
-    /** Task backends Jarvis can read approvals and questions from. */
+    /** Task backends Mayra can read approvals and questions from. */
     fun claudeTaskBackends(): List<Pair<Task, ClaudeChatBackend>> =
         _tasks.value.filter { it.agent == AgentKind.CLAUDE }.mapNotNull { t -> claudeBackends[t.id]?.let { t to it } }
 
     fun backendOf(id: String): ClaudeChatBackend? = claudeBackends[id]
 
-    /** OpenCode task backends Jarvis reads approvals from. */
+    /** OpenCode task backends Mayra reads approvals from. */
     fun openCodeTaskBackends(): List<Pair<Task, com.mayraa.data.agent.opencode.OpenCodeChatBackend>> =
         _tasks.value.filter { it.agent == AgentKind.OPENCODE }.mapNotNull { t -> openCodeBackends[t.id]?.let { t to it } }
 
@@ -150,7 +150,7 @@ object JarvisTasks {
 
     /**
      * A backend for one OpenCode task chat. It never changes the user's OpenCode defaults, and OpenCode's question form
-     * is denied: nobody sees a task's chat, so the agent asks in its reply instead (Jarvis reads that out).
+     * is denied: nobody sees a task's chat, so the agent asks in its reply instead (Mayra reads that out).
      */
     private fun newOpenCodeBackend() = com.mayraa.data.agent.opencode.OpenCodeChatBackend(
         app, scope, ChatSessionStore(), vm.openCodePrefs, com.mayraa.data.agent.opencode.OpenCodeBridgeClient(),
@@ -164,7 +164,7 @@ object JarvisTasks {
 
     /**
      * Starts [goal] in a new chat of [agent]. [projectPath] null = the active project. [owner] gets the task's news,
-     * [brief] goes hidden in front of the goal (how a sub-agent of Jarvis works, the team's role). Returns the task.
+     * [brief] goes hidden in front of the goal (how a sub-agent of Mayra works, the team's role). Returns the task.
      */
     suspend fun start(
         agent: AgentKind, goal: String, title: String?, modelId: String?, projectPath: String?,
@@ -174,11 +174,11 @@ object JarvisTasks {
     ): Task {
         val text = goal.trim()
         require(text.isNotEmpty()) { "The task needs a goal." }
-        // the task chat gets Jarvis' brief and the app's global context (with the user's entries allowed for Jarvis)
+        // the task chat gets Mayra's brief and the app's global context (with the user's entries allowed for Mayra)
         val hiddenNote = listOfNotNull(brief?.takeIf { it.isNotBlank() }, com.mayraa.data.context.GlobalContext.taskBody()).joinToString("\n\n")
         val prompt = (if (hiddenNote.isNotBlank()) PromptExpansion.hidden(hiddenNote) else "") + PromptExpansion.expand(text)
         val id = when (agent) {
-            AgentKind.LOCAL -> error("Jarvis can't run tasks in the on-device chat.")
+            AgentKind.LOCAL -> error("Mayra can't run tasks in the on-device chat.")
             AgentKind.CODEX -> {
                 val b = newCodexBackend()
                 if (b.state.value.isBlocking) b.refreshStatus()
@@ -293,10 +293,10 @@ object JarvisTasks {
             var w = 0
             while (isRunningNow(t) && w < 24) { delay(500); w++ }
         }
-        // the user's every-message entries allowed for Jarvis go along with each follow-up
+        // the user's every-message entries allowed for Mayra go along with each follow-up
         val outgoing = com.mayraa.data.context.GlobalContext.taskFollowUp(PromptExpansion.expand(text))
         when (t.agent) {
-            AgentKind.LOCAL -> return "Jarvis can't run tasks in the on-device chat."
+            AgentKind.LOCAL -> return "Mayra can't run tasks in the on-device chat."
             AgentKind.CLAUDE -> {
                 val onScreen = vm.currentConversation.value?.id == t.id
                 if (onScreen) {
@@ -433,7 +433,7 @@ object JarvisTasks {
 
     /**
      * A backend for one Codex task chat. It never changes the user's Codex defaults, and Codex's questions are answered
-     * empty: nobody sees a task's chat, so the agent asks in its reply instead (Jarvis reads that out).
+     * empty: nobody sees a task's chat, so the agent asks in its reply instead (Mayra reads that out).
      */
     private fun newCodexBackend() = com.mayraa.data.agent.codex.CodexChatBackend(
         app, scope, ChatSessionStore(), vm.codexPrefs, com.mayraa.data.agent.codex.CodexBridgeClient(),

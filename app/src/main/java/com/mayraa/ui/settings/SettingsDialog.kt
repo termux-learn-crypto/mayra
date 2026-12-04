@@ -128,7 +128,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     AGY_CLOUD({ L.settings.dialog.cloudAgents }, { L.settings.dialog.antigravityChatsOnAGoogleCloud }),
     AGY_VOICE({ L.settings.dialog.voiceCalls }, { L.settings.dialog.theVoiceCallTileAndShortcut }),
     CLAUDE({ L.common.claudeCode }, { L.settings.dialog.accountModelsPermissionsMcpPluginsMemory }),
-    /** One Claude Code page (which one: the dialog's claudePage); not a page of its own for Jarvis. */
+    /** One Claude Code page (which one: the dialog's claudePage); not a page of its own for Mayra. */
     CLAUDE_PAGE({ L.common.claudeCode }, { L.settings.dialog.accountModelsPermissionsMcpPluginsMemory }),
     OPENCODE({ "OpenCode" }, { L.settings.dialog.cliProvidersCustomOpenaiCompatible }),
     /** One OpenCode page (which one: the dialog's openCodePage). */
@@ -142,7 +142,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     AGENT_MEMORY({ L.settings.dialog.agentMemoryHistory }, { L.settings.dialog.memoriesEveryAgentKeepsAcrossChats }),
     AGENT_HISTORY({ L.settings.dialog.savedChats }, { L.settings.dialog.theChatHistoryTheAgentsCan }),
     EGM({ L.settings.dialog.egmElephantGoldfish }, { L.settings.dialog.planADesignAndHaveFresh }),
-    JARVIS({ L.common.jarvis }, { L.settings.dialog.handsFreeVoiceControlOfThe }),
+    MAYRA({ L.common.jarvis }, { L.settings.dialog.handsFreeVoiceControlOfThe }),
     JARVIS_AGENT({ L.settings.dialog.jarvisAgent }, { L.settings.dialog.whichAgentAndModelJarvisTalks }),
     JARVIS_PERSONALITY({ L.settings.dialog.jarvisPersonalityYou }, { L.settings.dialog.howJarvisSpeaksAndWhatIt }),
     JARVIS_SETUP({ L.settings.dialog.jarvisSetup }, { L.settings.dialog.theJarvisMcpServerPermissionsAnd }),
@@ -172,7 +172,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     val title: String get() = titleText()
     val subtitle: String get() = subtitleText()
 
-    /** The Jarvis section this page shows (Settings → Jarvis → …), or null. */
+    /** The Mayra section this page shows (Settings → Mayra → …), or null. */
     val jarvisPage: com.mayraa.ui.jarvis.JarvisSettingsPage? get() = when (this) {
         JARVIS_AGENT -> com.mayraa.ui.jarvis.JarvisSettingsPage.AGENT
         JARVIS_PERSONALITY -> com.mayraa.ui.jarvis.JarvisSettingsPage.PERSONALITY
@@ -203,7 +203,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         CHANGELOG -> ABOUT
         LANGUAGE_TEXTS -> LANGUAGE
         PET_EDIT -> PETS
-        else -> if (jarvisPage != null) JARVIS else MAIN
+        else -> if (jarvisPage != null) MAYRA else MAIN
     }
 }
 
@@ -363,7 +363,7 @@ fun SettingsDialog(
     agyAuth: com.mayraa.data.remote.AgyHubClient.AgyAuthInfo = com.mayraa.data.remote.AgyHubClient.AgyAuthInfo(),
     onAgySignOut: () -> Unit = {},
     onAgyCancelSignIn: () -> Unit = {},
-    /** Opens on this page (e.g. Jarvis asked to show it); also switches to it while the dialog is open. */
+    /** Opens on this page (e.g. Mayra asked to show it); also switches to it while the dialog is open. */
     initialSection: SettingsSection? = null,
     enabledAgents: Set<com.mayraa.domain.model.AgentKind> = setOf(com.mayraa.domain.model.AgentKind.AGY),
     isApplyingAgents: Boolean = false,
@@ -798,7 +798,7 @@ fun SettingsDialog(
                     SettingsSection.AGENT_MEMORY -> AgentMemoryScreen(onOpenHistory = { currentSection = SettingsSection.AGENT_HISTORY })
                     SettingsSection.AGENT_HISTORY -> AgentHistoryScreen()
                     SettingsSection.STEM_RENDERING -> StemRenderingScreen()
-                    SettingsSection.JARVIS -> com.mayraa.ui.jarvis.JarvisSettingsScreen(
+                    SettingsSection.MAYRA -> com.mayraa.ui.jarvis.JarvisSettingsScreen(
                         cardBg = cardBg,
                         cardBorder = cardBorder,
                         onOpen = { page -> currentSection = SettingsSection.entries.first { it.jarvisPage == page } }
@@ -1115,7 +1115,7 @@ private fun MainSettingsMenu(
                 if (codex != null && codexOn) row(SettingsSection.CODEX, Icons.Outlined.Terminal, com.mayraa.ui.components.CodexAccent, codexState?.label,
                     if (codexState == com.mayraa.data.agent.codex.CodexState.READY) QuotaGreen else c.warning) else null,
                 if (localOn) row(SettingsSection.LOCAL, Icons.Outlined.Memory, com.mayraa.ui.components.LocalAccent) else null,
-                row(SettingsSection.JARVIS, Icons.Outlined.RecordVoiceOver, c.accentTeal, if (jarvisOn) L.common.on else L.common.off,
+                row(SettingsSection.MAYRA, Icons.Outlined.RecordVoiceOver, c.accentTeal, if (jarvisOn) L.common.on else L.common.off,
                     if (jarvisOn) QuotaGreen else null)
             ),
             listOf(

@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Asks the user on screen before an agent, Jarvis or a mini app does something only the user should decide (looser
+ * Asks the user on screen before an agent, Mayra or a mini app does something only the user should decide (looser
  * approval modes, the AI reply language…). [ask] waits for a tap on [com.mayraa.ui.components.UserConfirmHost] (shown
  * over the app and over mini apps); nothing answered in time counts as "no". When no Mayra screen is in front, a
  * notification opens the app, where the question waits.

@@ -25,14 +25,14 @@ import java.util.TimeZone
 /**
  * jarvis_mcp: lets the model drive the Mayra app directly (no tapping or scrolling): its voice, tasks it manages in their
  * own chats, chats of both agents, models and chat settings, approvals, screens and settings pages, the IDE's projects and
- * files, app help and configuration, usage, and Jarvis' own memory. Served by AndroidLocalBridgeServer at /jarvis. All
+ * files, app help and configuration, usage, and Mayra's own memory. Served by AndroidLocalBridgeServer at /jarvis. All
  * state is read and changed through the app's own objects.
  */
 object JarvisMcp {
 
-    const val INSTRUCTIONS = "Jarvis controls the Mayra app and leads teams of sub-agents. The first message of a Jarvis chat " +
+    const val INSTRUCTIONS = "Mayra controls the Mayra app and leads teams of sub-agents. The first message of a Mayra chat " +
         "has the full guide and tool list; jarvis_help repeats it. Call these tools directly by name (no searching, no config reading). " +
-        "In the voice chat everything the user should hear goes through jarvis_speak; in a Jarvis text chat you write normal replies. " +
+        "In the voice chat everything the user should hear goes through jarvis_speak; in a Mayra text chat you write normal replies. " +
         "Big jobs go to jarvis_task_start (its own watched chat, optionally a team); pass your manager_id. Never wait or poll for tasks: " +
         "end your turn, the app reports back with a <jarvis_events> message. Keep multi-step work in jarvis_mission_set / jarvis_mission_update. " +
         "App help: jarvis_app_guide, jarvis_get_config, jarvis_open_settings. Ask before deleting anything."
@@ -40,10 +40,10 @@ object JarvisMcp {
     private const val POLL_STOP = "Stop polling. The task is still working, and checking again will not make it faster. END YOUR TURN now " +
         "(start any other independent task first): the app sends you a <jarvis_events> message the moment it finishes, fails or needs you."
 
-    private const val NEED_ID = "Pass manager_id: it is in the [Jarvis] note at the top of your latest message (\"voice\" in the voice chat). " +
-        "Several Jarvis chats are working right now, so I can't tell which one is calling."
+    private const val NEED_ID = "Pass manager_id: it is in the [Mayra] note at the top of your latest message (\"voice\" in the voice chat). " +
+        "Several Mayra chats are working right now, so I can't tell which one is calling."
 
-    /** Tools that act for one Jarvis chat (start, steer or stop its work): they must know for certain which chat calls. */
+    /** Tools that act for one Mayra chat (start, steer or stop its work): they must know for certain which chat calls. */
     private val ACTING = setOf(
         "jarvis_task_start", "jarvis_task_reply", "jarvis_task_answer", "jarvis_task_stop", "jarvis_task_close",
         "jarvis_mission_set", "jarvis_mission_update", "jarvis_team_create", "jarvis_team_delete", "jarvis_resolve_permission",
@@ -54,7 +54,7 @@ object JarvisMcp {
     /** What the voice chat may still do while the phone is locked: talk, nothing else. */
     private val TALK_ONLY = setOf("jarvis_speak", "jarvis_ask", "jarvis_status", "jarvis_ignore", "jarvis_help")
 
-    private const val LOCKED = "The phone is locked, so right now Jarvis can only talk: nothing was done. Whoever is speaking may not be " +
+    private const val LOCKED = "The phone is locked, so right now Mayra can only talk: nothing was done. Whoever is speaking may not be " +
         "the user. Tell them to unlock the phone first, then ask again."
 
     private const val NO_WAIT_NOTE = "Do not wait, sleep or poll. Start any other independent tasks now, tell the user briefly, then END YOUR TURN: " +
@@ -84,7 +84,7 @@ object JarvisMcp {
     private val taskId = "id" to prop("string", "Task id (from the context note, jarvis_task_list or jarvis_task_start; the first 8 characters are enough)")
     private val limit = "limit" to prop("integer", "Entries per page, 1-$MAX_LIMIT (default $DEFAULT_LIMIT)")
     private val offset = "offset" to prop("integer", "Entries to skip (default 0)")
-    private val managerId = "manager_id" to prop("string", "Your manager id, from the [Jarvis] note at the top of your messages (\"voice\" in the voice chat). The news of your tasks comes back to that chat.")
+    private val managerId = "manager_id" to prop("string", "Your manager id, from the [Mayra] note at the top of your messages (\"voice\" in the voice chat). The news of your tasks comes back to that chat.")
 
     fun tools(): JSONArray = JSONArray().apply {
         // ---- voice
@@ -103,7 +103,7 @@ object JarvisMcp {
             "question" to prop("string", "The question, short and answerable with a few words"),
             "timeout_seconds" to prop("integer", "How long to wait, 5-90 (default 45)"), managerId))
         put(tool("jarvis_status",
-            "Show a short live status on the Jarvis card (2 to 6 words, e.g. \"Checking the build\"). Call it BEFORE every longer step so the user " +
+            "Show a short live status on the Mayra card (2 to 6 words, e.g. \"Checking the build\"). Call it BEFORE every longer step so the user " +
                 "sees progress. Silent unless speak=true. Returns at once.",
             listOf("text"),
             "text" to prop("string", "What you are doing now, present tense, 2-6 words"),
@@ -112,9 +112,9 @@ object JarvisMcp {
             "The words were not meant for you (the user talking to someone else, the TV, background speech): stay silent and stop listening. Call nothing else.",
             emptyList(), "reason" to prop("string", "A few words why (shown to the user)")))
         put(tool("jarvis_help",
-            "Repeat the Jarvis guide and the full tool list (when your first message was compacted away or you are unsure how to do something).",
+            "Repeat the Mayra guide and the full tool list (when your first message was compacted away or you are unsure how to do something).",
             emptyList()))
-        // ---- tasks (Jarvis as a manager)
+        // ---- tasks (Mayra as a manager)
         put(tool("jarvis_task_start",
             "Start a big, independent job as a TASK in its own new chat that the phone watches for you (a build, a refactor, a bug fix, a long " +
                 "investigation), optionally done by one of your teams. Start all independent tasks in the same turn. Never wait for it: the app " +
@@ -182,7 +182,7 @@ object JarvisMcp {
         put(tool("jarvis_team_delete", "Remove one of your teams (its tasks keep running).", listOf("name"), "name" to prop("string", "Team name"), managerId))
         // ---- everyday
         put(tool("jarvis_set_timer",
-            "Set a timer that Jarvis announces out loud when it ends (cooking, laundry, breaks). Give seconds or minutes.",
+            "Set a timer that Mayra announces out loud when it ends (cooking, laundry, breaks). Give seconds or minutes.",
             emptyList(),
             "minutes" to prop("number", "Length in minutes (can be fractional)"),
             "seconds" to prop("integer", "Length in seconds (added to minutes)"),
@@ -191,23 +191,23 @@ object JarvisMcp {
         put(tool("jarvis_cancel_timer", "Cancel a timer by id (from jarvis_list_timers), or all of them.", emptyList(),
             "id" to prop("integer", "Timer id"), "all" to prop("boolean", "Cancel every timer")))
         put(tool("jarvis_get_health",
-            "Is everything up? The IDE bridge, the Antigravity hub, Claude Code (installed, signed in), the file server and the Jarvis voice.",
+            "Is everything up? The IDE bridge, the Antigravity hub, Claude Code (installed, signed in), the file server and the Mayra voice.",
             emptyList()))
         put(tool("jarvis_open_url", "Open a web page in the in-app browser and show it. Use the browser tools afterwards to read or click on it.",
             listOf("url"), "url" to prop("string", "Address, e.g. https://example.com"),
             "new_tab" to prop("boolean", "Open in a new tab (default true)")))
         put(tool("jarvis_stop_all",
-            "Emergency stop: silence Jarvis, drop queued messages, and stop the Jarvis chat's current work (tasks keep running). Use when the user says stop or cancel.", emptyList()))
+            "Emergency stop: silence Mayra, drop queued messages, and stop the Mayra chat's current work (tasks keep running). Use when the user says stop or cancel.", emptyList()))
         // ---- state and app help
         put(tool("jarvis_get_state",
             "Where the user is and what is going on: the screen, the IDE project and open files, the chat on screen, tasks, running chats, " +
-                "approvals waiting, and Jarvis' own mode. The context note of each message already has most of this."))
+                "approvals waiting, and Mayra's own mode. The context note of each message already has most of this."))
         put(tool("jarvis_app_guide",
             "How to use Mayra: where a setting is, how to add an MCP server, sign in, use the terminal, IDE, git, browser, notes, plugins, " +
-                "server mode, Jarvis' own features, troubleshooting. Give a topic or the user's words.",
+                "server mode, Mayra's own features, troubleshooting. Give a topic or the user's words.",
             listOf("topic"), "topic" to prop("string", "A topic (overview, settings, agents, claude, antigravity, mcp, plugins, terminal, ide, browser, notes, appearance, backups, server_mode, jarvis, tasks, troubleshooting) or words")))
         put(tool("jarvis_get_config",
-            "The user's configuration: agents, Claude Code and Antigravity accounts and policies, MCP servers of both agents, Jarvis settings, look, projects.",
+            "The user's configuration: agents, Claude Code and Antigravity accounts and policies, MCP servers of both agents, Mayra settings, look, projects.",
             emptyList(), "area" to prop("string", "What to read (default overview)", listOf("overview", "agents", "claude", "antigravity", "mcp", "jarvis", "appearance", "projects"))))
         put(tool("jarvis_open_settings", "Show a settings page (e.g. jarvis, appearance, mcp, claude, agents, servers, terminal, commands, github).",
             listOf("section"), "section" to prop("string", "Settings page name (jarvis_app_guide topic settings lists them)")))
@@ -219,14 +219,14 @@ object JarvisMcp {
             "refresh" to prop("boolean", "Fetch fresh numbers first (default true)")))
         // ---- chats
         put(tool("jarvis_list_chats",
-            "List chats of Claude Code, Antigravity, OpenCode and Codex, newest first, with paging. Jarvis' own hidden chats are left out unless asked for.",
+            "List chats of Claude Code, Antigravity, OpenCode and Codex, newest first, with paging. Mayra's own hidden chats are left out unless asked for.",
             emptyList(),
             "agent" to prop("string", "Only this agent", listOf("all", "claude", "agy", "opencode", "codex")),
             "running" to prop("boolean", "Only chats that are working right now"),
             "project" to prop("string", "Only chats of a project (part of its name or path)"),
             "query" to prop("string", "Words in the title"),
             "sort" to prop("string", "Order (default updated_desc)", listOf("updated_desc", "updated_asc", "created_desc", "title_asc")),
-            "include_jarvis" to prop("boolean", "Also list Jarvis' own chats (default false)"),
+            "include_jarvis" to prop("boolean", "Also list Mayra's own chats (default false)"),
             limit, offset,
             "page" to prop("integer", "1-based page number, instead of offset")))
         put(tool("jarvis_get_chat",
@@ -277,7 +277,7 @@ object JarvisMcp {
             emptyList(), "agent" to prop("string", "Which agent (default the chat on screen, or all)", listOf("all", "claude", "agy", "opencode", "codex"))))
         put(tool("jarvis_set_model",
             "Change the model. With id it changes that chat or task (also one that is not on screen); without id scope=screen changes the chat on screen, " +
-                "scope=jarvis the model of the Jarvis chat itself. The model can be a part of its name. Applies to the chat's next message.",
+                "scope=jarvis the model of the Mayra chat itself. The model can be a part of its name. Applies to the chat's next message.",
             listOf("model"),
             "id" to prop("string", "Chat or task id to change"),
             "model" to prop("string", "Model id or part of its name, e.g. opus, sonnet, flash"),
@@ -294,16 +294,16 @@ object JarvisMcp {
             "Claude Code chat on screen: how it asks for approval. default = ask for everything, acceptEdits = file edits are allowed, plan = plan only, " +
                 "auto = decides itself, dontAsk = no prompts.",
             listOf("mode"), "mode" to prop("string", "The mode", listOf("default", "acceptEdits", "plan", "auto", "dontAsk"))))
-        put(tool("jarvis_get_setting", "Read app and Jarvis settings (theme, font size, floating bubble, Jarvis' voice, listening, triggers, look…) with their allowed values.",
+        put(tool("jarvis_get_setting", "Read app and Mayra settings (theme, font size, floating bubble, Mayra's voice, listening, triggers, look…) with their allowed values.",
             emptyList(), "key" to prop("string", "One key, or omit for all")))
         put(tool("jarvis_set_setting",
-            "Change a setting (keys from jarvis_get_setting). Jarvis' own options (keys starting with jarvis_) can always be changed; app settings " +
+            "Change a setting (keys from jarvis_get_setting). Mayra's own options (keys starting with jarvis_) can always be changed; app settings " +
                 "(theme_mode, chat_font_scale, floating_bubble…) only when the user allowed it. Approval and security policies cannot be changed here.",
             listOf("key", "value"),
             "key" to prop("string", "Setting key"), "value" to prop("string", "New value")))
         // ---- permissions
         put(tool("jarvis_list_permissions",
-            "Requests waiting for approval in the chats Jarvis can reach (the Jarvis chat, tasks, chats it drives, and the chat on screen), with the exact action and a risk level.",
+            "Requests waiting for approval in the chats Mayra can reach (the Mayra chat, tasks, chats it drives, and the chat on screen), with the exact action and a risk level.",
             emptyList()))
         put(tool("jarvis_resolve_permission",
             "Approve or reject waiting requests: one by key, or all. Read risky actions back to the user first.",
@@ -363,11 +363,11 @@ object JarvisMcp {
             "remote" to prop("string", "Remote name for it (default origin)")))
         // ---- session and memory
         put(tool("jarvis_new_session",
-            "Start a fresh Jarvis chat on the next message (the user asked to start again, or the chat got long). Never do this by yourself while work is running.",
-            emptyList(), "carry_over" to prop("boolean", "Bring the Jarvis memory and a short recap along (default true)")))
-        put(tool("jarvis_memory_read", "Read the Jarvis memory note that survives new sessions.", emptyList()))
+            "Start a fresh Mayra chat on the next message (the user asked to start again, or the chat got long). Never do this by yourself while work is running.",
+            emptyList(), "carry_over" to prop("boolean", "Bring the Mayra memory and a short recap along (default true)")))
+        put(tool("jarvis_memory_read", "Read the Mayra memory note that survives new sessions.", emptyList()))
         put(tool("jarvis_memory_write",
-            "Save to the Jarvis memory note (preferences, names, what is in progress). Keep it short.",
+            "Save to the Mayra memory note (preferences, names, what is in progress). Keep it short.",
             listOf("text"), "text" to prop("string", "Text to save"),
             "mode" to prop("string", "replace (default) or append", listOf("replace", "append"))))
     }
@@ -376,13 +376,13 @@ object JarvisMcp {
 
     suspend fun call(context: Context, name: String, args: JSONObject): JSONObject {
         if (!JarvisController.isAttached) return error("The app is still starting. Try again in a moment.")
-        if (!JarvisPreferences.enabled.value) return error("Jarvis is turned off. The user can turn it on in Settings → Jarvis.")
+        if (!JarvisPreferences.enabled.value) return error("Mayra is turned off. The user can turn it on in Settings → Mayra.")
         JarvisController.onToolCall(name)
-        // which Jarvis chat is calling: the voice chat, or one of the Jarvis text chats (their status shows on their own strip)
+        // which Mayra chat is calling: the voice chat, or one of the Mayra text chats (their status shows on their own strip)
         val session = args.optString("_mcp_session").ifBlank { null }
         args.remove("_mcp_session")
         var who = JarvisManagers.resolveCaller(args.optString("manager_id").ifBlank { null }, session)
-        // never act for the wrong Jarvis chat: when it is not certain who calls, ask for the manager_id
+        // never act for the wrong Mayra chat: when it is not certain who calls, ask for the manager_id
         if (!who.sure && name in ACTING) return error(NEED_ID)
         if (!who.sure && (name == "jarvis_speak" || name == "jarvis_ask")) {
             // speaking belongs to the voice chat while it works; otherwise the caller must say who it is
@@ -390,7 +390,7 @@ object JarvisMcp {
         }
         val caller = who.key
         val textChat = caller != JarvisManagers.VOICE
-        // the voice chat only talks while the phone is locked (anyone holding it can talk to Jarvis)
+        // the voice chat only talks while the phone is locked (anyone holding it can talk to Mayra)
         if (!textChat && name !in TALK_ONLY && JarvisController.phoneLocked()) return error(LOCKED)
         friendlyStatus(name, args)?.let { if (textChat) JarvisManagers.setStatus(caller, it) else JarvisController.postStatus(it, explicit = false) }
         return try {
@@ -494,7 +494,7 @@ object JarvisMcp {
                 }
                 "jarvis_ide_search_code" -> ideSearchCode(args)
                 "jarvis_stop_all" -> if (textChat) {
-                    // a Jarvis text chat stops its own work only
+                    // a Mayra text chat stops its own work only
                     val mine = JarvisTasks.ownedBy(caller).filter { it.active }
                     mine.forEach { JarvisTasks.stop(it.id) }
                     text(if (mine.isEmpty()) "None of your tasks is running." else "Stopped ${mine.size} task${if (mine.size == 1) "" else "s"} of yours.")
@@ -545,7 +545,7 @@ object JarvisMcp {
                     // a task id may be given shortened: resolve it before any check
                     val id = args.optString("id").trim().ifBlank { return error("id is required") }.let { JarvisTasks.find(it)?.id ?: it }
                     if (!args.optBoolean("confirm")) return error("Ask the user first, then call again with confirm=true.")
-                    if (JarvisPreferences.isJarvisChat(id) && id == JarvisPreferences.currentChatId.value) return error("That is the Jarvis chat itself. Use jarvis_new_session instead.")
+                    if (JarvisPreferences.isJarvisChat(id) && id == JarvisPreferences.currentChatId.value) return error("That is the Mayra chat itself. Use jarvis_new_session instead.")
                     foreign(id, caller)?.let { return error(it) }
                     JarvisTasks.close(id)
                     JarvisController.vm.deleteConversation(id)
@@ -563,7 +563,7 @@ object JarvisMcp {
                     val b = claudeOnScreen() ?: return error("The chat on screen is not a Claude Code chat.")
                     val mode = args.optString("mode")
                     if (mode !in listOf("default", "acceptEdits", "plan", "auto", "dontAsk")) return error("Unknown mode $mode")
-                    // Jarvis may make the chat stricter on its own; asking less needs the user's tap
+                    // Mayra may make the chat stricter on its own; asking less needs the user's tap
                     if (mode != "default" && mode != "plan" &&
                         !com.mayraa.data.security.UserConfirm.ask(context, L.jarvis.mcp.letJarvisAskYouLess, L.jarvis.mcp.jarvisWantsToSwitchTheClaude(mode))) {
                         return error("The user did not allow it, so the permission mode was not changed.")
@@ -595,9 +595,9 @@ object JarvisMcp {
                 "jarvis_github_clone" -> githubClone(context, args)
                 "jarvis_github_create_repo" -> githubCreateRepo(context, args)
                 "jarvis_new_session" -> {
-                    if (textChat) return error("Only the voice Jarvis chat starts over by itself. For a fresh start here the user opens a new Jarvis chat.")
+                    if (textChat) return error("Only the voice Mayra chat starts over by itself. For a fresh start here the user opens a new Mayra chat.")
                     JarvisController.newSession(args.optBoolean("carry_over", true))
-                    text("The next message starts a fresh Jarvis chat.")
+                    text("The next message starts a fresh Mayra chat.")
                 }
                 "jarvis_memory_read" -> text(JarvisPreferences.memory.value.ifBlank { "(empty)" })
                 "jarvis_memory_write" -> {
@@ -790,35 +790,35 @@ object JarvisMcp {
             ?: vm.enabledAgents.value.firstOrNull { it != AgentKind.LOCAL } ?: AgentKind.CLAUDE
     }
 
-    /** The task [id] if [caller] directs it; otherwise the error to return (each Jarvis chat directs only its own tasks). */
+    /** The task [id] if [caller] directs it; otherwise the error to return (each Mayra chat directs only its own tasks). */
     private fun owned(id: String, caller: String): Pair<JarvisTasks.Task?, JSONObject?> {
         val t = JarvisTasks.find(id.trim()) ?: return null to error("No task with that id. Use jarvis_task_list.")
         val owner = JarvisManagers.ownerOrVoice(t.owner)
         if (owner != caller) {
-            return null to error("That task belongs to ${JarvisManagers.nameOf(owner)}. Each Jarvis chat directs only its own tasks; start your own with jarvis_task_start if you need this work.")
+            return null to error("That task belongs to ${JarvisManagers.nameOf(owner)}. Each Mayra chat directs only its own tasks; start your own with jarvis_task_start if you need this work.")
         }
         return t to null
     }
 
-    /** Why [caller] must leave chat [id] alone: another Jarvis chat, or a task another Jarvis chat directs. Null: it may act. */
+    /** Why [caller] must leave chat [id] alone: another Mayra chat, or a task another Mayra chat directs. Null: it may act. */
     private fun foreign(id: String, caller: String): String? {
         JarvisManagers.keyForChat(id)?.let { key ->
-            return "That is ${JarvisManagers.nameOf(key)}. Jarvis chats don't control each other's chats."
+            return "That is ${JarvisManagers.nameOf(key)}. Mayra chats don't control each other's chats."
         }
         val t = JarvisTasks.find(id)?.takeIf { it.id == id } ?: return null
         val owner = JarvisManagers.ownerOrVoice(t.owner)
-        return if (owner != caller) "That chat is a task of ${JarvisManagers.nameOf(owner)}: only that Jarvis chat directs it." else null
+        return if (owner != caller) "That chat is a task of ${JarvisManagers.nameOf(owner)}: only that Mayra chat directs it." else null
     }
 
     private fun agentName(agent: AgentKind) = when (agent) { AgentKind.CLAUDE -> "Claude Code"; AgentKind.OPENCODE -> "OpenCode"; AgentKind.CODEX -> "Codex"; AgentKind.AGY -> "Antigravity"; AgentKind.LOCAL -> "On-device" }
 
-    /** Hidden in front of every task's goal: how a sub-agent of Jarvis works and reports, and its team's role. */
+    /** Hidden in front of every task's goal: how a sub-agent of Mayra works and reports, and its team's role. */
     private fun subAgentBrief(team: JarvisManagers.Team?): String = buildString {
-        append("You are a sub-agent of Jarvis, the lead agent of the Mayra app, which delegated this task to you. Work on it on your own until it is ")
-        append("completely done: do not stop halfway to ask for confirmation, and ask a question only when you are truly blocked (it reaches Jarvis). ")
+        append("You are a sub-agent of Mayra, the lead agent of the Mayra app, which delegated this task to you. Work on it on your own until it is ")
+        append("completely done: do not stop halfway to ask for confirmation, and ask a question only when you are truly blocked (it reaches Mayra). ")
         append("Verify your work (build, tests, or running it) where that makes sense. Finish with a short report: what you did, the files you changed, ")
         append("how you verified it, and anything left open, risky or needing a decision. ")
-        append("The jarvis_mcp tools (jarvis_*) belong to Jarvis, not to you: do not call them.")
+        append("The jarvis_mcp tools (jarvis_*) belong to Mayra, not to you: do not call them.")
         if (team != null) {
             append("\n\nYour team: ${team.name}.")
             if (team.role.isNotBlank()) append(" Your role: ${team.role}")
@@ -1102,7 +1102,7 @@ object JarvisMcp {
             ?: when (want) {
                 "theme", "dark_mode" -> com.mayraa.ui.settings.SettingsSection.THEMES
                 "font" -> com.mayraa.ui.settings.SettingsSection.APPEARANCE
-                "voice", "hands_free" -> com.mayraa.ui.settings.SettingsSection.JARVIS
+                "voice", "hands_free" -> com.mayraa.ui.settings.SettingsSection.MAYRA
                 "plugins" -> com.mayraa.ui.settings.SettingsSection.WEBVIEW_EXTENSIONS
                 "permissions", "approvals" -> com.mayraa.ui.settings.SettingsSection.COMMANDS
                 "server", "remote" -> com.mayraa.ui.settings.SettingsSection.SERVERS
@@ -1368,7 +1368,7 @@ object JarvisMcp {
         if (wanted.isEmpty()) return error("model is required")
         val chatId = args.optString("id").trim().let { JarvisTasks.find(it)?.id ?: it }
         if (chatId.isNotEmpty() && chatId != caller) foreign(chatId, caller)?.let { return error(it) }
-        // a Jarvis text chat's "jarvis" model is its own
+        // a Mayra text chat's "jarvis" model is its own
         if (caller != JarvisManagers.VOICE && args.optString("scope") == "jarvis" && chatId.isEmpty()) {
             val kind = JarvisDriver.agentOf(caller)
             val m = findModel(wanted, modelsFor(kind)) ?: return error("No ${kind.name.lowercase()} model matches \"$wanted\".")
@@ -1382,16 +1382,16 @@ object JarvisMcp {
             return text("Chat model set to ${m.displayName.ifBlank { m.id }}.")
         }
         if (args.optString("scope", "screen") == "jarvis") {
-            val kind = JarvisPreferences.agentKind ?: return error("Jarvis has no agent yet (Settings → Jarvis → Agent).")
+            val kind = JarvisPreferences.agentKind ?: return error("Mayra has no agent yet (Settings → Mayra → Agent).")
             val m = findModel(wanted, modelsFor(kind)) ?: return error("No ${kind.name.lowercase()} model matches \"$wanted\".")
             JarvisPreferences.modelId.set(m.id)
             if (kind == AgentKind.CLAUDE && JarvisPreferences.currentChatId.value.isNotBlank()) JarvisController.jarvisClaude.selectModel(m.id)
             if (kind == AgentKind.OPENCODE && JarvisPreferences.currentChatAgent.value == AgentKind.OPENCODE.name) JarvisController.jarvisOpenCode.selectModel(m.id)
             if (kind == AgentKind.CODEX && JarvisPreferences.currentChatAgent.value == AgentKind.CODEX.name) JarvisController.jarvisCodex.selectModel(m.id)
-            return text("The Jarvis chat now uses ${m.displayName.ifBlank { m.id }}.")
+            return text("The Mayra chat now uses ${m.displayName.ifBlank { m.id }}.")
         }
         val conv = vm.currentConversation.value ?: return error("No chat on screen. Pass id to change another chat.")
-        // the chat on screen may be another Jarvis chat or another Jarvis chat's task
+        // the chat on screen may be another Mayra chat or another Mayra chat's task
         if (conv.id != caller) foreign(conv.id, caller)?.let { return error(it) }
         val m = findModel(wanted, modelsFor(conv.agent)) ?: return error("No ${conv.agent.name.lowercase()} model matches \"$wanted\".")
         vm.selectModel(m.id)
@@ -1400,7 +1400,7 @@ object JarvisMcp {
 
     // ---------------- settings
 
-    /** One setting Jarvis can read (and maybe change). [own] = Jarvis' own option (always changeable). */
+    /** One setting Mayra can read (and maybe change). [own] = Mayra's own option (always changeable). */
     private class Setting(
         val key: String,
         val about: String,
@@ -1478,7 +1478,7 @@ object JarvisMcp {
                     else -> { vm.setNewChatAgent(a); null }
                 }
             }),
-            // ---- Jarvis' own options (always allowed)
+            // ---- Mayra's own options (always allowed)
             bool("jarvis_quiet_mode", "Show answers instead of speaking them", true, { P.quietMode.value }, { P.quietMode.set(it) }),
             num("jarvis_voice_speed", "Speaking speed", true, 0.5f..2f, { P.ttsRate.value }, { P.ttsRate.set(it) }),
             num("jarvis_voice_pitch", "Voice pitch", true, 0.5f..2f, { P.ttsPitch.value }, { P.ttsPitch.set(it) }),
@@ -1487,7 +1487,7 @@ object JarvisMcp {
             bool("jarvis_auto_send", "Send by itself when the user pauses (off: only a send phrase, Send or the headset button sends)", true, { P.autoSend.value }, { P.autoSend.set(it) }),
             choice("jarvis_auto_send_style", "With auto send: smart pause (longer when unfinished) or a fixed pause", true, listOf("smart", "pause"), { if (P.sendMode.value == "pause") "pause" else "smart" }, { P.sendMode.set(it) }),
             num("jarvis_pause_seconds", "Pause that ends a sentence (auto send)", true, 0.6f..4f, { P.silenceMs.value / 1000f }, { P.silenceMs.set((it * 1000).toInt()) }),
-            choice("jarvis_answer_send", "Answers to Jarvis' own questions: sent like everything else (same) or after a pause even with manual send (auto)", true, listOf("same", "auto"), { P.answerSend.value }, { P.answerSend.set(it) }),
+            choice("jarvis_answer_send", "Answers to Mayra's own questions: sent like everything else (same) or after a pause even with manual send (auto)", true, listOf("same", "auto"), { P.answerSend.value }, { P.answerSend.set(it) }),
             bool("jarvis_send_phrases_on", "Ending with a send phrase sends at once", true, { P.sendPhrasesOn.value }, { P.sendPhrasesOn.set(it) }),
             textS("jarvis_send_phrases", "Send phrases, separated by | (replaces the whole list; read it first and keep what the user did not ask to remove)", true,
                 { JarvisPhrases.parse(P.sendPhrases.value).joinToString(" | ") }, { P.sendPhrases.set(JarvisPhrases.format(JarvisPhrases.parse(it))) }),
@@ -1498,60 +1498,60 @@ object JarvisMcp {
                 Triple("jarvis_shortcut_stop", "Voice shortcut phrases that stop everything", P.cmdStop),
                 Triple("jarvis_shortcut_bye", "Voice shortcut phrases that end the conversation", P.cmdBye),
                 Triple("jarvis_shortcut_repeat", "Voice shortcut phrases that repeat the last answer", P.cmdRepeat),
-                Triple("jarvis_shortcut_slower", "Voice shortcut phrases that make Jarvis speak slower", P.cmdSlower),
-                Triple("jarvis_shortcut_faster", "Voice shortcut phrases that make Jarvis speak faster", P.cmdFaster),
+                Triple("jarvis_shortcut_slower", "Voice shortcut phrases that make Mayra speak slower", P.cmdSlower),
+                Triple("jarvis_shortcut_faster", "Voice shortcut phrases that make Mayra speak faster", P.cmdFaster),
                 Triple("jarvis_shortcut_quiet_on", "Voice shortcut phrases that turn quiet mode on", P.cmdQuietOn),
                 Triple("jarvis_shortcut_quiet_off", "Voice shortcut phrases that turn quiet mode off", P.cmdQuietOff),
                 Triple("jarvis_shortcut_new_session", "Voice shortcut phrases that start a new session", P.cmdNewSession),
-                Triple("jarvis_interrupt_phrases", "Phrases that, at the start of a message, interrupt Jarvis' running work (busy behavior smart)", P.interruptPhrases)
+                Triple("jarvis_interrupt_phrases", "Phrases that, at the start of a message, interrupt Mayra's running work (busy behavior smart)", P.interruptPhrases)
             ).map { (key, about, pref) ->
                 textS(key, "$about, separated by | (empty = none; replaces the whole list: read it first)", true,
                     { JarvisPhrases.parse(pref.value).joinToString(" | ") }, { pref.set(JarvisPhrases.format(JarvisPhrases.parse(it))) })
             }.toTypedArray(),
-            choice("jarvis_listen_after", "Open the mic after Jarvis speaks: auto (when it expects an answer), always, or never", true, listOf("auto", "always", "never"), { P.listenAfter.value }, { P.listenAfter.set(it) }),
-            int("jarvis_follow_up_seconds", "How long the mic waits for a reply after Jarvis spoke (no word at all closes it)", true, 2..30, { P.followUpSeconds.value }, { P.followUpSeconds.set(it) }),
-            Setting("jarvis_persona", "Whom Jarvis speaks as (grammatical gender for itself, e.g. Hindi kar rahi / kar raha hoon)", "female|male|neutral|unset", true,
+            choice("jarvis_listen_after", "Open the mic after Mayra speaks: auto (when it expects an answer), always, or never", true, listOf("auto", "always", "never"), { P.listenAfter.value }, { P.listenAfter.set(it) }),
+            int("jarvis_follow_up_seconds", "How long the mic waits for a reply after Mayra spoke (no word at all closes it)", true, 2..30, { P.followUpSeconds.value }, { P.followUpSeconds.set(it) }),
+            Setting("jarvis_persona", "Whom Mayra speaks as (grammatical gender for itself, e.g. Hindi kar rahi / kar raha hoon)", "female|male|neutral|unset", true,
                 get = { P.persona.value.ifBlank { "unset" } },
                 set = { v -> when (val x = v.trim().lowercase()) { "female", "male", "neutral" -> { P.persona.set(x); null }; "unset", "none", "" -> { P.persona.set(""); null }; else -> "Use female, male, neutral or unset." } }),
             int("jarvis_max_listen_seconds", "Longest single capture", true, 15..300, { P.maxListenSeconds.value }, { P.maxListenSeconds.set(it) }),
             choice("jarvis_side_talk", "Ignore what is said to other people", true, listOf("off", "smart", "strict"), { P.sideTalk.value }, { P.sideTalk.set(it) }),
-            Setting("jarvis_trigger", "How Jarvis wakes: button only or wake phrase (needs hands-free)", "button|wake_phrase", true,
+            Setting("jarvis_trigger", "How Mayra wakes: button only or wake phrase (needs hands-free)", "button|wake_phrase", true,
                 get = { if (P.hotword.value == "phrase") "wake_phrase" else "button" },
                 set = { v -> when (v.trim().lowercase()) { "button", "push" -> { P.hotword.set("push"); null }; "wake_phrase", "phrase", "wake" -> { P.hotword.set("phrase"); null }; else -> "Use button or wake_phrase." } }),
             textS("jarvis_wake_phrase", "Wake phrase(s), comma separated", true, { P.wakePhrase.value }, { P.wakePhrase.set(it.lowercase()) }),
-            choice("jarvis_wake_match", "Whole phrase, or the name alone wakes Jarvis", true, listOf("phrase", "name"), { P.wakeMatch.value }, { P.wakeMatch.set(it) }),
+            choice("jarvis_wake_match", "Whole phrase, or the name alone wakes Mayra", true, listOf("phrase", "name"), { P.wakeMatch.value }, { P.wakeMatch.set(it) }),
             bool("jarvis_headset_button", "Headset button talks and stops (hands-free)", true, { P.headsetButton.value }, { P.headsetButton.set(it) }),
-            // Jarvis may turn hands-free off, never on: only the user decides that the microphone listens with the screen off
-            Setting("jarvis_hands_free", "Hands-free mode (mic service, works with the screen off). Jarvis can only turn it off; the user turns it on in Settings → Jarvis.",
+            // Mayra may turn hands-free off, never on: only the user decides that the microphone listens with the screen off
+            Setting("jarvis_hands_free", "Hands-free mode (mic service, works with the screen off). Mayra can only turn it off; the user turns it on in Settings → Mayra.",
                 "true|false", true, get = { P.handsFree.value },
                 set = { v -> when (parseBool(v)) {
-                    true -> if (P.handsFree.value) null else "Only the user can turn hands-free on (Settings → Jarvis). Nothing was changed."
+                    true -> if (P.handsFree.value) null else "Only the user can turn hands-free on (Settings → Mayra). Nothing was changed."
                     false -> { JarvisController.setHandsFree(false); null }
                     null -> "Use true or false."
                 } }),
-            choice("jarvis_busy_behavior", "Speaking while Jarvis works: wait (queue), interrupt, or only on the user's interrupt phrases (smart)", true, listOf("queue", "interrupt", "smart"), { P.busyBehavior.value }, { P.busyBehavior.set(it) }),
+            choice("jarvis_busy_behavior", "Speaking while Mayra works: wait (queue), interrupt, or only on the user's interrupt phrases (smart)", true, listOf("queue", "interrupt", "smart"), { P.busyBehavior.value }, { P.busyBehavior.set(it) }),
             choice("jarvis_keep_screen_on", "Keep the screen on", true, listOf("off", "active", "always"), { P.keepScreenOn.value }, { P.keepScreenOn.set(it) }),
             choice("jarvis_idle_orb", "Orb size while idle", true, listOf("tiny", "small", "normal", "hidden"), { P.orbSize.value }, { P.orbSize.set(it) }),
             choice("jarvis_orb_style", "Floating card or full screen while active", true, listOf("floating", "fullscreen"), { P.orbStyle.value }, { P.orbStyle.set(it) }),
-            bool("jarvis_show_transcript", "Show what Jarvis heard and said", true, { P.showTranscript.value }, { P.showTranscript.set(it) }),
-            bool("jarvis_show_activity", "Show what Jarvis is doing", true, { P.showActivity.value }, { P.showActivity.set(it) }),
+            bool("jarvis_show_transcript", "Show what Mayra heard and said", true, { P.showTranscript.value }, { P.showTranscript.set(it) }),
+            bool("jarvis_show_activity", "Show what Mayra is doing", true, { P.showActivity.value }, { P.showActivity.set(it) }),
             bool("jarvis_haptics", "Vibrate when listening starts", true, { P.haptics.value }, { P.haptics.set(it) }),
             bool("jarvis_earcons", "Tones when the mic opens and closes", true, { P.earcons.value }, { P.earcons.set(it) }),
             bool("jarvis_announce_done", "Say when any chat finishes", true, { P.announceDone.value }, { P.announceDone.set(it) }),
             bool("jarvis_announce_summary", "Also read the start of its reply", true, { P.announceSummary.value }, { P.announceSummary.set(it) }),
             bool("jarvis_announce_usage_low", "Warn when the 5-hour usage is almost gone", true, { P.announceUsageLow.value }, { P.announceUsageLow.set(it) }),
-            choice("jarvis_event_routing", "Task news: Jarvis decides what to do, or just announces", true, listOf("model", "speak"), { P.eventRouting.value }, { P.eventRouting.set(it) }),
+            choice("jarvis_event_routing", "Task news: Mayra decides what to do, or just announces", true, listOf("model", "speak"), { P.eventRouting.value }, { P.eventRouting.set(it) }),
             int("jarvis_stall_minutes", "Report a task with no progress after this many minutes (0 = never)", true, 0..240, { P.stallMinutes.value }, { P.stallMinutes.set(it) }),
-            int("jarvis_rotate_idle_minutes", "Fresh Jarvis chat after this many idle minutes (0 = never)", true, 0..1440, { P.rotateIdleMinutes.value }, { P.rotateIdleMinutes.set(it) }),
-            int("jarvis_rotate_max_messages", "Fresh Jarvis chat after this many messages (0 = never)", true, 0..500, { P.rotateMaxMessages.value }, { P.rotateMaxMessages.set(it) }),
+            int("jarvis_rotate_idle_minutes", "Fresh Mayra chat after this many idle minutes (0 = never)", true, 0..1440, { P.rotateIdleMinutes.value }, { P.rotateIdleMinutes.set(it) }),
+            int("jarvis_rotate_max_messages", "Fresh Mayra chat after this many messages (0 = never)", true, 0..500, { P.rotateMaxMessages.value }, { P.rotateMaxMessages.set(it) }),
             bool("jarvis_context_in_prompt", "Send live context with every message", true, { P.contextInPrompt.value }, { P.contextInPrompt.set(it) }),
-            // ---- read only (changed by the user in Settings → Jarvis)
-            ro("jarvis_agent", "Agent that runs Jarvis") { P.agent.value.lowercase() },
-            ro("jarvis_model", "Model of the Jarvis chat") { P.modelId.value.ifBlank { "default" } },
+            // ---- read only (changed by the user in Settings → Mayra)
+            ro("jarvis_agent", "Agent that runs Mayra") { P.agent.value.lowercase() },
+            ro("jarvis_model", "Model of the Mayra chat") { P.modelId.value.ifBlank { "default" } },
             ro("jarvis_permission_policy", "Approval policy") { P.permissionPolicy.value },
             ro("jarvis_task_approvals", "Approvals inside tasks") { P.taskApprovals.value },
-            ro("jarvis_allow_setting_changes", "Jarvis may change app settings") { P.allowSettingChanges.value },
-            ro("jarvis_about_user", "The user's own notes for Jarvis (edited by the user in Settings → Jarvis; use jarvis_memory_write for your own notes)") { P.aboutUser.value.ifBlank { "(empty)" } }
+            ro("jarvis_allow_setting_changes", "Mayra may change app settings") { P.allowSettingChanges.value },
+            ro("jarvis_about_user", "The user's own notes for Mayra (edited by the user in Settings → Mayra; use jarvis_memory_write for your own notes)") { P.aboutUser.value.ifBlank { "(empty)" } }
         )
     }
 
@@ -1574,9 +1574,9 @@ object JarvisMcp {
         val v = args.optString("value").trim()
         val s = settings.firstOrNull { it.key == key } ?: return error("Unknown setting. Known: ${settings.filter { !it.readOnly }.joinToString { it.key }}")
         val setter = s.set
-        if (s.readOnly || setter == null) return error("$key can only be changed by the user in Settings → Jarvis. Offer to open it (jarvis_open_settings section=jarvis).")
+        if (s.readOnly || setter == null) return error("$key can only be changed by the user in Settings → Mayra. Offer to open it (jarvis_open_settings section=jarvis).")
         if (!s.own && !JarvisPreferences.allowSettingChanges.value) {
-            return error("The user has not allowed Jarvis to change app settings. They can allow it in Settings → Jarvis → Approvals (\"Let Jarvis change app settings\"), or change it themselves in Settings → Themes.")
+            return error("The user has not allowed Mayra to change app settings. They can allow it in Settings → Mayra → Approvals (\"Let Mayra change app settings\"), or change it themselves in Settings → Themes.")
         }
         setter(v)?.let { return error("$key: $it") }
         return text("$key set to ${s.get()}.")

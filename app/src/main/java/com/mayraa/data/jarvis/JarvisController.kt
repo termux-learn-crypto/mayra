@@ -50,7 +50,7 @@ import java.util.UUID
 import com.mayraa.i18n.L
 
 /**
- * The brain of Jarvis inside the app.
+ * The brain of Mayra inside the app.
  *
  * It listens (orb, notification, Quick Settings tile, headset button or wake phrase), decides when a sentence is finished
  * (smart pause, fixed pause, a send word or manual), filters out what was said to other people, handles the simple
@@ -59,7 +59,7 @@ import com.mayraa.i18n.L
  * live context. The model answers through jarvis_mcp ([JarvisMcp]); this class speaks, asks, answers approvals and
  * questions by voice according to the user's policy, and turns task news from [JarvisTasks] into events for the model.
  *
- * The Jarvis chat is a normal Claude Code or Antigravity chat: Claude's runs on a second [ClaudeChatBackend] with its
+ * The Mayra chat is a normal Claude Code or Antigravity chat: Claude's runs on a second [ClaudeChatBackend] with its
  * own state (so it never takes over the chat on screen), Antigravity's is driven through the hub client by id.
  */
 object JarvisController {
@@ -82,7 +82,7 @@ object JarvisController {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    /** Scope for the backends [JarvisDriver] keeps on Jarvis text chats. */
+    /** Scope for the backends [JarvisDriver] keeps on Mayra text chats. */
     val scopeForDrivers: CoroutineScope get() = scope
     lateinit var app: Application
         private set
@@ -98,18 +98,18 @@ object JarvisController {
     /** What the microphone has understood so far (live). */
     val heard: StateFlow<String> = _heard.asStateFlow()
     private val _said = MutableStateFlow("")
-    /** The last thing Jarvis said (or showed, in quiet mode). */
+    /** The last thing Mayra said (or showed, in quiet mode). */
     val said: StateFlow<String> = _said.asStateFlow()
     /** The screen the user is on: chat, ide, terminal, browser, notes. */
     val screen = MutableStateFlow("chat")
     private val _log = MutableStateFlow<List<Pair<String, String>>>(emptyList())
     /**
-     * The voice conversation, kept across sessions and restarts (the last [LOG_KEEP] lines): "You" / "Jarvis" to text,
-     * and [LOG_DIVIDER] lines where a new Jarvis chat began.
+     * The voice conversation, kept across sessions and restarts (the last [LOG_KEEP] lines): "You" / "Mayra" to text,
+     * and [LOG_DIVIDER] lines where a new Mayra chat began.
      */
     val log: StateFlow<List<Pair<String, String>>> = _log.asStateFlow()
 
-    /** A problem the user should see. [action]: "setup" (Settings → Jarvis), "mic" (allow the microphone) or null. */
+    /** A problem the user should see. [action]: "setup" (Settings → Mayra), "mic" (allow the microphone) or null. */
     data class Notice(val text: String, val action: String? = null, val at: Long = System.currentTimeMillis())
     private val _notice = MutableStateFlow<Notice?>(null)
     val notice: StateFlow<Notice?> = _notice.asStateFlow()
@@ -123,21 +123,21 @@ object JarvisController {
     /** The user tapped Wait: this sentence is only sent on Send. */
     val holding: StateFlow<Boolean> = _holding.asStateFlow()
     private val _keepAwake = MutableStateFlow(false)
-    /** Jarvis wants the screen kept on (Settings → Jarvis → keep screen on). */
+    /** Mayra wants the screen kept on (Settings → Mayra → keep screen on). */
     val keepScreenAwake: StateFlow<Boolean> = _keepAwake.asStateFlow()
-    /** The Jarvis panel (long-press the orb) is open. */
+    /** The Mayra panel (long-press the orb) is open. */
     val panelOpen = MutableStateFlow(false)
     /** The quick settings sheet (tune icon on the card and in the panel) is open. */
     val quickSettingsOpen = MutableStateFlow(false)
     private val _settingsRequest = MutableStateFlow<String?>(null)
-    /** A settings page Jarvis wants shown (a SettingsSection name). */
+    /** A settings page Mayra wants shown (a SettingsSection name). */
     val settingsRequest: StateFlow<String?> = _settingsRequest.asStateFlow()
     private val listening = MutableStateFlow(false)
 
-    /** One line of what Jarvis is doing ("Checking your projects"). */
+    /** One line of what Mayra is doing ("Checking your projects"). */
     data class Step(val text: String, val at: Long = System.currentTimeMillis(), val done: Boolean = false)
     private val _steps = MutableStateFlow<List<Step>>(emptyList())
-    /** The last few things Jarvis did, newest last; the last one is current. Cleared a few seconds after work ends. */
+    /** The last few things Mayra did, newest last; the last one is current. Cleared a few seconds after work ends. */
     val steps: StateFlow<List<Step>> = _steps.asStateFlow()
     @Volatile private var lastExplicitStatusAt = 0L
     @Volatile private var lastProgressSpokenAt = 0L
@@ -151,16 +151,16 @@ object JarvisController {
     val isBusy: StateFlow<Boolean> = busy.asStateFlow()
 
     // ---- the agents' chats
-    /** Backend of the Jarvis chat (Claude). Its state is separate from the chat on screen. */
+    /** Backend of the Mayra chat (Claude). Its state is separate from the chat on screen. */
     val jarvisClaude: ClaudeChatBackend by lazy {
         ClaudeChatBackend(app, scope, ChatSessionStore(), vm.claudePrefs, ClaudeBridgeClient())
     }
-    /** Backend of the Jarvis chat (OpenCode). It never changes the user's OpenCode defaults, and has no question forms. */
+    /** Backend of the Mayra chat (OpenCode). It never changes the user's OpenCode defaults, and has no question forms. */
     val jarvisOpenCode: com.mayraa.data.agent.opencode.OpenCodeChatBackend by lazy {
         com.mayraa.data.agent.opencode.OpenCodeChatBackend(
             app, scope, ChatSessionStore(), vm.openCodePrefs, com.mayraa.data.agent.opencode.OpenCodeBridgeClient(),
             rememberChoices = false,
-            // Jarvis asks through jarvis_ask: OpenCode's own question form would wait in a chat nobody looks at
+            // Mayra asks through jarvis_ask: OpenCode's own question form would wait in a chat nobody looks at
             extraRules = listOf(kotlinx.serialization.json.buildJsonObject {
                 put("action", kotlinx.serialization.json.JsonPrimitive("question"))
                 put("resource", kotlinx.serialization.json.JsonPrimitive("*"))
@@ -169,20 +169,20 @@ object JarvisController {
         ).also { it.start() }
     }
 
-    /** Backend of the Jarvis chat (Codex). It never changes the user's Codex defaults; Codex's questions are answered empty. */
+    /** Backend of the Mayra chat (Codex). It never changes the user's Codex defaults; Codex's questions are answered empty. */
     val jarvisCodex: com.mayraa.data.agent.codex.CodexChatBackend by lazy {
         com.mayraa.data.agent.codex.CodexChatBackend(
             app, scope, ChatSessionStore(), vm.codexPrefs, com.mayraa.data.agent.codex.CodexBridgeClient(),
             rememberChoices = false,
-            // Jarvis asks through jarvis_ask: Codex's own question would wait in a chat nobody looks at
+            // Mayra asks through jarvis_ask: Codex's own question would wait in a chat nobody looks at
             skipQuestions = true
         ).also { it.start() }
     }
 
-    /** Jarvis cannot work as set up (no agent picked, the agent is off, the model is gone): said and shown as is. */
+    /** Mayra cannot work as set up (no agent picked, the agent is off, the model is gone): said and shown as is. */
     class JarvisSetupException(message: String) : Exception(message)
 
-    /** Backend for chats Jarvis touches that are not tasks (model changes, stopping). */
+    /** Backend for chats Mayra touches that are not tasks (model changes, stopping). */
     val opsClaude: ClaudeChatBackend by lazy {
         ClaudeChatBackend(app, scope, ChatSessionStore(), vm.claudePrefs, ClaudeBridgeClient())
     }
@@ -201,7 +201,7 @@ object JarvisController {
     private var activeStt: SpeechTranscriber? = null
     private var endpointJob: Job? = null
     @Volatile private var inConversation = false
-    /** Jarvis just asked something (or asked to listen): the next words are an answer, not side talk. */
+    /** Mayra just asked something (or asked to listen): the next words are an answer, not side talk. */
     @Volatile private var expectingReply = false
     @Volatile private var listenAfterRequested = false
     @Volatile private var pendingAsk: CompletableDeferred<String>? = null
@@ -222,7 +222,7 @@ object JarvisController {
     /** History of what was heard in this capture: the normalized words at each change and when (oldest first). */
     private val textHistory = ArrayList<Pair<String, Long>>()
     private val _autoSendNow = MutableStateFlow(false)
-    /** The sentence being heard is sent after a pause (auto send on, or a short answer to Jarvis' question). */
+    /** The sentence being heard is sent after a pause (auto send on, or a short answer to Mayra's question). */
     val autoSendNow: StateFlow<Boolean> = _autoSendNow.asStateFlow()
     private val outbox = Channel<Outgoing>(Channel.UNLIMITED)
     @Volatile private var carryText = ""
@@ -230,7 +230,7 @@ object JarvisController {
     private val permQueue = Channel<Perm>(Channel.UNLIMITED)
     private val handledQuestions: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
     private val questionQueue = Channel<PendingQuestion>(Channel.UNLIMITED)
-    /** The Jarvis chat is working on a message, and the turn's end has not been handled yet. */
+    /** The Mayra chat is working on a message, and the turn's end has not been handled yet. */
     @Volatile private var turnOpen = false
     @Volatile private var turnSpoke = false
     @Volatile private var turnToolCalls = 0
@@ -260,7 +260,7 @@ object JarvisController {
         JarvisEvents.start(scope)
     }
 
-    /** Turns Jarvis on or off (Settings). */
+    /** Turns Mayra on or off (Settings). */
     fun setEnabled(on: Boolean) {
         JarvisPreferences.enabled.set(on)
         if (on && JarvisPreferences.voiceAssistant.value && JarvisPreferences.agentKind == null) {
@@ -274,7 +274,7 @@ object JarvisController {
     }
 
     /**
-     * The voice side on or off. Off = "chat only": no floating button, microphone, wake phrase or speech; the Jarvis
+     * The voice side on or off. Off = "chat only": no floating button, microphone, wake phrase or speech; the Mayra
      * chats from the chat list keep working, silently.
      */
     fun setVoiceAssistant(on: Boolean) {
@@ -319,12 +319,12 @@ object JarvisController {
 
     fun clearNotice() { _notice.value = null }
 
-    /** Shows [text] on the Jarvis notice chip. */
+    /** Shows [text] on the Mayra notice chip. */
     fun showProblem(text: String) = showNotice(text)
 
     private fun showNotice(text: String, action: String? = null) { _notice.value = Notice(text, action) }
 
-    /** Shows a settings page (a SettingsSection name, e.g. "JARVIS"). */
+    /** Shows a settings page (a SettingsSection name, e.g. "MAYRA"). */
     fun requestSettings(section: String) {
         panelOpen.value = false
         if (attached) vm.requestViewMode("CHAT")
@@ -373,7 +373,7 @@ object JarvisController {
                 if (enabled) {
                     if (wasSpeaking && !speaking) speakEndedAt = System.currentTimeMillis()
                     wasSpeaking = speaking
-                    // follow-up: listen again after Jarvis finished talking
+                    // follow-up: listen again after Mayra finished talking
                     val now = System.currentTimeMillis()
                     if (speakEndedAt > 0 && !speaking && !isBusy && !listening.value && pendingAsk == null && now - speakEndedAt > 650) {
                         speakEndedAt = 0
@@ -393,7 +393,7 @@ object JarvisController {
                     val last = _steps.value.lastOrNull()
                     if (last != null && !isBusy && !speaking && !listening.value && now - last.at > 5000) _steps.value = emptyList()
                     wasBusy = isBusy
-                    // the Antigravity Jarvis chat is never on screen: read its approvals from the hub while it works
+                    // the Antigravity Mayra chat is never on screen: read its approvals from the hub while it works
                     if (isBusy && JarvisPreferences.currentChatAgent.value == AgentKind.AGY.name && !agyRefreshing) {
                         val id = JarvisPreferences.currentChatId.value
                         if (id.isNotBlank()) {
@@ -417,15 +417,15 @@ object JarvisController {
             } catch (e: Exception) {
                 Log.w(TAG, "poll: ${e.message}")
             }
-            // nothing to watch while Jarvis is off: check rarely
+            // nothing to watch while Mayra is off: check rarely
             delay(if (JarvisPreferences.enabled.value) 300 else 2000)
         }
     }
 
-    /** The voice Jarvis chat is working on a turn. */
+    /** The voice Mayra chat is working on a turn. */
     fun isVoiceChatBusy(): Boolean = computeBusy()
 
-    /** The user is talking to Jarvis or answering it right now (news waits). */
+    /** The user is talking to Mayra or answering it right now (news waits). */
     fun isUserTalking(): Boolean = listening.value || pendingAsk != null
 
     private fun computeBusy(): Boolean {
@@ -447,7 +447,7 @@ object JarvisController {
         JarvisPreferences.lastActivityAt.set(System.currentTimeMillis())
     }
 
-    // ------------------------------------------------------------------ activity (what Jarvis is doing)
+    // ------------------------------------------------------------------ activity (what Mayra is doing)
 
     /**
      * Shows [text] as the current step on the activity card. [explicit] steps come from the model (jarvis_status) and keep
@@ -468,7 +468,7 @@ object JarvisController {
         }
     }
 
-    /** What the Jarvis chat's agent is running right now, in plain words (Claude chats; null when unknown). */
+    /** What the Mayra chat's agent is running right now, in plain words (Claude chats; null when unknown). */
     private fun deriveToolStatus(): String? {
         val msgs = when (JarvisPreferences.currentChatAgent.value) {
             AgentKind.CLAUDE.name -> jarvisClaude.messages.value
@@ -505,7 +505,7 @@ object JarvisController {
         return sb.toString().trim().take(max + 80)
     }
 
-    /** The Jarvis chat's last reply as words (its thinking, tool markers and error cards taken out, see [JarvisText]). */
+    /** The Mayra chat's last reply as words (its thinking, tool markers and error cards taken out, see [JarvisText]). */
     private suspend fun lastJarvisReply(): JarvisText.Reply? {
         val id = JarvisPreferences.currentChatId.value
         val raw = if (JarvisPreferences.currentChatAgent.value == AgentKind.CLAUDE.name) {
@@ -521,7 +521,7 @@ object JarvisController {
     }
 
     /**
-     * The Jarvis chat finished a turn. A reply of [JarvisSkill.MCP_MISSING] means the agent has no jarvis_mcp tools: the
+     * The Mayra chat finished a turn. A reply of [JarvisSkill.MCP_MISSING] means the agent has no jarvis_mcp tools: the
      * user is told how to fix that. If the model never called jarvis_speak (it answered in plain text), the start of that
      * answer is read out so the user is never left in silence.
      */
@@ -547,14 +547,14 @@ object JarvisController {
                 // the turn ended with an error and no words: one plain sentence, never the error card itself
                 val err = reply.error ?: return@launch
                 showNotice(L.jarvis.controller.jarvisAgentStoppedWithAnError(err.take(160)))
-                addLog("Jarvis", L.jarvis.controller.errorValue(err.take(160)))
+                addLog("Mayra", L.jarvis.controller.errorValue(err.take(160)))
                 speakOut(L.jarvis.controller.sorryIRanIntoAProblem(firstSentence(err, 120)))
                 return@launch
             }
             // only the words it wrote for the user: never its thinking, tool markers or markdown
             val spoken = spokenForm(text)
             if (spoken.isNotBlank()) {
-                addLog("Jarvis", spoken)
+                addLog("Mayra", spoken)
                 // a plain-text answer that asks something still opens the microphone for the reply
                 if (spoken.trimEnd().endsWith("?")) { listenAfterRequested = true; expectingReply = true }
                 speakOut(spoken)
@@ -574,7 +574,7 @@ object JarvisController {
     private suspend fun onMcpMissing() {
         _mcpProblem.value = true
         showNotice(L.jarvis.controller.jarvisAppToolsJarvisMcpAre(agentLabel()), "setup")
-        addLog("Jarvis", L.jarvis.controller.myAppToolsArentConnected)
+        addLog("Mayra", L.jarvis.controller.myAppToolsArentConnected)
         speakOut(L.jarvis.controller.myAppToolsArentConnectedYet)
     }
 
@@ -582,7 +582,7 @@ object JarvisController {
 
     class PendingQuestion(val key: String, val backend: ClaudeChatBackend, val call: ToolCall, val source: String, val chatId: String)
 
-    /** Choice questions waiting for an answer in the chats Jarvis can reach. */
+    /** Choice questions waiting for an answer in the chats Mayra can reach. */
     fun pendingQuestions(): List<PendingQuestion> = buildList {
         fun scan(b: ClaudeChatBackend, source: String, chatId: String) {
             b.messages.value.asSequence()
@@ -674,7 +674,7 @@ object JarvisController {
                 val qn = q.call.questionnaire ?: continue
                 val task = if (q.source == "task") JarvisTasks.find(q.chatId) else null
                 val owner = task?.let { JarvisManagers.ownerOrVoice(it.owner) }
-                // the manager that runs the task answers it (a text chat always; the voice chat when Jarvis decides)
+                // the manager that runs the task answers it (a text chat always; the voice chat when Mayra decides)
                 if (task != null && owner != null && (JarvisPreferences.eventRouting.value == "model" || owner != JarvisManagers.VOICE)) {
                     JarvisEvents.post(owner, JarvisEvents.Event(
                         kind = "task_question", taskId = task.id, title = task.title, agent = task.agent.name.lowercase(),
@@ -750,14 +750,14 @@ object JarvisController {
         }
         postStatus(L.jarvis.controller.doneTitle(title), explicit = false)
         if (listening.value || pendingAsk != null) return // never talk over the user
-        addLog("Jarvis", msg)
+        addLog("Mayra", msg)
         speakOut(msg)
     }
 
     /**
-     * News from a task: "done", "failed" or "stalled". The Jarvis manager that started the task gets it (batched with
+     * News from a task: "done", "failed" or "stalled". The Mayra manager that started the task gets it (batched with
      * whatever else came in, see [JarvisEvents]) and decides what to say and do; for the voice chat with event routing
-     * "speak" Jarvis just announces it.
+     * "speak" Mayra just announces it.
      */
     fun onTaskEvent(t: JarvisTasks.Task, kind: String, detail: String) {
         if (!JarvisPreferences.enabled.value) return
@@ -781,19 +781,19 @@ object JarvisController {
         scope.launch {
             var w = 0
             while ((listening.value || pendingAsk != null) && w < 240) { delay(500); w++ }
-            addLog("Jarvis", msg)
+            addLog("Mayra", msg)
             speakOut(msg)
         }
     }
 
-    /** Says [text] once the user is not talking (a Jarvis text chat's reply with voice replies on, an announcement). */
+    /** Says [text] once the user is not talking (a Mayra text chat's reply with voice replies on, an announcement). */
     fun announce(text: String) {
         val t = text.trim()
         if (t.isEmpty() || !JarvisPreferences.enabled.value) return
         scope.launch {
             var w = 0
             while ((listening.value || pendingAsk != null) && w < 240) { delay(500); w++ }
-            addLog("Jarvis", t)
+            addLog("Mayra", t)
             speakOut(t)
         }
     }
@@ -950,8 +950,8 @@ object JarvisController {
     private fun historySnapshot(): List<Pair<String, Long>> = synchronized(textHistory) { textHistory.toList() }
 
     /**
-     * Whether this capture is sent after a pause: auto send on, or (when the user chose so) an answer to Jarvis' own
-     * question. Decided once when the microphone opens ([captureAuto]); nothing Jarvis says meanwhile can change it.
+     * Whether this capture is sent after a pause: auto send on, or (when the user chose so) an answer to Mayra's own
+     * question. Decided once when the microphone opens ([captureAuto]); nothing Mayra says meanwhile can change it.
      */
     private fun autoSendFor(origin: Origin): Boolean =
         JarvisPreferences.autoSend.value ||
@@ -987,7 +987,7 @@ object JarvisController {
 
     /**
      * Decides when the sentence is over: a send phrase sends at once and a cancel phrase throws it away (in every mode);
-     * with auto send (or for a short answer to Jarvis' own question) a pause sends; otherwise it waits for Send.
+     * with auto send (or for a short answer to Mayra's own question) a pause sends; otherwise it waits for Send.
      */
     private suspend fun endpointLoop(origin: Origin) {
         val detector = VoiceDetector()
@@ -1138,7 +1138,7 @@ object JarvisController {
         _heard.value = ""
     }
 
-    /** Silences Jarvis (and leaves its chat alone). */
+    /** Silences Mayra (and leaves its chat alone). */
     fun silence() {
         inConversation = false
         listenAfterRequested = false
@@ -1205,7 +1205,7 @@ object JarvisController {
         outbox.trySend(Outgoing(said, if (wasExpecting && origin == Origin.FOLLOWUP) Origin.ASK else origin, sendPhrase = sendPhrase))
     }
 
-    /** The model (jarvis_ignore) or the side-talk filter decided the words were not for Jarvis. */
+    /** The model (jarvis_ignore) or the side-talk filter decided the words were not for Mayra. */
     fun onIgnored(reason: String?) {
         markIgnored(reason?.takeIf { it.isNotBlank() } ?: L.jarvis.controller.notForMe)
         // the turn produced no speech on purpose: nothing is read out at its end
@@ -1221,7 +1221,7 @@ object JarvisController {
     // ------------------------------------------------------------------ phrases handled without the model
 
     /**
-     * The user's own voice shortcuts (Settings → Jarvis → Listening): a whole utterance that is one of their phrases acts
+     * The user's own voice shortcuts (Settings → Mayra → Listening): a whole utterance that is one of their phrases acts
      * at once, without a model turn. There are no built-in ones: every list starts empty, so a plain "okay" or "stop"
      * inside a conversation always goes to the model like anything else.
      */
@@ -1238,7 +1238,7 @@ object JarvisController {
                 speakOut(L.jarvis.controller.okay)
             }
             said(P.cmdRepeat) -> {
-                val last = _said.value.ifBlank { _log.value.lastOrNull { it.first == "Jarvis" }?.second.orEmpty() }
+                val last = _said.value.ifBlank { _log.value.lastOrNull { it.first == "Mayra" }?.second.orEmpty() }
                 // repeating a question opens the microphone for its answer again
                 if (last.trimEnd().endsWith("?")) { listenAfterRequested = true; expectingReply = true }
                 speakOut(last.ifBlank { L.jarvis.controller.iHaventSaidAnythingYet })
@@ -1265,7 +1265,7 @@ object JarvisController {
         return true
     }
 
-    /** Text typed into the Jarvis panel (or into the voice Jarvis chat on screen): handled like spoken words. */
+    /** Text typed into the Mayra panel (or into the voice Mayra chat on screen): handled like spoken words. */
     fun submitText(text: String) {
         val t = text.trim()
         if (t.isEmpty() || !JarvisPreferences.enabled.value) return
@@ -1278,9 +1278,9 @@ object JarvisController {
     }
 
     /**
-     * A message typed into the chat on screen. Returns what to send: for a Jarvis text chat the message with its hidden
-     * Jarvis note (the guide on the first message, then the rules, live context and mission brief), unchanged for any
-     * other chat, or null when Jarvis took it (typed into the voice Jarvis chat: it goes there as a typed turn).
+     * A message typed into the chat on screen. Returns what to send: for a Mayra text chat the message with its hidden
+     * Mayra note (the guide on the first message, then the rules, live context and mission brief), unchanged for any
+     * other chat, or null when Mayra took it (typed into the voice Mayra chat: it goes there as a typed turn).
      */
     fun interceptScreenMessage(chatId: String?, text: String): String? {
         if (!attached || !JarvisPreferences.enabled.value || chatId.isNullOrBlank()) return text
@@ -1288,7 +1288,7 @@ object JarvisController {
             submitText(text)
             return null
         }
-        // an older voice chat the user writes in now: it carries on as a Jarvis text chat
+        // an older voice chat the user writes in now: it carries on as a Mayra text chat
         if (JarvisPreferences.isJarvisChat(chatId) && !JarvisManagers.isTextManager(chatId)) {
             JarvisManagers.registerTextChat(chatId, agentOfChat(chatId), speak = false)
         }
@@ -1297,14 +1297,14 @@ object JarvisController {
     }
 
     /**
-     * Whether a message typed into [chatId] on screen goes to Jarvis (the voice Jarvis chat or a Jarvis text chat), as
-     * [interceptScreenMessage] decides. Slash commands that work differently for Jarvis (EGM) ask before expanding.
+     * Whether a message typed into [chatId] on screen goes to Mayra (the voice Mayra chat or a Mayra text chat), as
+     * [interceptScreenMessage] decides. Slash commands that work differently for Mayra (EGM) ask before expanding.
      */
     fun isJarvisTarget(chatId: String?): Boolean =
         attached && JarvisPreferences.enabled.value && !chatId.isNullOrBlank() &&
             (chatId == JarvisPreferences.currentChatId.value || JarvisPreferences.isJarvisChat(chatId) || JarvisManagers.isTextManager(chatId))
 
-    /** The user's message to a Jarvis text chat with its hidden note in front. */
+    /** The user's message to a Mayra text chat with its hidden note in front. */
     fun wrapManagerMessage(chatId: String, text: String): String {
         val m = JarvisManagers.of(chatId)
         val boot = m.bootFor != JarvisSkill.managerVersion
@@ -1316,12 +1316,12 @@ object JarvisController {
         return PromptExpansion.hidden(note + (guard?.let { "\n<app_note>\n$it\n</app_note>" } ?: "")) + text
     }
 
-    /** Starts a new Jarvis text chat on screen with [agent] (default: Jarvis' own agent). Returns a problem to show, or null. */
+    /** Starts a new Mayra text chat on screen with [agent] (default: Mayra's own agent). Returns a problem to show, or null. */
     fun startTextChat(agent: AgentKind? = null): String? {
         if (!attached) return L.jarvis.controller.jarvisIsStillStarting
         if (!JarvisPreferences.enabled.value) return L.jarvis.controller.turnJarvisOnFirstSettingsJarvis
         val enabled = vm.enabledAgents.value
-        // any agent works (unlike the voice chat, a text chat needs no Jarvis agent set): the last one used for a Jarvis chat first
+        // any agent works (unlike the voice chat, a text chat needs no Mayra agent set): the last one used for a Mayra chat first
         val remembered = JarvisPreferences.textChatAgent.value.takeIf { it.isNotBlank() }?.let { runCatching { AgentKind.valueOf(it) }.getOrNull() }
         val a = agent ?: listOfNotNull(remembered, JarvisPreferences.agentKind, vm.newChatAgent.value).firstOrNull { it in enabled }
             ?: enabled.firstOrNull() ?: return L.jarvis.controller.turnOnAnAgentFirstSettings
@@ -1335,7 +1335,7 @@ object JarvisController {
         return null
     }
 
-    /** The user picked another agent in a fresh Jarvis text chat: it starts again with that agent, still a Jarvis chat. */
+    /** The user picked another agent in a fresh Mayra text chat: it starts again with that agent, still a Mayra chat. */
     fun switchTextChatAgent(chatId: String, agent: AgentKind) {
         if (vm.currentConversation.value?.agent == agent && JarvisManagers.isTextManager(chatId)) return
         // the empty chat being left is dropped
@@ -1346,7 +1346,7 @@ object JarvisController {
         startTextChat(agent)?.let { showNotice(it) }
     }
 
-    /** Jarvis text chats that were opened but never written in (they are not chats anywhere): forgotten. */
+    /** Mayra text chats that were opened but never written in (they are not chats anywhere): forgotten. */
     private fun dropUnusedTextChats() {
         val listed = vm.allConversations.value.map { it.id }.toSet()
         val screen = vm.currentConversation.value?.id
@@ -1356,7 +1356,7 @@ object JarvisController {
         }
     }
 
-    /** Stops speaking, listening and the Jarvis chat's current turn (tasks keep running). */
+    /** Stops speaking, listening and the Mayra chat's current turn (tasks keep running). */
     fun stopEverything() {
         JarvisVoice.stop()
         quietUntil = 0L
@@ -1373,12 +1373,12 @@ object JarvisController {
         scope.launch { stopChat(JarvisPreferences.currentChatId.value) }
     }
 
-    /** The news for the voice chat should go out (see [JarvisEvents]): the send loop drains it when Jarvis is free. */
+    /** The news for the voice chat should go out (see [JarvisEvents]): the send loop drains it when Mayra is free. */
     fun requestEventFlush() {
         outbox.trySend(Outgoing("", event = true))
     }
 
-    /** The tool the voice Jarvis chat is running right now (for the wait guard). */
+    /** The tool the voice Mayra chat is running right now (for the wait guard). */
     suspend fun voiceRunningTool(): ToolCall? {
         val id = JarvisPreferences.currentChatId.value
         if (id.isBlank()) return null
@@ -1391,13 +1391,13 @@ object JarvisController {
         return msgs.lastOrNull { it.role == MessageRole.ASSISTANT }?.toolCalls?.lastOrNull { it.status == "RUNNING" }
     }
 
-    /** The voice Jarvis chat waits for its tasks inside a turn: stop that turn (its half-done words are not read out). */
+    /** The voice Mayra chat waits for its tasks inside a turn: stop that turn (its half-done words are not read out). */
     fun stopVoiceTurnForNews() {
         turnSpoke = true
         scope.launch { stopChat(JarvisPreferences.currentChatId.value) }
     }
 
-    // ------------------------------------------------------------------ the Jarvis chat
+    // ------------------------------------------------------------------ the Mayra chat
 
 
     /** Failed tries in a row to hand the voice chat its news (the next try waits longer). */
@@ -1407,7 +1407,7 @@ object JarvisController {
         for (m in outbox) {
             try {
                 if (m.event) {
-                    // news never interrupts: wait until the user is not talking and Jarvis is free
+                    // news never interrupts: wait until the user is not talking and Mayra is free
                     var w = 0
                     while ((listening.value || pendingAsk != null || computeBusy() || System.currentTimeMillis() < JarvisEvents.holdVoiceUntil) && w < 1200) { delay(500); w++ }
                     JarvisEvents.onVoiceFlushTaken()
@@ -1471,7 +1471,7 @@ object JarvisController {
     }
 
     /**
-     * Next message goes to a brand new Jarvis chat (it gets the full guide). [carry] brings over the Jarvis memory and a
+     * Next message goes to a brand new Mayra chat (it gets the full guide). [carry] brings over the Mayra memory and a
      * short recap; [clearLog] = false keeps the conversation lines on the card (the old chat vanished, the talk goes on).
      */
     fun newSession(carry: Boolean = true, clearLog: Boolean = true) {
@@ -1487,7 +1487,7 @@ object JarvisController {
     }
 
     /**
-     * A chat was deleted (chat list, a tool): Jarvis forgets it. When it was the Jarvis chat itself, the next message
+     * A chat was deleted (chat list, a tool): Mayra forgets it. When it was the Mayra chat itself, the next message
      * starts a new one instead of being sent to a chat that no longer exists.
      */
     fun onChatDeleted(id: String) {
@@ -1511,11 +1511,11 @@ object JarvisController {
     )
 
     /**
-     * The Jarvis chat [id] is gone (deleted elsewhere): the next message starts a new one. [resending] is the message
+     * The Mayra chat [id] is gone (deleted elsewhere): the next message starts a new one. [resending] is the message
      * about to be sent there again; it is left out of the recap so the model does not take it as already handled.
      */
     private fun replaceMissingChat(id: String, resending: String?) {
-        Log.i(TAG, "the Jarvis chat $id is gone: starting a new one")
+        Log.i(TAG, "the Mayra chat $id is gone: starting a new one")
         JarvisPreferences.removeChatId(id)
         newSession(carry = true, clearLog = false)
         if (resending != null && JarvisPreferences.carryOver.value) carryText = buildCarry(exclude = resending)
@@ -1528,14 +1528,14 @@ object JarvisController {
         val recent = lines.takeLast(10).joinToString("\n") { "${it.first}: ${it.second}" }
         if (recent.isBlank()) return ""
         // the memory note itself is part of the guide of the new chat
-        return "The previous Jarvis chat was closed. Its last lines (continue from here without repeating them):\n$recent"
+        return "The previous Mayra chat was closed. Its last lines (continue from here without repeating them):\n$recent"
     }
 
-    /** [retried]: this is the second try, in a new chat, after the old Jarvis chat turned out to be gone. */
+    /** [retried]: this is the second try, in a new chat, after the old Mayra chat turned out to be gone. */
     private suspend fun sendToJarvis(m: Outgoing, interrupted: Boolean = false, retried: Boolean = false) {
         val reason = rotationReason()
         if (reason != null) {
-            Log.i(TAG, "new Jarvis chat ($reason)")
+            Log.i(TAG, "new Mayra chat ($reason)")
             newSession(carry = true)
         }
         val carry = carryText
@@ -1556,7 +1556,7 @@ object JarvisController {
             append(if (needsBoot) JarvisSkill.bootPack(context) else JarvisSkill.preamble(context))
             // the user changed the persona or their notes in Settings since this chat was told: tell it once
             if (!needsBoot && JarvisPreferences.profileSentFor.value != "$chatId|${JarvisSkill.profileHash()}") {
-                append("\n\n[Updated by the user in Settings → Jarvis, follow from now on]\n")
+                append("\n\n[Updated by the user in Settings → Mayra, follow from now on]\n")
                 append(JarvisSkill.profileSection() ?: "The persona and the notes about the user were cleared: drop what they said.")
             }
             if (interrupted) append("\n(The user interrupted your previous turn with this message: switch to it.)")
@@ -1576,11 +1576,11 @@ object JarvisController {
                 AgentKind.AGY -> sendAgy(prompt)
                 AgentKind.OPENCODE -> sendOpenCode(prompt)
                 AgentKind.CODEX -> sendCodex(prompt)
-                // (not offered as Jarvis' agent)
+                // (not offered as Mayra's agent)
                 AgentKind.LOCAL -> sendAgy(prompt)
             }
         } catch (e: Exception) {
-            // the saved Jarvis chat was deleted: start a new one and send this message there (once)
+            // the saved Mayra chat was deleted: start a new one and send this message there (once)
             if (!retried && existingId.isNotBlank() && missingChat.containsMatchIn(e.message.orEmpty())) {
                 turnOpen = false
                 replaceMissingChat(existingId, m.text)
@@ -1619,14 +1619,14 @@ object JarvisController {
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.CLAUDE.name) {
             b.startNewChat()
             delay(150)
-            id = b.currentConversation.value?.id ?: error("Could not create the Jarvis chat")
+            id = b.currentConversation.value?.id ?: error("Could not create the Mayra chat")
             JarvisPreferences.currentChatId.set(id)
             JarvisPreferences.currentChatAgent.set(AgentKind.CLAUDE.name)
             JarvisPreferences.addChatId(id)
             JarvisPreferences.modelId.value.takeIf { it.isNotBlank() }?.let { b.selectModel(it) }
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, "Mayra · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.claudeBackend.refreshSessions() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1640,7 +1640,7 @@ object JarvisController {
         val b = jarvisOpenCode
         if (b.state.value.isBlocking) b.refreshStatus()
         if (b.state.value.isBlocking) throw JarvisSetupException(L.jarvis.controller.opencodeIsNotAvailableStateCheck(b.state.value.label))
-        // the model Jarvis uses must still exist (its provider may have been disconnected)
+        // the model Mayra uses must still exist (its provider may have been disconnected)
         if (b.availableModels.value.isEmpty()) { b.refreshModels(); var w = 0; while (b.availableModels.value.isEmpty() && w < 20) { delay(250); w++ } }
         val wanted = JarvisPreferences.modelId.value
         if (b.availableModels.value.isEmpty()) {
@@ -1650,19 +1650,19 @@ object JarvisController {
             throw JarvisSetupException(L.jarvis.controller.theModelImSetToModel(wanted.substringAfter('/')))
         }
         var id = JarvisPreferences.currentChatId.value
-        // a Jarvis chat deleted on the server is replaced by a fresh one
+        // a Mayra chat deleted on the server is replaced by a fresh one
         val gone = id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.OPENCODE.name && b.client.get("/session/$id").isFailure
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.OPENCODE.name || gone) {
             b.startNewChat()
             delay(150)
-            id = b.currentConversation.value?.id ?: error("Could not create the Jarvis chat")
+            id = b.currentConversation.value?.id ?: error("Could not create the Mayra chat")
             JarvisPreferences.currentChatId.set(id)
             JarvisPreferences.currentChatAgent.set(AgentKind.OPENCODE.name)
             JarvisPreferences.addChatId(id)
             if (wanted.isNotBlank()) b.selectModel(wanted)
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, "Mayra · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.openCodeBackend.refreshSessions() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1682,18 +1682,18 @@ object JarvisController {
             throw JarvisSetupException(L.jarvis.controller.theModelImSetToModel2(wanted))
         }
         var id = JarvisPreferences.currentChatId.value
-        // a Jarvis chat deleted on the server is replaced by a fresh one
+        // a Mayra chat deleted on the server is replaced by a fresh one
         val gone = id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.CODEX.name &&
             b.client.rpc("thread/read", kotlinx.serialization.json.buildJsonObject { put("threadId", JsonPrimitive(id)) }).isFailure
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.CODEX.name || gone) {
-            // Codex gives the chat its id when it is created: create it now so Jarvis knows it
+            // Codex gives the chat its id when it is created: create it now so Mayra knows it
             id = b.createChatNow(defaultWorkspace().removePrefix("file://"), wanted.ifBlank { null })
             JarvisPreferences.currentChatId.set(id)
             JarvisPreferences.currentChatAgent.set(AgentKind.CODEX.name)
             JarvisPreferences.addChatId(id)
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, "Mayra · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.codexBackend.refreshThreads() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1731,7 +1731,7 @@ object JarvisController {
         return if (p.startsWith("file://")) p else "file://$p"
     }
 
-    // ------------------------------------------------------------------ chats Jarvis drives for the user
+    // ------------------------------------------------------------------ chats Mayra drives for the user
 
     fun agentOfChat(id: String): AgentKind =
         JarvisTasks.find(id)?.takeIf { it.id == id }?.agent
@@ -1740,8 +1740,8 @@ object JarvisController {
 
     /** Sends [text] to an existing chat by id; the chat becomes a watched task. Does not change the chat on screen. */
     suspend fun sendToChat(id: String, text: String, owner: String = JarvisManagers.VOICE): String {
-        if (id == JarvisPreferences.currentChatId.value) return "That is the Jarvis chat itself."
-        if (JarvisManagers.isTextManager(id)) return "That is a Jarvis chat, not a work chat."
+        if (id == JarvisPreferences.currentChatId.value) return "That is the Mayra chat itself."
+        if (JarvisManagers.isTextManager(id)) return "That is a Mayra chat, not a work chat."
         if (JarvisTasks.isTask(id)) return JarvisTasks.reply(id, text, interrupt = false)
         if (vm.allConversations.value.find { it.id == id }?.isRunning == true) {
             return "That chat is busy working, so nothing was sent. Do not interrupt it: handle the request yourself, or ask the user."
@@ -1873,7 +1873,7 @@ object JarvisController {
     /** Messages of any chat (Claude: from the transcript; Antigravity: from its trajectory). */
     /**
      * A chat's messages, whatever agent it runs on and wherever it is: what is already live in the app (the chat on
-     * screen, a task's or a Jarvis chat's own connection) comes first, as it is the most current; otherwise it is loaded.
+     * screen, a task's or a Mayra chat's own connection) comes first, as it is the most current; otherwise it is loaded.
      */
     suspend fun readChat(id: String): List<ChatMessage> {
         if (vm.currentConversation.value?.id == id) vm.messages.value.takeIf { it.isNotEmpty() }?.let { return it }
@@ -1896,7 +1896,7 @@ object JarvisController {
         return emptyList()
     }
 
-    /** Messages a live connection in the app already holds for chat [id] (a task's, a Jarvis chat's), if any. */
+    /** Messages a live connection in the app already holds for chat [id] (a task's, a Mayra chat's), if any. */
     private fun liveMessagesOf(id: String): List<ChatMessage>? =
         sequenceOf(
             JarvisTasks.backendOf(id)?.messages?.value,
@@ -1932,13 +1932,13 @@ object JarvisController {
         JarvisVoice.speak(t, wait = wait)
     }
 
-    /** Jarvis says [text] (called by the jarvis_speak tool). With [listenAfter] the microphone opens afterwards. */
+    /** Mayra says [text] (called by the jarvis_speak tool). With [listenAfter] the microphone opens afterwards. */
     /**
-     * Jarvis says [text] (the jarvis_speak tool). [listenAfter]: the model expects an answer (true) or not (false); null
+     * Mayra says [text] (the jarvis_speak tool). [listenAfter]: the model expects an answer (true) or not (false); null
      * = it did not say, then a question opens the microphone. The last call of a turn decides.
      */
     suspend fun say(text: String, listenAfter: Boolean? = null, wait: Boolean = false) {
-        addLog("Jarvis", text)
+        addLog("Mayra", text)
         turnSpoke = true
         val wants = listenAfter ?: text.trimEnd().endsWith("?")
         listenAfterRequested = wants
@@ -1954,7 +1954,7 @@ object JarvisController {
         // the answer comes back to the model here: no extra listening afterwards for an earlier jarvis_speak of this turn
         listenAfterRequested = false
         try {
-            addLog("Jarvis", question)
+            addLog("Mayra", question)
             turnSpoke = true
             speakOut(question, wait = true)
             if (!startListening(origin = Origin.ASK)) return null
@@ -1999,6 +1999,7 @@ object JarvisController {
     // ------------------------------------------------------------------ wake phrase
 
     private val nameAliases = mapOf(
+        "mayra" to listOf("mayra", "maira", "myra", "mayara", "mayraa", "maya", "meera"),
         "jarvis" to listOf("jarvis", "jervis", "jarvas", "jarves", "jarvys", "javis", "jarviss", "jarvi")
     )
     @Volatile private var wakeKey = ""
@@ -2006,8 +2007,13 @@ object JarvisController {
 
     private fun normalize(s: String) = s.lowercase().replace(Regex("[^\\p{L}0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
 
-    private fun wakePhrases(): List<String> =
-        JarvisPreferences.wakePhrase.value.split(',', '|').map { normalize(it) }.filter { it.isNotBlank() }.ifEmpty { listOf("hey jarvis") }
+    private fun wakePhrases(): List<String> {
+        val stored = JarvisPreferences.wakePhrase.value.split(',', '|').map { normalize(it) }.filter { it.isNotBlank() }
+        val phrases = if (stored.isEmpty()) mutableListOf("hey mayra") else stored.toMutableList()
+        // Installations from before the rename often kept the old default: answer to both names.
+        if (phrases.any { it == "hey jarvis" }) phrases += "hey mayra"
+        return phrases.distinct()
+    }
 
     /** The phrase with the usual mishearings of its name ("hey jervis"). */
     private fun variants(phrase: String): List<String> {
@@ -2090,7 +2096,7 @@ object JarvisController {
 
     class Perm(
         val key: String,
-        /** "jarvis" (the Jarvis chat), "task" (a task), "ops" (a chat Jarvis drives) or "screen" (the chat on screen). */
+        /** "jarvis" (the Mayra chat), "task" (a task), "ops" (a chat Mayra drives) or "screen" (the chat on screen). */
         val source: String,
         val chatId: String,
         val tool: String,
@@ -2127,7 +2133,7 @@ object JarvisController {
         return Risk.NORMAL
     }
 
-    /** Jarvis' own tools (any agent's naming) never need the user. */
+    /** Mayra's own tools (any agent's naming) never need the user. */
     private fun isJarvisTool(name: String): Boolean {
         // by what the tool is (one of jarvis_mcp's own tools, under any agent's naming), not by a name prefix: a server
         // called "jarvis…" or a plugin tool named "jarvis_x" must not be auto-approved
@@ -2227,7 +2233,7 @@ object JarvisController {
     private fun agyRisk(t: ToolCall): Risk = when (t.toolType) {
         ToolType.VIEW_FILE, ToolType.LIST_DIR, ToolType.GREP_SEARCH, ToolType.FIND, ToolType.SEARCH_WEB, ToolType.READ_URL -> Risk.READ
         ToolType.BASH -> bashRisk(t.command)
-        // Jarvis' own tools only (the same names as for the other agents), not any tool with "jarvis" in its name
+        // Mayra's own tools only (the same names as for the other agents), not any tool with "jarvis" in its name
         ToolType.MCP -> if (isJarvisTool(t.name)) Risk.READ else Risk.NORMAL
         else -> Risk.NORMAL
     }
@@ -2252,7 +2258,7 @@ object JarvisController {
         }
     }
 
-    /** Approvals of an Antigravity chat that is not on screen (a task or the Jarvis chat), answered through the hub. */
+    /** Approvals of an Antigravity chat that is not on screen (a task or the Mayra chat), answered through the hub. */
     private fun agyOffscreenPerms(chatId: String, source: String): List<Perm> =
         JarvisTasks.agyPendingOf(chatId).map { (t, _) ->
             Perm(
@@ -2263,7 +2269,7 @@ object JarvisController {
             )
         }
 
-    /** Everything waiting for approval in the chats Jarvis can reach (one entry per request). */
+    /** Everything waiting for approval in the chats Mayra can reach (one entry per request). */
     fun allPending(): List<Perm> {
         val out = LinkedHashMap<String, Perm>()
         fun add(list: List<Perm>) = list.forEach { out.putIfAbsent(it.key, it) }
@@ -2281,7 +2287,7 @@ object JarvisController {
         }
         add(claudePerms(opsClaude, "ops"))
         val onScreen = vm.currentConversation.value
-        // the Jarvis text chats that are not on screen: their own tool calls (Jarvis' tools go through at once)
+        // the Mayra text chats that are not on screen: their own tool calls (Mayra's tools go through at once)
         for (id in JarvisManagers.textKeys()) {
             if (onScreen?.id == id) continue
             JarvisDriver.claudeOf(id)?.let { add(claudePerms(it, "manager", id)) }
@@ -2295,7 +2301,7 @@ object JarvisController {
             AgentKind.CODEX -> codexPerms(vm.codexBackend, "screen")
             else -> agyPerms()
         }
-        // the chat on screen counts as a task's (or a Jarvis text chat's) when it is one
+        // the chat on screen counts as a task's (or a Mayra text chat's) when it is one
         add(when {
             onScreen != null && JarvisTasks.isTask(onScreen.id) -> screenList.map { it.withSource("task") }
             onScreen != null && JarvisManagers.isTextManager(onScreen.id) -> screenList.map { it.withSource("manager", onScreen.id) }
@@ -2304,7 +2310,7 @@ object JarvisController {
         return out.values.toList()
     }
 
-    /** Requests Jarvis would ask about by voice, waiting until someone unlocks the phone ([waitForUnlock]). */
+    /** Requests Mayra would ask about by voice, waiting until someone unlocks the phone ([waitForUnlock]). */
     private val waitingUnlock: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
 
     private fun collectPermissions() {
@@ -2314,7 +2320,7 @@ object JarvisController {
         if (waitingUnlock.isNotEmpty()) { if (userPresent()) waitingUnlock.clear() else waitingUnlock.retainAll(liveKeys) }
         for (p in live) {
             if (p.key in handledPermissions || p.key in waitingUnlock) continue
-            // the chat on screen is only handled when hands-free is on; chats Jarvis runs always are
+            // the chat on screen is only handled when hands-free is on; chats Mayra runs always are
             if (p.source == "screen" && !JarvisPreferences.handsFree.value) continue
             handledPermissions += p.key
             permQueue.trySend(p)
@@ -2326,7 +2332,7 @@ object JarvisController {
             try {
                 if (allPending().none { it.key == p.key }) continue
                 if (p.source == "manager") {
-                    // a Jarvis text chat is a normal chat: Jarvis' own tools go through, everything else is the user's call
+                    // a Mayra text chat is a normal chat: Mayra's own tools go through, everything else is the user's call
                     if (isJarvisTool(p.tool)) { p.approve(); continue }
                     if (vm.currentConversation.value?.id != p.chatId) {
                         val title = vm.allConversations.value.find { it.id == p.chatId }?.title?.take(40)?.ifBlank { null } ?: L.jarvis.controller.aJarvisChat
@@ -2336,7 +2342,7 @@ object JarvisController {
                     continue
                 }
                 val policy = JarvisPreferences.permissionPolicy.value
-                // Jarvis' own chat gets nothing approved on its own while the phone is locked: someone else may be talking to it
+                // Mayra's own chat gets nothing approved on its own while the phone is locked: someone else may be talking to it
                 val lockedJarvis = (p.source == "jarvis" || p.source == "ops") && phoneLocked()
                 val auto = isJarvisTool(p.tool) || (!lockedJarvis && (
                     policy == "auto_all" ||
@@ -2345,7 +2351,7 @@ object JarvisController {
                 if (auto) { p.approve(); continue }
                 val task = if (p.source == "task") JarvisTasks.find(p.chatId) else null
                 val owner = task?.let { JarvisManagers.ownerOrVoice(it.owner) }
-                // the manager decides: a Jarvis text chat always, the voice chat when "Jarvis decides" is on. A risky
+                // the manager decides: a Mayra text chat always, the voice chat when "Mayra decides" is on. A risky
                 // request of the voice chat's task is never left to the model (it can't approve it): the user is asked below.
                 if (task != null && owner != null && (owner != JarvisManagers.VOICE ||
                         (JarvisPreferences.taskApprovals.value == "jarvis" && JarvisPreferences.eventRouting.value == "model" && p.risk != Risk.RISKY))) {
@@ -2353,7 +2359,7 @@ object JarvisController {
                         kind = "task_approval", taskId = task.id, title = task.title, agent = task.agent.name.lowercase(),
                         team = task.team, goal = task.goal, body = p.summary, key = p.key, risk = p.risk.name.lowercase()
                     ))
-                    // a Jarvis text chat can't approve a risky request either: the user approves it in the task's chat
+                    // a Mayra text chat can't approve a risky request either: the user approves it in the task's chat
                     if (p.risk == Risk.RISKY) showNotice(L.jarvis.controller.titleIsWaitingForYourApproval(task.title.take(40), p.summary.take(90)), "chat:${task.id}")
                     continue
                 }
@@ -2388,7 +2394,7 @@ object JarvisController {
     }
 
     /**
-     * [p] would be asked by voice, but nobody is at the phone (screen off or locked): it waits, and Jarvis asks again
+     * [p] would be asked by voice, but nobody is at the phone (screen off or locked): it waits, and Mayra asks again
      * once the phone is unlocked ([collectPermissions]). Said once for all requests that wait together.
      */
     private suspend fun waitForUnlock(p: Perm) {
@@ -2404,16 +2410,16 @@ object JarvisController {
     private fun plural(n: Int) = "$n request${if (n == 1) "" else "s"}"
 
     /**
-     * Resolves a waiting permission from a tool call (the Jarvis model). Rejecting always works. The model approves only
+     * Resolves a waiting permission from a tool call (the Mayra model). Rejecting always works. The model approves only
      * its own work's requests that are not risky, never the user's own chat on screen; the voice chat only while
      * someone is at the phone. Everything it approves is shown to the user ([noteApproved]).
      */
     fun resolve(key: String?, approve: Boolean, all: Boolean, reason: String?, caller: String = JarvisManagers.VOICE): String {
         val every = allPending()
-        // each Jarvis chat answers only for its own work
+        // each Mayra chat answers only for its own work
         val list = every.filter { canResolve(it, caller) }
         if (!all && !key.isNullOrBlank() && list.none { it.key == key } && every.any { it.key == key }) {
-            return "That request belongs to another Jarvis chat's work: only that chat (or the user) can answer it."
+            return "That request belongs to another Mayra chat's work: only that chat (or the user) can answer it."
         }
         val targets = if (all || key.isNullOrBlank()) list else list.filter { it.key == key }
         if (targets.isEmpty()) return "Nothing of yours is waiting for approval."
@@ -2438,10 +2444,10 @@ object JarvisController {
 
     private val approvedLines = ArrayDeque<String>()
 
-    /** "Jarvis approved: …" in Jarvis' conversation, on its notice chip and in a notification, so no approval goes unseen. */
+    /** "Mayra approved: …" in Mayra's conversation, on its notice chip and in a notification, so no approval goes unseen. */
     private fun noteApproved(p: Perm) {
         val text = L.jarvis.controller.jarvisApprovedValue(p.summary.take(140))
-        addLog("Jarvis", text)
+        addLog("Mayra", text)
         showNotice(text)
         runCatching {
             val nm = androidx.core.app.NotificationManagerCompat.from(app)
@@ -2476,7 +2482,7 @@ object JarvisController {
     private const val APPROVALS_CHANNEL = "jarvis_approvals"
     private const val APPROVALS_NOTIF_ID = 7741
 
-    /** What [caller] may answer of what is waiting (each Jarvis chat answers only for its own work). */
+    /** What [caller] may answer of what is waiting (each Mayra chat answers only for its own work). */
     fun pendingFor(caller: String): List<Perm> = allPending().filter { canResolve(it, caller) }
 
     /** [caller] may answer [p]: its own tasks; the voice chat also its own chat, the chats it drives and the one on screen. */

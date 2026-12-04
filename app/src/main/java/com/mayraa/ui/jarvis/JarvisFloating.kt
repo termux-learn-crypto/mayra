@@ -88,14 +88,14 @@ import kotlin.math.hypot
 import com.mayraa.i18n.L
 
 /**
- * Floating Jarvis (Settings → Jarvis → Screen & look → Float over other apps, off by default): outside Mayra the
- * orb floats over any app. Tap it to talk, long-press it for the Jarvis panel. While Jarvis works the status pill
+ * Floating Mayra (Settings → Mayra → Screen & look → Float over other apps, off by default): outside Mayra the
+ * orb floats over any app. Tap it to talk, long-press it for the Mayra panel. While Mayra works the status pill
  * shows at the bottom of the screen; while it listens or speaks, the card with the waves, the transcript and the send
  * buttons. The panel and the quick settings open as a sheet on the lower part of the screen (it takes the keyboard
  * while you type; Back closes it).
  *
- * Dragging the orb shows a ✕ at the bottom: dropped there, the orb hides until the user talks to Jarvis in the app
- * again (the card still shows while Jarvis listens or speaks, e.g. from the tile). Talking goes through
+ * Dragging the orb shows a ✕ at the bottom: dropped there, the orb hides until the user talks to Mayra in the app
+ * again (the card still shows while Mayra listens or speaks, e.g. from the tile). Talking goes through
  * [JarvisLauncher.talkOutside]. Nothing floats while Mayra is on screen (its own orb is there) or during an
  * Antigravity voice call.
  */
@@ -130,7 +130,7 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
     private data class Look(val phase: Phase, val notice: Boolean, val steps: Boolean, val showActivity: Boolean, val orbSize: String)
     private data class Shown(val orb: Boolean, val card: Boolean, val sheet: Boolean)
 
-    /** Starts following Jarvis (once; MainActivity calls it after [JarvisController.attach]). Main thread. */
+    /** Starts following Mayra (once; MainActivity calls it after [JarvisController.attach]). Main thread. */
     fun attach(context: Context) {
         if (attached || !JarvisController.isAttached) return
         attached = true
@@ -160,14 +160,14 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
                 val pill = !expanded && look.showActivity && (look.phase == Phase.THINKING || look.steps)
                 Shown(
                     orb = base && !hidden && !(look.orbSize == "hidden" && !active && !pill && !look.notice),
-                    // hidden: only while Jarvis listens or speaks (from the tile, the shortcut, the wake phrase)
+                    // hidden: only while Mayra listens or speaks (from the tile, the shortcut, the wake phrase)
                     card = base && (expanded || (!hidden && (look.notice || pill))),
                     sheet = base && sheet
                 )
             }.distinctUntilChanged().collect { show(it) }
         }
 
-        // the live level for the orb and the card's waves (only while a floating window is up and Jarvis hears or speaks)
+        // the live level for the orb and the card's waves (only while a floating window is up and Mayra hears or speaks)
         scope.launch {
             JarvisController.phase.collectLatest { p ->
                 if (p == Phase.LISTENING || p == Phase.SPEAKING) {
@@ -179,7 +179,7 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
             }
         }
 
-        // hidden with ✕: talking to Jarvis in the app brings the floating orb back
+        // hidden with ✕: talking to Mayra in the app brings the floating orb back
         scope.launch {
             combine(JarvisController.phase, VoiceCallLauncher.appVisible) { p, visible -> p == Phase.LISTENING && visible }
                 .distinctUntilChanged()
@@ -189,7 +189,7 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
 
     // ------------------------------------------------------------------------------------------------ actions
 
-    /** A tap on the floating orb (or Reply / Talk): talk to Jarvis with the app in the background. */
+    /** A tap on the floating orb (or Reply / Talk): talk to Mayra with the app in the background. */
     private fun talk() {
         val a = app ?: return
         if (!JarvisController.hasMic()) {
@@ -221,12 +221,12 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
                 JarvisController.vm.selectConversation(action.removePrefix("chat:"))
                 JarvisController.vm.requestViewMode("CHAT")
             }
-            else -> JarvisController.requestSettings("JARVIS")
+            else -> JarvisController.requestSettings("MAYRA")
         }
         JarvisController.clearNotice()
     }
 
-    /** The orb was dropped on ✕: hidden until the user talks to Jarvis in the app. */
+    /** The orb was dropped on ✕: hidden until the user talks to Mayra in the app. */
     private fun hideOrb() {
         JarvisPreferences.floatingHidden.set(true)
         app?.let { Toast.makeText(it, L.jarvis.floating.jarvisIsHiddenTalkToJarvis, Toast.LENGTH_LONG).show() }
@@ -402,13 +402,13 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
         return add(host(FrameLayout(a)) { FloatingCard() }, p)
     }
 
-    // ---- the sheet (the Jarvis panel or quick settings)
+    // ---- the sheet (the Mayra panel or quick settings)
 
     private fun addSheet(): Win? {
         val a = app ?: return null
         val m = a.resources.displayMetrics
         val height = (m.heightPixels * 0.62f).toInt().coerceAtLeast(dp(380)).coerceAtMost(m.heightPixels - dp(80))
-        // focusable: the box to type to Jarvis takes the keyboard, and Back closes the sheet; touches above it still
+        // focusable: the box to type to Mayra takes the keyboard, and Back closes the sheet; touches above it still
         // reach the app underneath
         val p = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height, WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL).apply {
             gravity = Gravity.BOTTOM
@@ -434,7 +434,7 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
         Box(
             Modifier.onSizeChanged(onSize).padding(4.dp).size(orbDp)
                 // the window takes raw touches (OrbFrame): TalkBack gets a name, its state and the same actions, and
-                // "Hide Jarvis" for what dragging onto the ✕ does (remembered: this recomposes with the voice level)
+                // "Hide Mayra" for what dragging onto the ✕ does (remembered: this recomposes with the voice level)
                 .then(remember(attention, activeTasks, phase) {
                     Modifier.semantics(mergeDescendants = true) {
                         contentDescription = L.common.jarvis

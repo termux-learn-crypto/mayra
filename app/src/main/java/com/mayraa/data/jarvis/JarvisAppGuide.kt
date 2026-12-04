@@ -1,7 +1,7 @@
 package com.mayraa.data.jarvis
 
 /**
- * What Jarvis knows about using Mayra ("how do I add an MCP server", "where is the theme"), so it can guide the user by
+ * What Mayra knows about using Mayra ("how do I add an MCP server", "where is the theme"), so it can guide the user by
  * voice. The settings pages come from the app's own list, so their names are always the real ones.
  */
 object JarvisAppGuide {
@@ -21,7 +21,7 @@ object JarvisAppGuide {
 Mayra runs two coding agents on the phone: Antigravity (agy, Google) and Claude Code (Anthropic's claude CLI), each in normal chats.
 It also has a Linux terminal, a code editor (IDE) with Git, an in-app browser, notes and to-dos, built-in MCP servers, and custom
 plugins. Screens: chat, ide, terminal, browser, notes (jarvis_open_screen). Settings: open the chat list (the side drawer of the
-chat screen) and tap Settings at its bottom left, or ask Jarvis to open a settings page (jarvis_open_settings).
+chat screen) and tap Settings at its bottom left, or ask Mayra to open a settings page (jarvis_open_settings).
 """.trim()),
             Entry("settings", listOf("settings", "where", "find", "page", "menu", "option", "configure"), "Settings pages:\n" + settingsPages()),
             Entry("agents", listOf("agent", "antigravity", "claude", "both", "turn on", "enable", "switch agent", "new chat agent"), """
@@ -44,8 +44,8 @@ are there too. MCP servers, skills and Google plugins are in Settings → Antigr
 MCP servers give the agents tools. Antigravity: Settings → Antigravity → MCP Servers. Claude Code: Settings → Claude Code → MCP. Both have
 one-tap presets for the built-in servers: Browser (open pages, click, type, read, screenshots), Terminal (sessions, commands,
 output), Android (see and control the phone; must be allowed in Settings → Android Automation), Notes & To-dos, Custom Plugin,
-Plugin Developer, Mini App Developer (build, test and sign mini apps), Theme, Stitch, and Jarvis (this voice control). The Jarvis server must be added to the agent that runs Jarvis:
-Settings → Jarvis → Setup has a one-tap Add button.
+Plugin Developer, Mini App Developer (build, test and sign mini apps), Theme, Stitch, and Mayra (this voice control). The Mayra server must be added to the agent that runs Mayra:
+Settings → Mayra → Setup has a one-tap Add button.
 """.trim()),
             Entry("plugins", listOf("plugin", "extension", "skill", "install plugin", "/plu"), """
 Custom Mayra plugins (Settings → Custom Mayra Plugins) add MCP tools and skills. Install from a ZIP or a GitHub repository;
@@ -60,14 +60,14 @@ to this phone over Wireless debugging.
             Entry("ide", listOf("ide", "editor", "code", "file", "project", "open project", "git", "commit", "push", "clone"), """
 The IDE screen is a code editor with tabs, find and replace, a file explorer and a terminal sheet. Projects are folders; the
 active project is where new chats work. Git: clone, status, diffs, commit, pull and push from the source control view.
-Jarvis can open projects and files (jarvis_ide_open_project, jarvis_ide_open_file) and search code (jarvis_ide_search_code).
+Mayra can open projects and files (jarvis_ide_open_project, jarvis_ide_open_file) and search code (jarvis_ide_search_code).
 """.trim()),
             Entry("github", listOf("github", "gh", "repo", "repository", "repositories", "clone", "push", "pull", "commit", "private repo", "new repo", "git login", "git credentials"), """
 Settings → GitHub (Native system) installs the GitHub CLI (gh) with pkg and signs in with the browser (a one-time code) or a
 token. After sign-in git uses that login for github.com by itself (gh auth setup-git) and gets a commit identity from the
 profile, so clone, pull, commit and push work in the terminal, the IDE and agent commands, private repositories too. The page
 shows the account and its repositories (tap one to clone and open it). In server mode it is the server's gh and git; gh must
-be installed there by the user. Jarvis: jarvis_github_status, jarvis_github_list_repos, jarvis_github_clone (clones and makes it
+be installed there by the user. Mayra: jarvis_github_status, jarvis_github_list_repos, jarvis_github_clone (clones and makes it
 the active project), jarvis_github_create_repo (new private/public repository, optionally linked to a project and pushed);
 commits and later pushes are plain git commands.
 """.trim()),
@@ -87,7 +87,7 @@ Aurora, Nord, Dracula, Velvet, Deep Ocean, Ember, Forest, Sunset, Solarized Dark
 progress pill once a run has "Fold after" steps, 2+ by default, 1+ = every run; off: every step is a tile), message stats (token/cache/time under replies) on or off, the chat header icons, the floating switcher (always on: its layout, items and their order) and the separate terminal app icon.
 "Vibrate when a chat finishes" is in Settings → Agents. Grouping the chat list by project is the folder icon at the top of the
 chat list sidebar (next to Search).
-Jarvis switches with jarvis_set_setting key=theme (or theme_mode) when the user allowed app settings. New themes are made by any chat
+Mayra switches with jarvis_set_setting key=theme (or theme_mode) when the user allowed app settings. New themes are made by any chat
 with the Theme MCP (Theme preset in Settings → Antigravity → MCP Servers or Claude Code → MCP): "create a neon cyberpunk dark theme".
 """.trim()),
             Entry("backups", listOf("backup", "restore", "rootfs", "uninstall", "clear data", "update", "apk"), """
@@ -100,27 +100,27 @@ Server mode (Settings → Servers): the bridge, the Antigravity hub, Claude Code
 the phone only shows the UI. Turn on Remote server (SSH), enter the bridge and hub addresses, SSH host, user and key, Save, Reopen.
 The full guide is docs/remote-server.md in the Mayra repository.
 """.trim()),
-            Entry("jarvis", listOf("jarvis", "voice", "hands-free", "hands free", "wake", "trigger", "orb", "listen", "send", "quiet", "headset", "tile"), """
-Jarvis (Settings → Jarvis): talk to the app hands-free. Triggers: tap the orb, the notification's Talk button, the Quick Settings
-tile "Jarvis", a headset / Bluetooth button (one press talks or sends, two presses stop), or a wake phrase while hands-free is on.
-Long-press the orb for the Jarvis panel (tasks, conversation, typing, quick switches).
+            Entry("jarvis", listOf("mayra", "jarvis", "voice", "hands-free", "hands free", "wake", "trigger", "orb", "listen", "send", "quiet", "headset", "tile"), """
+Mayra (Settings → Mayra): talk to the app hands-free. Triggers: tap the orb, the notification's Talk button, the Quick Settings
+tile "Mayra", a headset / Bluetooth button (one press talks or sends, two presses stop), or a wake phrase while hands-free is on.
+Long-press the orb for the Mayra panel (tasks, conversation, typing, quick switches).
 Sending: by default nothing is sent while you pause to think; end with a send phrase ("send it", "send kar do", "bhej do") or tap
 Send / press the headset button. A cancel phrase ("scratch that", "never mind", "rehne do") throws the message away. Both phrase
-lists are editable in Settings → Jarvis → Listening & sending (the phrase lists open with Edit), where "Send automatically when I pause" can also be switched on.
-After Jarvis speaks it listens for a reply when it expects one (or always / never); with no word at all for a few seconds the
-mic closes. Settings → Jarvis → Personality & you: whom Jarvis speaks as (female, male, neutral: matters in Hindi and similar
-languages) and notes about you (what to call you, language, context), sent with the first message of every Jarvis chat.
+lists are editable in Settings → Mayra → Listening & sending (the phrase lists open with Edit), where "Send automatically when I pause" can also be switched on.
+After Mayra speaks it listens for a reply when it expects one (or always / never); with no word at all for a few seconds the
+mic closes. Settings → Mayra → Personality & you: whom Mayra speaks as (female, male, neutral: matters in Hindi and similar
+languages) and notes about you (what to call you, language, context), sent with the first message of every Mayra chat.
 The side-talk filter ignores what you say to other people. Quiet mode shows answers instead of speaking. Keep-screen-on, orb size and look are in the Look section.
-Jarvis' own options can be changed by voice (jarvis_set_setting keys starting with jarvis_).
+Mayra's own options can be changed by voice (jarvis_set_setting keys starting with jarvis_).
 """.trim()),
             Entry("tasks", listOf("task", "background", "monitor", "manager", "running", "progress", "status", "redirect"), """
-Big jobs run as Jarvis tasks: each in its own chat that Jarvis watches. Jarvis says when one finishes, fails, gets stuck, needs an
+Big jobs run as Mayra tasks: each in its own chat that Mayra watches. Mayra says when one finishes, fails, gets stuck, needs an
 approval or asks a question, and can pass your answer or a new direction on. Ask "how is the build going", "tell the build to also
-run the tests", "stop the build". The tasks are listed in the Jarvis panel (long-press the orb) with open and stop buttons.
+run the tests", "stop the build". The tasks are listed in the Mayra panel (long-press the orb) with open and stop buttons.
 """.trim()),
             Entry("troubleshooting", listOf("not working", "problem", "error", "broken", "fix", "cannot", "can't", "offline", "doesn't", "mic", "microphone"), """
-Jarvis can't control the app: the Jarvis MCP server is not added to the agent running Jarvis (Settings → Jarvis → Setup → Add).
-Jarvis doesn't hear: allow the microphone (Setup), or switch Voice input to "This device". Jarvis is silent: check the voice in
+Mayra can't control the app: the Mayra MCP server is not added to the agent running Mayra (Settings → Mayra → Setup → Add).
+Mayra doesn't hear: allow the microphone (Setup), or switch Voice input to "This device". Mayra is silent: check the voice in
 Voice output (Test voice) and that quiet mode is off. Wake phrase doesn't work: hands-free must be on, Trigger set to Wake phrase.
 Chats don't answer: jarvis_get_health shows the bridge, the hub and Claude Code; restart the server from Settings → Servers.
 """.trim())

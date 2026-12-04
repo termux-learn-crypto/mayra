@@ -302,7 +302,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val voiceCallActive = com.mayraa.data.voice.AgyVoiceCall.state.map { it.active }.distinctUntilChanged()
     /**
      * Keeps the screen on: an Antigravity voice call is on, an Antigravity chat or task is working, a Claude Code chat is working (the one on screen, or
-     * any other the session list shows as running), a Jarvis task runs, or Jarvis' keep-screen-on setting asks for it.
+     * any other the session list shows as running), a Mayra task runs, or Mayra's keep-screen-on setting asks for it.
      */
     val isAnyGenerationOrTaskActive: StateFlow<Boolean> = combine(
         agyBackend.isAnyGenerationOrTaskActive,
@@ -589,7 +589,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // files the app copied for this chat go with it (never the user's own files picked in Files)
         val copies = com.mayraa.data.files.AttachedFiles.takeCopiesOf(getApplication(), id)
         if (copies.isNotEmpty()) viewModelScope.launch(Dispatchers.IO) { com.mayraa.data.files.FileExplorerApi.delete(copies) }
-        // Jarvis forgets it too: a deleted Jarvis chat is replaced by a new one on the next message
+        // Mayra forgets it too: a deleted Mayra chat is replaced by a new one on the next message
         com.mayraa.data.jarvis.JarvisController.onChatDeleted(id)
         // Agent memory: its history file goes too (memories it saved stay)
         com.mayraa.data.memory.MemorySync.onChatDeleted(id)
@@ -656,14 +656,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val listed = if (currentConversation.value?.isCloud == true) emptyList() else refs
         val jarvis = com.mayraa.data.jarvis.JarvisController
         val chatId = currentConversation.value?.id
-        // (EGM's commands tell a Jarvis chat to run the reviewers as task chats)
+        // (EGM's commands tell a Mayra chat to run the reviewers as task chats)
         val typed = PromptExpansion.expand(content, jarvis = jarvis.isAttached && jarvis.isJarvisTarget(chatId))
         val expanded = if (listed.isEmpty()) typed
             else listOf(typed, com.mayraa.data.files.AttachedFiles.block(listed)).filter { it.isNotBlank() }.joinToString("\n\n")
-        // a Jarvis chat on screen: its message carries Jarvis' hidden note (or goes to the voice Jarvis chat as a typed turn)
+        // a Mayra chat on screen: its message carries Mayra's hidden note (or goes to the voice Mayra chat as a typed turn)
         val intercepted = (if (jarvis.isAttached) jarvis.interceptScreenMessage(chatId, expanded) else expanded) ?: return
         rememberCopies(chatId, refs)
-        // a normal chat (a Jarvis chat carries its own guide instead): the app's global context goes in front
+        // a normal chat (a Mayra chat carries its own guide instead): the app's global context goes in front
         val normal = intercepted === expanded
         // ...unless the message starts with the agent's own command: then it goes after the command, or waits
         val placement = if (normal) hiddenPlacement(typed) else HiddenPlacement.FRONT
@@ -1029,7 +1029,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private val _conversations = store.conversations
-    /** Every conversation of the enabled agents, Jarvis' own chats included. */
+    /** Every conversation of the enabled agents, Mayra's own chats included. */
     val allConversations: StateFlow<List<Conversation>> = combine(_conversations, claudeBackend.conversations, openCodeBackend.conversations, combine(codexBackend.conversations, localBackend.conversations) { x, l -> x to l }, enabledAgents) { agy, claude, openCode, codexLocal, enabled ->
         val (codex, local) = codexLocal
         // a disabled agent's chats stay on disk but are not listed
@@ -1042,8 +1042,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * Sidebar list: every agent's conversations together, newest first. Jarvis' chats are listed under Jarvis; they also
-     * show here when the user chose so (Settings → Jarvis: none, their own Jarvis text chats, or all Jarvis chats).
+     * Sidebar list: every agent's conversations together, newest first. Mayra's chats are listed under Mayra; they also
+     * show here when the user chose so (Settings → Mayra: none, their own Mayra text chats, or all Mayra chats).
      */
     val conversations: StateFlow<List<Conversation>> = combine(
         allConversations, com.mayraa.data.jarvis.JarvisPreferences.chatIds, com.mayraa.data.jarvis.JarvisPreferences.enabled.state,
@@ -1056,7 +1056,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** The Jarvis filter in the sidebar: the chats Jarvis opened. */
+    /** The Mayra filter in the sidebar: the chats Mayra opened. */
     val jarvisConversations: StateFlow<List<Conversation>> = combine(
         allConversations, com.mayraa.data.jarvis.JarvisPreferences.chatIds, com.mayraa.data.jarvis.JarvisPreferences.enabled.state
     ) { all, jarvisIds, jarvisOn ->

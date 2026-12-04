@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.util.Log
 
 /**
- * The invisible screen the Jarvis tile and the "Jarvis" shortcut open: Jarvis starts listening while it is in front
+ * The invisible screen the Mayra tile and the "Mayra" shortcut open: Mayra starts listening while it is in front
  * (that is what lets its microphone service start with the app in the background), then it closes at once. See
  * [JarvisLauncher].
  */

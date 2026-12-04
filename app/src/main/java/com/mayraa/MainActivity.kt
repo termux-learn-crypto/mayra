@@ -144,7 +144,7 @@ class MainActivity : ComponentActivity() {
         com.mayraa.data.netcap.NetcapFeature.init(this)
         com.mayraa.data.remote.AndroidLocalBridgeServer.instance.start(this)
         com.mayraa.data.jarvis.JarvisController.attach(application, chatViewModel)
-        // Jarvis over other apps (Settings → Jarvis → Screen & look → Float over other apps)
+        // Mayra over other apps (Settings → Mayra → Screen & look → Float over other apps)
         com.mayraa.ui.jarvis.JarvisFloating.attach(this)
         // the pet over other apps (Settings → Pets → Outside Mayra)
         com.mayraa.ui.components.pet.PetFloating.attach(this, chatViewModel)
@@ -368,7 +368,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Jarvis (voice mode) needs to know which screen the user is on
+            // Mayra (voice mode) needs to know which screen the user is on
             LaunchedEffect(currentViewMode) {
                 com.mayraa.data.jarvis.JarvisController.screen.value = currentViewMode.name.lowercase()
             }
@@ -1072,10 +1072,10 @@ class MainActivity : ComponentActivity() {
                                 // Floating Video Player Overlay for active background/in-app playback controls
                                 com.mayraa.ui.components.FloatingVideoPlayerOverlay()
 
-                                // Jarvis: voice orb (only when Jarvis is turned on in Settings)
+                                // Mayra: voice orb (only when Mayra is turned on in Settings)
                                 com.mayraa.ui.jarvis.JarvisOverlay()
 
-                                // questions only the user may answer (Jarvis' looser approval modes, the AI reply language…)
+                                // questions only the user may answer (Mayra's looser approval modes, the AI reply language…)
                                 com.mayraa.ui.components.UserConfirmHost()
 
                                 // Real-time floating live diagnostics overlay (JVM Threads, OkHttp queues, connections, lag)
@@ -1216,7 +1216,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The Jarvis Quick Settings tile opened the app: start listening once the window is in front. Only for an intent
+     * The Mayra Quick Settings tile opened the app: start listening once the window is in front. Only for an intent
      * the app signed: this screen is exported, and another app must not switch the microphone on.
      */
     private fun handleJarvisIntent(intent: Intent?) {

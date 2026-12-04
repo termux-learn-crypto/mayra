@@ -118,7 +118,7 @@ private fun splitCommand(text: String): List<String> {
 
 /**
  * Settings → OpenCode → MCP servers: the app's presets (its own MCP servers: browser, terminal, Android, notes,
- * Jarvis…), the servers OpenCode knows with their state, and adding a remote or local server. Servers added here are
+ * Mayra…), the servers OpenCode knows with their state, and adding a remote or local server. Servers added here are
  * kept in the bridge's OpenCode config, so they survive restarts; the ones from the user's own OpenCode config are shown
  * but changed there.
  */

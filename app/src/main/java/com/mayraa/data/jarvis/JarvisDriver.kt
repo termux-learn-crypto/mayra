@@ -14,7 +14,7 @@ import kotlinx.coroutines.delay
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Drives the Jarvis text chats (the command centers) whether they are on screen or not: is it working, send it a
+ * Drives the Mayra text chats (the command centers) whether they are on screen or not: is it working, send it a
  * message (the news of its teams), stop it, and what it is running right now. A chat that is not on screen gets its
  * own backend that stays attached to it (like a task's), so its state is live and sending never touches the chat on
  * screen or the attachments the user is adding there.

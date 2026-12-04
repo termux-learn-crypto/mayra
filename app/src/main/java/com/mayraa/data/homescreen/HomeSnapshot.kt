@@ -152,7 +152,7 @@ object HomeSnapshot {
         PinnedChats.init(app)
         HomePrefs.init(app)
 
-        // the chat list (the sidebar's: Jarvis' own chats only when the user lists them)
+        // the chat list (the sidebar's: Mayra's own chats only when the user lists them)
         scope.launch {
             val listInputs = combine(
                 vm.conversations,

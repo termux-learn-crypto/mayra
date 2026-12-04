@@ -539,7 +539,7 @@ object GitHubManager {
         }
     }
 
-    // ---------------- for Jarvis (waits for the result) ----------------
+    // ---------------- for Mayra (waits for the result) ----------------
 
     /** Fresh status, with git set up by itself when signed in. */
     suspend fun statusNow(context: Context): State {

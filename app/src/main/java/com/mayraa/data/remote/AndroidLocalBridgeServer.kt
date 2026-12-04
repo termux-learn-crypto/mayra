@@ -32,7 +32,7 @@ class AndroidLocalBridgeServer private constructor() {
         EXTENSION_DEVELOPER("custom_plugin_developer_mcp"),
         ANDROID("android_automation_mcp"),
         NOTES("notes_mcp"),
-        JARVIS("jarvis_mcp"),
+        MAYRA("jarvis_mcp"),
         THEME("theme_mcp"),
         LANGUAGE("language_mcp"),
         MINI_APP_DEVELOPER("mini_app_developer_mcp")
@@ -270,7 +270,7 @@ class AndroidLocalBridgeServer private constructor() {
                     path == "/google_flow" -> handleMcpHttp(McpEndpoint.GOOGLE_FLOW, method, body, out)
                     path == "/android" -> handleMcpHttp(McpEndpoint.ANDROID, method, body, out)
                     path == "/notes" -> handleMcpHttp(McpEndpoint.NOTES, method, body, out)
-                    path == "/jarvis" -> handleMcpHttp(McpEndpoint.JARVIS, method, body, out, headers["mcp-session-id"])
+                    path == "/jarvis" -> handleMcpHttp(McpEndpoint.MAYRA, method, body, out, headers["mcp-session-id"])
                     path == "/theme" -> handleMcpHttp(McpEndpoint.THEME, method, body, out)
                     path == "/language" -> handleMcpHttp(McpEndpoint.LANGUAGE, method, body, out)
                     path == "/mini_app_developer" -> handleMcpHttp(McpEndpoint.MINI_APP_DEVELOPER, method, body, out)
@@ -333,12 +333,12 @@ class AndroidLocalBridgeServer private constructor() {
      * batch gets an array, and GET (the optional server-sent event stream) is not offered (405).
      */
     /**
-     * Jarvis' endpoint gives every MCP connection its own session id (each agent process of a chat connects on its own),
-     * and passes it with each tool call as `_mcp_session`: Jarvis then knows which of its chats is calling, even when
+     * Mayra's endpoint gives every MCP connection its own session id (each agent process of a chat connects on its own),
+     * and passes it with each tool call as `_mcp_session`: Mayra then knows which of its chats is calling, even when
      * several work at once (see JarvisManagers.resolveCaller).
      */
     private fun withJarvisSession(req: JSONObject, endpoint: McpEndpoint, session: String?): JSONObject {
-        if (endpoint != McpEndpoint.JARVIS || session.isNullOrBlank() || req.optString("method") != "tools/call") return req
+        if (endpoint != McpEndpoint.MAYRA || session.isNullOrBlank() || req.optString("method") != "tools/call") return req
         val params = req.optJSONObject("params") ?: return req
         val args = params.optJSONObject("arguments") ?: JSONObject().also { params.put("arguments", it) }
         args.put("_mcp_session", session)
@@ -377,8 +377,8 @@ class AndroidLocalBridgeServer private constructor() {
             // a notification (e.g. notifications/initialized) has no id and gets no response
             !req.has("id") -> sendResponse(out, 202, "application/json", "")
             else -> {
-                // a new connection of Jarvis' endpoint gets its session id with the initialize answer
-                val newSession = if (endpoint == McpEndpoint.JARVIS && req.optString("method") == "initialize") java.util.UUID.randomUUID().toString() else null
+                // a new connection of Mayra's endpoint gets its session id with the initialize answer
+                val newSession = if (endpoint == McpEndpoint.MAYRA && req.optString("method") == "initialize") java.util.UUID.randomUUID().toString() else null
                 val result = runMcpRequest(withJarvisSession(req, endpoint, session), endpoint).toString()
                 sendResponse(out, 200, "application/json", result, extraHeaders = newSession?.let { mapOf("Mcp-Session-Id" to it) }.orEmpty())
             }
@@ -388,12 +388,12 @@ class AndroidLocalBridgeServer private constructor() {
     /** One JSON-RPC request; a failure becomes a JSON-RPC error instead of a dropped connection. */
     /**
      * Runs one MCP JSON-RPC request in-process for a mini app (no HTTP, no device ID handed out).
-     * Null when [serverName] is not one of this server's endpoints. Jarvis needs a session, so it is not offered.
+     * Null when [serverName] is not one of this server's endpoints. Mayra needs a session, so it is not offered.
      */
     suspend fun callMcpInProcess(context: Context, serverName: String, request: JSONObject): JSONObject? {
-        // Jarvis needs a session; the developer servers install plugins or script other apps: never for a mini app
+        // Mayra needs a session; the developer servers install plugins or script other apps: never for a mini app
         val endpoint = McpEndpoint.entries.firstOrNull {
-            it.serverName == serverName && it != McpEndpoint.JARVIS && it != McpEndpoint.MINI_APP_DEVELOPER && it != McpEndpoint.EXTENSION_DEVELOPER
+            it.serverName == serverName && it != McpEndpoint.MAYRA && it != McpEndpoint.MINI_APP_DEVELOPER && it != McpEndpoint.EXTENSION_DEVELOPER
         } ?: return null
         if (appContext == null) start(context)
         return runMcpRequest(request, endpoint)
@@ -476,7 +476,7 @@ class AndroidLocalBridgeServer private constructor() {
                     put("protocolVersion", "2024-11-05")
                     if (endpoint == McpEndpoint.ANDROID) put("instructions", com.mayraa.data.automation.AndroidAutomation.INSTRUCTIONS)
                     if (endpoint == McpEndpoint.NOTES) put("instructions", com.mayraa.data.notes.NotesMcp.INSTRUCTIONS)
-                    if (endpoint == McpEndpoint.JARVIS) put("instructions", com.mayraa.data.jarvis.JarvisMcp.INSTRUCTIONS)
+                    if (endpoint == McpEndpoint.MAYRA) put("instructions", com.mayraa.data.jarvis.JarvisMcp.INSTRUCTIONS)
                     if (endpoint == McpEndpoint.THEME) put("instructions", com.mayraa.theme.ThemeMcp.INSTRUCTIONS)
                     if (endpoint == McpEndpoint.LANGUAGE) put("instructions", com.mayraa.i18n.LanguageMcp.INSTRUCTIONS)
                     if (endpoint == McpEndpoint.MINI_APP_DEVELOPER) put("instructions", com.mayraa.ui.miniapps.MiniAppDevMcp.INSTRUCTIONS)
@@ -531,7 +531,7 @@ class AndroidLocalBridgeServer private constructor() {
         if (endpoint == McpEndpoint.EXTENSION_DEVELOPER) return com.mayraa.ui.browser.WebViewExtensionDeveloper.tools(appContext!!)
         if (endpoint == McpEndpoint.ANDROID) return com.mayraa.data.automation.AndroidAutomation.tools()
         if (endpoint == McpEndpoint.NOTES) return com.mayraa.data.notes.NotesMcp.tools()
-        if (endpoint == McpEndpoint.JARVIS) return com.mayraa.data.jarvis.JarvisMcp.tools()
+        if (endpoint == McpEndpoint.MAYRA) return com.mayraa.data.jarvis.JarvisMcp.tools()
         if (endpoint == McpEndpoint.THEME) return com.mayraa.theme.ThemeMcp.tools()
         if (endpoint == McpEndpoint.LANGUAGE) return com.mayraa.i18n.LanguageMcp.tools()
         if (endpoint == McpEndpoint.MINI_APP_DEVELOPER) return com.mayraa.ui.miniapps.MiniAppDevMcp.tools()

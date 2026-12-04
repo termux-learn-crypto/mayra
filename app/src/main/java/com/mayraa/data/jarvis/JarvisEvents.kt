@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 import com.mayraa.i18n.L
 
 /**
- * News for the Jarvis managers: a task finished, failed, got stuck, wants an approval or asks something, or the
+ * News for the Mayra managers: a task finished, failed, got stuck, wants an approval or asks something, or the
  * autopilot nudges an unfinished mission. News is queued per manager and handed over in ONE message once that
  * manager is free (everything that came in meanwhile, together), as a structured block the model cannot confuse with
  * the user's words or with another chat's: `<jarvis_events>` with one `<event>` per item and the sub-agent's own reply
@@ -111,7 +111,7 @@ object JarvisEvents {
     /** The one line the chat shows for the whole batch. */
     fun label(events: List<Event>): String {
         val parts = events.map { e -> if (e.title.isBlank()) "Mission: ${kindWord(e.kind)}" else "${e.title.take(30)}: ${kindWord(e.kind)}" }
-        val head = if (events.size == 1) "⚡ Jarvis · " else "⚡ Jarvis · ${events.size} updates — "
+        val head = if (events.size == 1) "⚡ Mayra · " else "⚡ Mayra · ${events.size} updates — "
         return head + parts.take(4).joinToString(" · ") + if (parts.size > 4) " · +${parts.size - 4} more" else ""
     }
 
@@ -254,7 +254,7 @@ object JarvisEvents {
         val now = System.currentTimeMillis()
         val voice = owner == JarvisManagers.VOICE
         if (!voice && !JarvisManagers.isTextManager(owner)) {
-            // that Jarvis chat is gone: its news (and its tasks) belong to the voice chat now
+            // that Mayra chat is gone: its news (and its tasks) belong to the voice chat now
             drain(owner).forEach { post(JarvisManagers.VOICE, it) }
             queues.remove(owner)
             inFlight.remove(owner)?.batch?.forEach { post(JarvisManagers.VOICE, it) }
@@ -277,7 +277,7 @@ object JarvisEvents {
         val oldest = queued.minOfOrNull { it.at }
         val active = ownsActive(owner)
         var busy = if (voice) JarvisController.isVoiceChatBusy() else JarvisDriver.isBusy(owner)
-        // a Jarvis text chat with something going on keeps a live backend (its state, messages and approvals stay current)
+        // a Mayra text chat with something going on keeps a live backend (its state, messages and approvals stay current)
         if (!voice && (queued.isNotEmpty() || active || busy)) {
             JarvisDriver.ensure(owner)
             busy = busy || JarvisDriver.isBusy(owner)

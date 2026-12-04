@@ -17,7 +17,7 @@ sealed class ChatFeedItem(val key: String, val contentType: String) {
     data class Summary(val message: ChatMessage) : ChatFeedItem("summary_${message.id}", "SUMMARY")
     @Immutable
     data class User(val message: ChatMessage) : ChatFeedItem("user_${message.id}", "USER")
-    /** News Jarvis' teams sent to a Jarvis chat (shown as a card, not as the user's words). */
+    /** News Mayra's teams sent to a Mayra chat (shown as a card, not as the user's words). */
     @Immutable
     data class JarvisEvent(val message: ChatMessage) : ChatFeedItem("jarvis_event_${message.id}", "JARVIS_EVENT")
     @Immutable

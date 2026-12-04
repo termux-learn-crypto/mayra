@@ -19,7 +19,7 @@ import com.mayraa.ui.miniapps.MiniAppsActivity
 
 /**
  * The invisible screen every home-screen shortcut, app-icon menu entry and widget tap opens (see [HomeLinks]). It
- * hands the link on and closes at once: the voice call, Jarvis, the floating chat, the terminal window, the mini apps
+ * hands the link on and closes at once: the voice call, Mayra, the floating chat, the terminal window, the mini apps
  * and background scripts open on their own; everything else opens in the app ([HomeRouter]).
  */
 class HomeLaunchActivity : Activity() {
@@ -46,7 +46,7 @@ class HomeLaunchActivity : Activity() {
             HomeLinks.Target.VoiceCall ->
                 if (!trusted) openApp(intent)
                 else startActivity(Intent(this, VoiceCallLaunchActivity::class.java).setAction(VoiceCallLauncher.ACTION_CALL))
-            HomeLinks.Target.Jarvis ->
+            HomeLinks.Target.Mayra ->
                 if (!trusted) openApp(intent)
                 else startActivity(Intent(this, JarvisTalkActivity::class.java).setAction(JarvisLauncher.ACTION_TALK))
             HomeLinks.Target.TerminalWindow ->

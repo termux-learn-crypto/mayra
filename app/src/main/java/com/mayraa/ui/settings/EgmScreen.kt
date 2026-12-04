@@ -81,7 +81,7 @@ fun EgmEntryRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /**
  * Settings → Agents → EGM: installs Google's Elephant-Goldfish Model ([EgmManager]) and sets how its slash commands
- * run: which reviewers, how many at once, re-reviews, where the documents go, who the Elephant is in a Jarvis chat,
+ * run: which reviewers, how many at once, re-reviews, where the documents go, who the Elephant is in a Mayra chat,
  * and the instructions each command sends.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -97,7 +97,7 @@ fun EgmScreen(cardBg: Color, cardBorder: BorderStroke) {
     val settings by EgmManager.settings.collectAsState()
     val busy = state.busy
     var confirmRemove by remember { mutableStateOf(false) }
-    // true: the Jarvis instructions, false: the normal-chat ones
+    // true: the Mayra instructions, false: the normal-chat ones
     var editTemplate by remember { mutableStateOf<Boolean?>(null) }
     val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 
@@ -329,7 +329,7 @@ private fun EgmCard(
     }
 }
 
-/** How to use the commands: which one when, an example of each, normal chat vs Jarvis chat, a run's course, tips. Folds up. */
+/** How to use the commands: which one when, an example of each, normal chat vs Mayra chat, a run's course, tips. Folds up. */
 @Composable
 private fun EgmGuideCard(cardBg: Color, cardBorder: BorderStroke, artifactDir: String, liteNote: String?) {
     var open by remember { mutableStateOf(false) }

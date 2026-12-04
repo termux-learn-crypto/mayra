@@ -22,10 +22,10 @@ import kotlinx.coroutines.launch
 import com.mayraa.i18n.L
 
 /**
- * Talking to Jarvis from outside the app: the Jarvis Quick Settings tile, the "Jarvis" app shortcut and the floating
- * orb. Outside the app Jarvis hears through its microphone service: [talkOutside] starts it (Android lets it use the
+ * Talking to Mayra from outside the app: the Mayra Quick Settings tile, the "Mayra" app shortcut and the floating
+ * orb. Outside the app Mayra hears through its microphone service: [talkOutside] starts it (Android lets it use the
  * microphone because it starts while something of Mayra is on screen: the invisible [JarvisTalkActivity] or the
- * floating orb) and it stops again once Jarvis has been idle a while, unless hands-free is on. When Jarvis then wants
+ * floating orb) and it stops again once Mayra has been idle a while, unless hands-free is on. When Mayra then wants
  * to show something in the app (a chat, the IDE, settings), Mayra comes to the front.
  */
 object JarvisLauncher {
@@ -35,29 +35,29 @@ object JarvisLauncher {
     private const val SHORTCUT_ID = "jarvis_talk"
     /** Idle this long after a talk from outside, the microphone service stops again (hands-free off). */
     private const val SERVICE_IDLE_MS = 10_000L
-    /** How long after Jarvis was used from outside a request to show something in the app still brings it forward. */
+    /** How long after Mayra was used from outside a request to show something in the app still brings it forward. */
     private const val RECENT_USE_MS = 120_000L
-    /** While Jarvis is still busy with something asked from outside, this long. */
+    /** While Mayra is still busy with something asked from outside, this long. */
     private const val BUSY_USE_MS = 15 * 60_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var app: Context? = null
-    /** A talk from outside started the microphone service (hands-free was off): it stops it again when Jarvis is idle. */
+    /** A talk from outside started the microphone service (hands-free was off): it stops it again when Mayra is idle. */
     private var startedService = false
     @Volatile private var lastUse = 0L
 
-    /** Jarvis was used from outside the app just now (a tap, a long-press, a notice). */
+    /** Mayra was used from outside the app just now (a tap, a long-press, a notice). */
     fun noteUse() {
         lastUse = SystemClock.elapsedRealtime()
     }
 
-    /** Starts following Jarvis (once; after [JarvisController.attach]). Main thread. */
+    /** Starts following Mayra (once; after [JarvisController.attach]). Main thread. */
     fun attach(context: Context) {
         if (app != null || !JarvisController.isAttached) return
         val a = context.applicationContext
         app = a
 
-        // the microphone service a talk from outside started stops again once Jarvis has been idle a while
+        // the microphone service a talk from outside started stops again once Mayra has been idle a while
         scope.launch {
             JarvisController.phase.collectLatest { p ->
                 if (p != JarvisController.Phase.IDLE && p != JarvisController.Phase.OFF) return@collectLatest
@@ -69,13 +69,13 @@ object JarvisLauncher {
             }
         }
 
-        // Jarvis wants to show something in the app (a chat, the IDE, settings): bring Mayra to the front
+        // Mayra wants to show something in the app (a chat, the IDE, settings): bring Mayra to the front
         scope.launch {
             combine(JarvisController.settingsRequest, JarvisController.vm.requestedViewMode) { s, m -> s != null || m != null }
                 .collect { wanted -> if (wanted && usedFromOutside()) openApp(a) }
         }
 
-        // "Jarvis" in the long-press menu of the app icon while Jarvis (with its voice) is on
+        // "Mayra" in the long-press menu of the app icon while Mayra (with its voice) is on
         scope.launch {
             combine(JarvisPreferences.enabled.state, JarvisPreferences.voiceAssistant.state) { e, v -> e && v }
                 .distinctUntilChanged()
@@ -98,7 +98,7 @@ object JarvisLauncher {
     }
 
     /**
-     * Talk to Jarvis with the app in the background: through the microphone service (started if it isn't up). Call it
+     * Talk to Mayra with the app in the background: through the microphone service (started if it isn't up). Call it
      * while something of Mayra is on screen (the invisible screen, the floating orb), or Android refuses the mic.
      */
     fun talkOutside() {
@@ -125,16 +125,16 @@ object JarvisLauncher {
         }
     }
 
-    private const val REFUSED = "Android didn't let Jarvis use the microphone from here. Open Mayra, or turn on hands-free mode."
+    private const val REFUSED = "Android didn't let Mayra use the microphone from here. Open Mayra, or turn on hands-free mode."
 
-    /** [JarvisTalkActivity] is in front: talk now, or open the app when Jarvis isn't ready for that. */
+    /** [JarvisTalkActivity] is in front: talk now, or open the app when Mayra isn't ready for that. */
     fun launch(activity: Activity) {
         when {
             // the app hasn't run yet: it starts listening once it is up (as the tile always did)
             !JarvisController.isAttached ->
                 openApp(activity, Intent().putExtra(JarvisTileService.EXTRA_TALK, true))
             !JarvisPreferences.enabled.value || !JarvisPreferences.voiceAssistant.value -> {
-                JarvisController.requestSettings("JARVIS")
+                JarvisController.requestSettings("MAYRA")
                 openApp(activity)
             }
             // the microphone permission needs the app
@@ -157,13 +157,13 @@ object JarvisLauncher {
 
     private fun shortcut(context: Context): ShortcutInfoCompat =
         ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
-            .setShortLabel("Jarvis")
+            .setShortLabel("Mayra")
             .setLongLabel(L.jarvis.launcher.talkToJarvis)
             .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_jarvis))
             .setIntent(Intent(context, JarvisTalkActivity::class.java).setAction(ACTION_TALK))
             .build()
 
-    /** Asks the launcher to put the Jarvis shortcut on the home screen. False when it can't. */
+    /** Asks the launcher to put the Mayra shortcut on the home screen. False when it can't. */
     fun pinShortcut(context: Context): Boolean = runCatching {
         ShortcutManagerCompat.isRequestPinShortcutSupported(context) &&
             ShortcutManagerCompat.requestPinShortcut(context, shortcut(context), null)

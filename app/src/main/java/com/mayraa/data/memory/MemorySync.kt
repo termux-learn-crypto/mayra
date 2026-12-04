@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Agent memory after a turn: the chat goes to the bridge, which applies the replies' new ```mayra-memory blocks and
  * rewrites the chat's history file (the whole chat, so edits and rewinds show). Runs for every agent's chats, on
  * screen or not, when a turn finishes, and when a chat is opened (turns that finished while the app was closed).
- * The bridge applies a block once, however often it sees it. Only for agents [AgentMemory] is on for; never for Jarvis.
+ * The bridge applies a block once, however often it sees it. Only for agents [AgentMemory] is on for; never for Mayra.
  */
 object MemorySync {
     private const val TAG = "AgentMemory"

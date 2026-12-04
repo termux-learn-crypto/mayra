@@ -110,7 +110,7 @@ private fun QueuedRow(msg: QueuedMessage, talkBackOn: Boolean, onSendNow: (Strin
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        // hidden instructions (Jarvis' note, expanded commands) are not part of what the user wrote
+        // hidden instructions (Mayra's note, expanded commands) are not part of what the user wrote
         val label = com.mayraa.data.remote.PromptExpansion.collapse(msg.text).trim().ifBlank {
             L.components.queuedMessagesCard.attachmentsCount(msg.attachmentCount)
         }

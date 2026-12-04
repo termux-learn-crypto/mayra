@@ -107,7 +107,7 @@ object RenderBundle {
     val active: StateFlow<Set<RenderComponent>> = _active.asStateFlow()
 
     private val _tellAgents = MutableStateFlow(true)
-    /** Tell agents (not Jarvis) in the first message which of these blocks this chat renders. */
+    /** Tell agents (not Mayra) in the first message which of these blocks this chat renders. */
     val tellAgents: StateFlow<Boolean> = _tellAgents.asStateFlow()
 
     fun init(context: Context) {
@@ -330,7 +330,7 @@ object RenderBundle {
     // ------------------------------------------------------------------ what agents are told
 
     /**
-     * The first-message section for normal chats (not Jarvis): the blocks this chat renders, with exact versions.
+     * The first-message section for normal chats (not Mayra): the blocks this chat renders, with exact versions.
      * [canReadFiles]: the agent runs on this phone and can read the full guide. Null when there is nothing to tell.
      */
     fun promptSection(canReadFiles: Boolean): String? {

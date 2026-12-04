@@ -433,7 +433,7 @@ fun ChatScreen(
             com.mayraa.ui.components.AppToastHelper.showToast(it, com.mayraa.ui.components.ChatToastType.INFO)
         }
     }
-    // a fresh Jarvis text chat has the agent picker too; switching starts it again with that agent, still a Jarvis chat
+    // a fresh Mayra text chat has the agent picker too; switching starts it again with that agent, still a Mayra chat
     val jarvisManagers by com.mayraa.data.jarvis.JarvisManagers.managers.collectAsState()
     val isJarvisTextChat = currentConv?.id?.let { it in jarvisManagers.keys } == true
     val isFreshNewChat = currentConv == null || currentConv?.title == "New Chat"
@@ -636,7 +636,7 @@ fun ChatScreen(
         }
     }
 
-    // Jarvis (voice or its panel) asked to show a settings page
+    // Mayra (voice or its panel) asked to show a settings page
     var requestedSettingsSection by remember { mutableStateOf<com.mayraa.ui.settings.SettingsSection?>(null) }
     val jarvisSettingsRequest by com.mayraa.data.jarvis.JarvisController.settingsRequest.collectAsState()
     LaunchedEffect(jarvisSettingsRequest) {
@@ -1304,7 +1304,7 @@ fun ChatScreen(
     }
     val isAtBottom by isAtBottomState
 
-    // The rows, the list and "at bottom" as they are right now, for actions that run on a tap (opening a link, a Jarvis
+    // The rows, the list and "at bottom" as they are right now, for actions that run on a tap (opening a link, a Mayra
     // card, editing a prompt): read when tapped, so those actions are made once and don't change on every update
     val linkRows by rememberUpdatedState(feedItems)
     val linkListState by rememberUpdatedState(listState)
@@ -1611,8 +1611,8 @@ fun ChatScreen(
         mutableStateListOf<String>()
     }
 
-    /** Opens a chat Jarvis points at (a task of its team) and keeps the way back to the Jarvis chat. */
-    // made once (it goes to the Jarvis cards in the list): reads the chat, rows and scroll position when tapped
+    /** Opens a chat Mayra points at (a task of its team) and keeps the way back to the Mayra chat. */
+    // made once (it goes to the Mayra cards in the list): reads the chat, rows and scroll position when tapped
     val openJarvisLinkedChat: (String) -> Unit = remember(viewModel, conversationBackStack) {
         { targetId ->
             val currentId = currentConv?.id
@@ -1629,7 +1629,7 @@ fun ChatScreen(
     val navigateBackConversation: () -> Unit = {
         while (conversationBackStack.isNotEmpty()) {
             val prevId = conversationBackStack.removeAt(conversationBackStack.lastIndex)
-            // Jarvis chats are not in `conversations` (listed apart, under Jarvis) but are valid places to go back to
+            // Mayra chats are not in `conversations` (listed apart, under Mayra) but are valid places to go back to
             if (conversations.isEmpty() || conversations.any { it.id.equals(prevId, ignoreCase = true) } ||
                 jarvisConversations.any { it.id.equals(prevId, ignoreCase = true) } || prevId in jarvisManagers.keys) {
                 val currentId = currentConv?.id
@@ -2487,7 +2487,7 @@ fun ChatScreen(
                     val sysStatus = systemConnectionState.status
                     val isServerInitializing = sysStatus == com.mayraa.data.remote.SystemStatus.STARTING || sysStatus == com.mayraa.data.remote.SystemStatus.ACQUIRING_CSRF || (sysStatus == com.mayraa.data.remote.SystemStatus.OFFLINE && isInitialGracePeriod)
                     val isServerStopped = sysStatus == com.mayraa.data.remote.SystemStatus.OFFLINE && !isInitialGracePeriod
-                    // Jarvis' chats are not in `conversations` (they are hidden and listed apart, under Jarvis), but they are
+                    // Mayra's chats are not in `conversations` (they are hidden and listed apart, under Mayra), but they are
                     // existing chats too: while one loads, show the loading skeleton like for any other chat
                     val isExistingConversation = currentConv != null && currentConv?.title != "New Chat" &&
                         (conversations.any { it.id == currentConv?.id } || jarvisConversations.any { it.id == currentConv?.id })
@@ -3447,7 +3447,7 @@ fun ChatScreen(
                         )
                     }
 
-                    // Jarvis chat: its command strip (mission, teams' tasks, voice replies, autopilot)
+                    // Mayra chat: its command strip (mission, teams' tasks, voice replies, autopilot)
                     if (jarvisEnabled && currentConv != null && (isJarvisTextChat || jarvisConversations.any { it.id == currentConv?.id })) {
                         val jarvisToolsMissing = remember(messages) {
                             messages.lastOrNull { it.role == com.mayraa.domain.model.MessageRole.ASSISTANT }?.content

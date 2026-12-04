@@ -39,7 +39,7 @@ import kotlin.math.sin
 import com.mayraa.i18n.L
 
 /**
- * Jarvis' voice: queues what is to be said and plays it with the device's text-to-speech or an online voice
+ * Mayra's voice: queues what is to be said and plays it with the device's text-to-speech or an online voice
  * (Google Cloud Text-to-Speech, or any OpenAI-compatible speech API). A failing online voice falls back to the device.
  */
 object JarvisVoice {
@@ -124,7 +124,7 @@ object JarvisVoice {
         if (wait) done.await()
     }
 
-    /** Stops speaking at once and drops what is queued (the user spoke over Jarvis, or said stop). */
+    /** Stops speaking at once and drops what is queued (the user spoke over Mayra, or said stop). */
     fun stop() {
         while (true) {
             val u = queue.tryReceive().getOrNull() ?: break
@@ -279,7 +279,7 @@ object JarvisVoice {
     suspend fun deviceVoices(): List<Pair<String, String>> {
         val engine = ensureTts() ?: return emptyList()
         // off the main thread: asking the engine for its voices is a slow call into the TTS service (Google's engine
-        // has hundreds), and on the main thread it froze whatever was on screen (the Jarvis settings page) meanwhile
+        // has hundreds), and on the main thread it froze whatever was on screen (the Mayra settings page) meanwhile
         return withContext(Dispatchers.Default) {
             runCatching { engine.voices.orEmpty().map { it.name to "${it.locale.displayName} · ${it.name}" } }
                 .getOrDefault(emptyList())
@@ -373,7 +373,7 @@ object JarvisVoice {
                         .build()
                 )
                 mp.setOnCompletionListener { runCatching { mp.release() }; if (player === mp) player = null; if (cont.isActive) cont.resume(Unit) }
-                // a player that stops without "completed" (audio route changed, decoder hiccup) must not leave Jarvis
+                // a player that stops without "completed" (audio route changed, decoder hiccup) must not leave Mayra
                 // "speaking" forever: once it played and then stays silent for 3 s it counts as finished
                 scope.launch {
                     var played = false
@@ -405,7 +405,7 @@ object JarvisVoice {
         }
     }
 
-    // ---- audio focus (other audio ducks while Jarvis talks)
+    // ---- audio focus (other audio ducks while Mayra talks)
 
     private fun requestFocus() {
         val am = app.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return

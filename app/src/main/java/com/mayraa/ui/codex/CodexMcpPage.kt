@@ -119,7 +119,7 @@ private fun stringsOf(o: kotlinx.serialization.json.JsonObject?, key: String): M
     o.o(key)?.mapValues { (it.value as? JsonPrimitive)?.content.orEmpty() }.orEmpty()
 
 /**
- * Settings → Codex → MCP servers: the app's presets (its own MCP servers: browser, terminal, Android, notes, Jarvis,
+ * Settings → Codex → MCP servers: the app's presets (its own MCP servers: browser, terminal, Android, notes, Mayra,
  * REA…), every server in Codex's config with its state, and adding a remote or local server. Servers are kept in
  * Codex's own config (~/.codex/config.toml on the server), so the Codex CLI and the VSCode extension see them too.
  */

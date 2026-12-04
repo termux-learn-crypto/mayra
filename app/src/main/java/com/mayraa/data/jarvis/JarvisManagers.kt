@@ -10,8 +10,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Jarvis as a lead agent ("command center"). Every Jarvis chat is a manager: the hidden voice chat (key [VOICE]) and
- * every Jarvis text chat the user opens from the Jarvis tab (key = that chat's id). A manager owns the tasks it starts
+ * Mayra as a lead agent ("command center"). Every Mayra chat is a manager: the hidden voice chat (key [VOICE]) and
+ * every Mayra text chat the user opens from the Mayra tab (key = that chat's id). A manager owns the tasks it starts
  * (their news goes back to it, see [JarvisEvents]), keeps a mission (goal, done-when, steps, autopilot) and teams
  * (named roles: agent, model, project, instructions). The mission and teams live here, in the app, and are repeated
  * to the model in every message ([brief]), so a manager that works for hours never forgets what it is doing, even
@@ -51,7 +51,7 @@ object JarvisManagers {
 
     data class Manager(
         val key: String,
-        /** The agent of a text chat (null for the voice chat: it follows Settings → Jarvis → Agent). */
+        /** The agent of a text chat (null for the voice chat: it follows Settings → Mayra → Agent). */
         val agent: AgentKind? = null,
         /** Read the replies out loud (text chats). */
         val speak: Boolean = false,
@@ -64,7 +64,7 @@ object JarvisManagers {
         val lastSentAt: Long = 0L
     ) {
         val isVoice: Boolean get() = key == VOICE
-        /** Replies are read out loud: the chat's Voice switch, and only while Jarvis' voice side is on (not "chat only"). */
+        /** Replies are read out loud: the chat's Voice switch, and only while Mayra's voice side is on (not "chat only"). */
         val voiceOn: Boolean get() = speak && JarvisPreferences.voiceAssistant.value
     }
 
@@ -107,7 +107,7 @@ object JarvisManagers {
     /** A valid owner: a text chat that still exists as a manager, otherwise the voice chat. */
     fun ownerOrVoice(key: String?): String = if (isTextManager(key)) key!! else VOICE
 
-    /** Who is calling a tool, and whether that is certain (not a guess between several Jarvis chats at work). */
+    /** Who is calling a tool, and whether that is certain (not a guess between several Mayra chats at work). */
     data class Caller(val key: String, val sure: Boolean)
 
     /** MCP connection (session id) → the manager it belongs to, learned from calls that named their manager_id. */
@@ -131,8 +131,8 @@ object JarvisManagers {
     private fun known(key: String) = key == VOICE || isTextManager(key)
 
     /**
-     * Which Jarvis chat is calling a tool: the manager_id it passed (every message tells it its id), else the one its MCP
-     * connection belongs to, else, when exactly one Jarvis chat is working, that one. Anything else is a guess
+     * Which Mayra chat is calling a tool: the manager_id it passed (every message tells it its id), else the one its MCP
+     * connection belongs to, else, when exactly one Mayra chat is working, that one. Anything else is a guess
      * ([Caller.sure] = false): tools that act for a manager then ask for the manager_id instead of guessing.
      */
     fun resolveCaller(arg: String?, session: String? = null): Caller {
@@ -149,7 +149,7 @@ object JarvisManagers {
         if (!session.isNullOrBlank() && session !in sharedSessions) {
             sessionOwner[session]?.takeIf { known(it) }?.let { return Caller(it, true) }
         }
-        // only one Jarvis chat exists: it is the caller
+        // only one Mayra chat exists: it is the caller
         val texts = textKeys()
         val voiceExists = JarvisPreferences.currentChatId.value.isNotBlank()
         val all = texts + listOfNotNull(VOICE.takeIf { voiceExists || texts.isEmpty() })
@@ -164,10 +164,10 @@ object JarvisManagers {
         return Caller(recent, false)
     }
 
-    /** A Jarvis chat's name for messages ("the voice chat", or its title). */
-    fun nameOf(key: String): String = if (key == VOICE) "the voice Jarvis chat" else
-        runCatching { JarvisController.vm.allConversations.value.find { it.id == key }?.title }.getOrNull()?.takeIf { it.isNotBlank() }?.let { "the Jarvis chat \"${it.take(40)}\"" }
-            ?: "another Jarvis chat"
+    /** A Mayra chat's name for messages ("the voice chat", or its title). */
+    fun nameOf(key: String): String = if (key == VOICE) "the voice Mayra chat" else
+        runCatching { JarvisController.vm.allConversations.value.find { it.id == key }?.title }.getOrNull()?.takeIf { it.isNotBlank() }?.let { "the Mayra chat \"${it.take(40)}\"" }
+            ?: "another Mayra chat"
 
     // ------------------------------------------------------------------ changes
 
@@ -180,7 +180,7 @@ object JarvisManagers {
         save()
     }
 
-    /** Makes [chatId] a Jarvis text chat (it is listed under Jarvis and gets the command-center guide). */
+    /** Makes [chatId] a Mayra text chat (it is listed under Mayra and gets the command-center guide). */
     fun registerTextChat(chatId: String, agent: AgentKind, speak: Boolean = JarvisPreferences.managerSpeakDefault.value) {
         if (chatId.isBlank() || chatId == VOICE) return
         JarvisPreferences.addChatId(chatId)

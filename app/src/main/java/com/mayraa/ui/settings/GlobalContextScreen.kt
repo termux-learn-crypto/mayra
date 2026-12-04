@@ -68,7 +68,7 @@ fun GlobalContextEntryRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /**
  * Settings → Agents → Global context: the app's built-in context (read-only, can be turned off) and the user's own
- * entries, each sent in the first message of a chat or with every message, and to Jarvis only when allowed.
+ * entries, each sent in the first message of a chat or with every message, and to Mayra only when allowed.
  */
 @Composable
 fun GlobalContextScreen() {

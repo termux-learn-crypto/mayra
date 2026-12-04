@@ -68,9 +68,9 @@ class OpenCodeChatBackend(
     private val store: ChatSessionStore,
     val prefs: OpenCodePreferences,
     val client: OpenCodeBridgeClient = OpenCodeBridgeClient(),
-    /** Model and agent picked in this backend become the defaults for new chats (false for Jarvis' own chat). */
+    /** Model and agent picked in this backend become the defaults for new chats (false for Mayra's own chat). */
     private val rememberChoices: Boolean = true,
-    /** Extra permission rules for every chat of this backend (Jarvis' chat: no question forms nobody sees). */
+    /** Extra permission rules for every chat of this backend (Mayra's chat: no question forms nobody sees). */
     private val extraRules: List<JsonObject> = emptyList()
 ) : AgentChatBackend {
 

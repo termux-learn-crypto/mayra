@@ -112,8 +112,8 @@ private fun defaultLabel(p: Phase, quiet: Boolean) = when (p) {
 }
 
 /**
- * Jarvis' face. While idle it is a small arc-reactor orb resting on a screen edge (drag it anywhere: it snaps to the
- * nearest edge; tap to talk, long-press for the Jarvis panel). While Jarvis works a slim status pill shows the current
+ * Mayra's face. While idle it is a small arc-reactor orb resting on a screen edge (drag it anywhere: it snaps to the
+ * nearest edge; tap to talk, long-press for the Mayra panel). While Mayra works a slim status pill shows the current
  * step; only while it listens or speaks does the full card open, with flowing waves, the live transcript, the
  * send countdown and the buttons. In full-screen style listening and speaking take the whole screen.
  */
@@ -138,7 +138,7 @@ fun JarvisOverlay() {
     val orbSize by JarvisPreferences.orbSize.state.collectAsState()
     val autoNow by JarvisController.autoSendNow.collectAsState()
     val quiet by JarvisPreferences.quietMode.state.collectAsState()
-    // "chat only": no floating button; it shows up only to carry a notice (a Jarvis chat waits for an approval…)
+    // "chat only": no floating button; it shows up only to carry a notice (a Mayra chat waits for an approval…)
     val voiceOn by JarvisPreferences.voiceAssistant.state.collectAsState()
 
     var level by remember { mutableFloatStateOf(0f) }
@@ -164,13 +164,13 @@ fun JarvisOverlay() {
         when {
             action == "mic" -> micLauncher.launch(Manifest.permission.RECORD_AUDIO)
             action == "agent" -> JarvisController.requestSettings("JARVIS_AGENT")
-            // a Jarvis chat waits for the user: open it
+            // a Mayra chat waits for the user: open it
             action.startsWith("chat:") -> {
                 JarvisController.panelOpen.value = false
                 JarvisController.vm.selectConversation(action.removePrefix("chat:"))
                 JarvisController.vm.requestViewMode("CHAT")
             }
-            else -> JarvisController.requestSettings("JARVIS")
+            else -> JarvisController.requestSettings("MAYRA")
         }
         JarvisController.clearNotice()
     }
@@ -282,7 +282,7 @@ private fun OrbLayer(
                     Modifier
                         .size(orbDp)
                         // raw gestures only: TalkBack gets a name, its state, double-tap to talk and long-press for the panel
-                        // (remembered: this recomposes with the voice level while Jarvis listens or speaks)
+                        // (remembered: this recomposes with the voice level while Mayra listens or speaks)
                         .then(remember(active, phase, quiet, attention, activeTasks, onTap) {
                             Modifier.semantics(mergeDescendants = true) {
                                 contentDescription = L.common.jarvis
@@ -419,7 +419,7 @@ private fun SendMeter(progress: Float, holding: Boolean, auto: Boolean) {
     }
 }
 
-/** A slim line with the current step while Jarvis works (tap: the Jarvis panel). */
+/** A slim line with the current step while Mayra works (tap: the Mayra panel). */
 @Composable
 internal fun StatusPill(phase: Phase, steps: List<JarvisController.Step>) {
     val text = steps.lastOrNull()?.text ?: defaultLabel(phase, false)
@@ -519,7 +519,7 @@ internal fun taskStateSpoken(s: JarvisTasks.State): String = when (s) {
     JarvisTasks.State.STOPPED -> L.common.stopped
 }
 
-/** What the user can do right now: cancel / wait / send while listening, stop / reply while Jarvis speaks. */
+/** What the user can do right now: cancel / wait / send while listening, stop / reply while Mayra speaks. */
 @Composable
 private fun ActionButtons(phase: Phase, holding: Boolean, auto: Boolean, quiet: Boolean, onTap: () -> Unit, big: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -606,7 +606,7 @@ private fun StepsBlock(phase: Phase, steps: List<JarvisController.Step>, big: Bo
 
 @Composable
 internal fun PulseDot(color: Color, working: Boolean) {
-    // nothing animates unless Jarvis is actually working (an infinite transition costs battery even when idle)
+    // nothing animates unless Mayra is actually working (an infinite transition costs battery even when idle)
     if (!working) {
         Canvas(Modifier.size(10.dp)) {
             drawCircle(color.copy(alpha = 0.6f), radius = size.minDimension / 3.2f, center = Offset(size.width / 2, size.height / 2))
@@ -721,12 +721,12 @@ fun SiriWaves(phase: Phase, level: Float, modifier: Modifier = Modifier) {
 }
 
 /**
- * The idle orb: Jarvis' robot face on a small glass disc (still: nothing animates while idle). Running tasks show as violet
+ * The idle orb: Mayra's robot face on a small glass disc (still: nothing animates while idle). Running tasks show as violet
  * arcs around it, something that needs the user as an amber dot.
  */
 @Composable
 fun IdleOrb(size: Dp, activeTasks: Int, attention: Boolean) {
-    // the user's own picture (Settings → Jarvis → Screen & look → Custom avatar), else the robot
+    // the user's own picture (Settings → Mayra → Screen & look → Custom avatar), else the robot
     val avatar = jarvisAvatar()?.get(if (attention) com.mayraa.data.jarvis.JarvisAvatar.Slot.ATTENTION else com.mayraa.data.jarvis.JarvisAvatar.Slot.IDLE)
     val fill = if (avatar != null) JarvisPreferences.avatarScale.state.collectAsState().value.coerceIn(0.6f, 1f) else 1f
     Canvas(Modifier.size(size)) {
@@ -765,8 +765,8 @@ internal fun TaskBadge(orb: Dp, count: Int, attention: Boolean) {
 }
 
 /**
- * The active orb: halo rings that follow the level around Jarvis' face. Listening: the eyes widen with your voice;
- * speaking: the mouth moves with Jarvis' voice; thinking: the eyes glance around and an arc spins.
+ * The active orb: halo rings that follow the level around Mayra's face. Listening: the eyes widen with your voice;
+ * speaking: the mouth moves with Mayra's voice; thinking: the eyes glance around and an arc spins.
  */
 @Composable
 fun JarvisOrb(phase: Phase, level: Float, size: Dp) {

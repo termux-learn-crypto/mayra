@@ -77,7 +77,7 @@ private fun age(ms: Long): String {
 }
 
 /**
- * The command strip above the input of a Jarvis chat: the mission and its progress, what Jarvis is doing, its teams'
+ * The command strip above the input of a Mayra chat: the mission and its progress, what Mayra is doing, its teams'
  * running tasks (tap one to open its chat), and the switches the user controls (voice replies, autopilot). Tap the head
  * for the full board: every step, team and task.
  */
@@ -153,7 +153,7 @@ fun JarvisCommandStrip(chatId: String, onOpenChat: (String) -> Unit, toolsMissin
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // "chat only" (Settings → Jarvis): nothing is ever said, so no Voice switch
+            // "chat only" (Settings → Mayra): nothing is ever said, so no Voice switch
             if (!voice && voiceSide) {
                 ToggleChip(if (m.speak) L.jarvis.commandCenter.voiceOn else L.jarvis.commandCenter.voiceOff, if (m.speak) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, m.speak) {
                     JarvisManagers.setSpeak(key, !m.speak)
@@ -367,7 +367,7 @@ private fun eventWord(kind: String): String = when (kind) {
 }
 
 /**
- * The news Jarvis got from its teams, as it shows in the chat: one row per event (who, what happened), and on tap what
+ * The news Mayra got from its teams, as it shows in the chat: one row per event (who, what happened), and on tap what
  * each sub-agent reported. The instructions that went to the model with it are never shown.
  */
 @Composable
@@ -427,9 +427,9 @@ fun JarvisEventCard(raw: String, onOpenChat: (String) -> Unit) {
     }
 }
 
-// ------------------------------------------------------------------------------------------------ a fresh Jarvis chat
+// ------------------------------------------------------------------------------------------------ a fresh Mayra chat
 
-/** What a new Jarvis text chat shows before the first message: what it does, and a few starters (tap one to edit it). */
+/** What a new Mayra text chat shows before the first message: what it does, and a few starters (tap one to edit it). */
 @Composable
 fun JarvisChatWelcome(onExample: (String) -> Unit) {
     val onSurface = MaterialTheme.colorScheme.onSurface

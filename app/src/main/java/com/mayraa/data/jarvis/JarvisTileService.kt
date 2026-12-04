@@ -10,7 +10,7 @@ import com.mayraa.MainActivity
 import com.mayraa.i18n.L
 
 /**
- * The "Jarvis" Quick Settings tile: one tap talks to Jarvis from anywhere. While hands-free mode runs it starts
+ * The "Mayra" Quick Settings tile: one tap talks to Mayra from anywhere. While hands-free mode runs it starts
  * listening right away; while Mayra runs in the background it listens without opening the app
  * ([JarvisTalkActivity]); otherwise it opens the app and starts listening there. On the lock screen the phone is
  * unlocked first.
@@ -22,7 +22,7 @@ class JarvisTileService : TileService() {
         JarvisPreferences.init(this)
         qsTile?.apply {
             state = if (JarvisPreferences.enabled.value) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            label = "Jarvis"
+            label = "Mayra"
             if (Build.VERSION.SDK_INT >= 29) subtitle = if (JarvisPreferences.handsFree.value) L.jarvis.tileService.handsFree else if (JarvisPreferences.enabled.value) L.jarvis.tileService.tapToTalk else L.jarvis.tileService.off
             updateTile()
         }
@@ -34,12 +34,12 @@ class JarvisTileService : TileService() {
         JarvisPreferences.init(this)
         if (JarvisController.isAttached && JarvisPreferences.enabled.value && JarvisPreferences.handsFree.value) {
             val talk = { runCatching { startService(Intent(this, JarvisService::class.java).setAction(JarvisService.ACTION_TALK)) }; Unit }
-            // from the lock screen only after unlocking: whoever holds a locked phone must not talk to Jarvis
+            // from the lock screen only after unlocking: whoever holds a locked phone must not talk to Mayra
             if (isLocked) unlockAndRun { talk() } else talk()
             return
         }
         if (JarvisController.isAttached && JarvisPreferences.enabled.value && JarvisPreferences.voiceAssistant.value) {
-            // Mayra is running: an invisible screen starts Jarvis' microphone and closes, the app stays in the back
+            // Mayra is running: an invisible screen starts Mayra's microphone and closes, the app stays in the back
             val talk = Intent(this, JarvisTalkActivity::class.java).setAction(JarvisLauncher.ACTION_TALK).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (isLocked) unlockAndRun { open(talk, 76) } else open(talk, 76)
             return

@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-/** The user's Jarvis pictures while the custom avatar is on (null = draw the robot). */
+/** The user's Mayra pictures while the custom avatar is on (null = draw the robot). */
 @Composable
 internal fun jarvisAvatar(): JarvisAvatar.Images? = JarvisAvatar.shown.collectAsState().value
 

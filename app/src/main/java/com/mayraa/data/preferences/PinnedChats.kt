@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Chats pinned to the top of the chat list. App level: only the conversation ids are kept here (ids are unique across
- * agents), so pinning works the same for Antigravity, Claude Code, OpenCode, Codex and Jarvis chats without any agent
+ * agents), so pinning works the same for Antigravity, Claude Code, OpenCode, Codex and Mayra chats without any agent
  * knowing about it.
  */
 object PinnedChats {

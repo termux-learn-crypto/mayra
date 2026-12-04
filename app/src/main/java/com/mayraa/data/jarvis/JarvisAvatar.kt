@@ -26,8 +26,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * The user's own picture for Jarvis (Settings → Jarvis → Screen & look → Custom avatar), shown instead of the robot face
- * on the orb, the panel and the Jarvis icons. One picture per state ([Slot]); a state without its own uses the idle one,
+ * The user's own picture for Mayra (Settings → Mayra → Screen & look → Custom avatar), shown instead of the robot face
+ * on the orb, the panel and the Mayra icons. One picture per state ([Slot]); a state without its own uses the idle one,
  * and with no idle picture (or the switch off) the robot is drawn as before.
  *
  * Cost: nothing while the switch is off (no file is read). While on, the saved pictures are small round PNGs

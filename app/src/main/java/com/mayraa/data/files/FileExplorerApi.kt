@@ -258,7 +258,7 @@ object FileExplorerApi {
 
     /**
      * Files (and folders unless [filesOnly]) below [dir] whose name contains [query] (with a "/" in it: whose path
-     * below [dir] does), at most [limit]: for the chat's `@` suggestions and Jarvis. Hidden ones only when the query
+     * below [dir] does), at most [limit]: for the chat's `@` suggestions and Mayra. Hidden ones only when the query
      * starts with ".". Cancelling the calling coroutine cancels the HTTP call (and the bridge then stops walking).
      * Empty on any failure.
      */

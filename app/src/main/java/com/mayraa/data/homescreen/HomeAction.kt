@@ -31,7 +31,7 @@ enum class HomeAction(
     RUN("run", { L.homescreen.homeAction.run }, { L.homescreen.homeAction.commandsAndTheirLiveOutput }, 0xFF22C55E, R.drawable.ic_home_run),
     FLOATING_CHAT("float", { L.homescreen.homeAction.floatChat }, { L.homescreen.homeAction.theChatInAFloatingWindow }, 0xFF14B8A6, R.drawable.ic_home_float),
     VOICE_CALL("voice", { L.homescreen.homeAction.voiceCall }, { L.homescreen.homeAction.callAntigravityInTheLastChat }, 0xFF3E6FE0, R.drawable.ic_voice_call),
-    JARVIS("jarvis", { "Jarvis" }, { L.homescreen.homeAction.talkToJarvis }, 0xFF0F172A, R.drawable.ic_jarvis_mic),
+    MAYRA("jarvis", { "Mayra" }, { L.homescreen.homeAction.talkToJarvis }, 0xFF0F172A, R.drawable.ic_jarvis_mic),
     MINI_APPS("miniapps", { L.homescreen.homeAction.miniApps }, { L.homescreen.homeAction.yourMiniApps }, 0xFFA855F7, R.drawable.ic_home_apps),
     SETTINGS("settings", { L.homescreen.homeAction.settings }, { L.homescreen.homeAction.mayrasSettings }, 0xFF64748B, R.drawable.ic_home_settings);
     val label: String get() = labelText()
@@ -49,7 +49,7 @@ enum class HomeAction(
         RUN -> HomeLinks.Target.OpenPage(HomeLinks.Page.RUN)
         FLOATING_CHAT -> HomeLinks.Target.FloatingChat
         VOICE_CALL -> HomeLinks.Target.VoiceCall
-        JARVIS -> HomeLinks.Target.Jarvis
+        MAYRA -> HomeLinks.Target.Mayra
         MINI_APPS -> HomeLinks.Target.MiniApps
         SETTINGS -> HomeLinks.Target.Settings()
     }

@@ -16,7 +16,7 @@ import com.mayraa.i18n.L
 /**
  * Home-screen shortcuts: one chat, an action (a page, a new chat, …), a script or a web page, each asked from the
  * launcher (Android shows its own "Add to home screen?" box). Also the app icon's long-press menu: the newest chats,
- * after the Voice call (and Jarvis) entries. A chat's shortcut has the same id in both places, so renaming the chat
+ * after the Voice call (and Mayra) entries. A chat's shortcut has the same id in both places, so renaming the chat
  * renames both; deleting it greys the pinned one out.
  */
 object HomeShortcuts {
@@ -26,7 +26,7 @@ object HomeShortcuts {
     private const val SCRIPT_PREFIX = "script:"
     /** Scripts the user may put in the app icon's menu (launchers show about 4 entries in all). */
     const val MENU_SCRIPTS_MAX = 4
-    /** After Voice call and Jarvis (unranked), before the newest chats (10+). */
+    /** After Voice call and Mayra (unranked), before the newest chats (10+). */
     private const val SCRIPT_RANK = 5
 
     fun chatShortcutId(id: String) = CHAT_PREFIX + id
@@ -173,7 +173,7 @@ object HomeShortcuts {
     @Volatile private var lastScripts: List<Pair<String, String>>? = null
 
     /**
-     * The chosen scripts of the phone's runtime into the app icon's menu, after Voice call and Jarvis and before the
+     * The chosen scripts of the phone's runtime into the app icon's menu, after Voice call and Mayra and before the
      * newest chats, within Android's limit of entries (5 up to Android 9). Scripts deleted or renamed drop out. Called
      * while the app is on screen: Android limits how often an app in the background may change these.
      */
@@ -211,7 +211,7 @@ object HomeShortcuts {
      */
     fun sync(context: Context, chats: List<HomeChat>, recentOn: Boolean) {
         runCatching {
-            // after Voice call, Jarvis and the chosen scripts, within Android's limit of entries
+            // after Voice call, Mayra and the chosen scripts, within Android's limit of entries
             val others = ShortcutManagerCompat.getDynamicShortcuts(context).count { !it.id.startsWith(CHAT_PREFIX) }
             val room = (ShortcutManagerCompat.getMaxShortcutCountPerActivity(context) - others).coerceIn(0, RECENT_COUNT)
             val recent = if (recentOn) chats.sortedByDescending { it.updatedAt }.take(room) else emptyList()

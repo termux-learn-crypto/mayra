@@ -42,11 +42,11 @@ import com.mayraa.i18n.L
 
 private val JarvisCyan = Color(0xFF22D3EE)
 
-/** The sections of Settings → Jarvis: each opens on its own page (Settings → Jarvis → section). */
+/** The sections of Settings → Mayra: each opens on its own page (Settings → Mayra → section). */
 enum class JarvisSettingsPage { AGENT, PERSONALITY, SETUP, WAKE, LISTEN, VOICE, TASKS, APPROVALS, SCREEN, CHAT }
 
 /**
- * Settings → Jarvis: the on/off switch, then one row per section ([JarvisSettingsPage]); a section opens on its own
+ * Settings → Mayra: the on/off switch, then one row per section ([JarvisSettingsPage]); a section opens on its own
  * page ([JarvisSettingsSectionPage]), so this page stays light and opens at once.
  */
 @Composable
@@ -112,7 +112,7 @@ fun JarvisSettingsScreen(cardBg: Color, cardBorder: BorderStroke, onOpen: (Jarvi
                     else -> L.jarvis.settings.notSet
                 }),
                 row(JarvisSettingsPage.PERSONALITY, I.Face, c.accentPink, L.jarvis.settings.personalityYou),
-                // the setup checklist is only for a Jarvis that is turned on
+                // the setup checklist is only for a Mayra that is turned on
                 if (enabled) row(JarvisSettingsPage.SETUP, I.Checklist, c.success, L.jarvis.settings.setup) else null
             ),
             // "chat only": nothing listens or speaks, so those pages are hidden
@@ -141,7 +141,7 @@ fun JarvisSettingsScreen(cardBg: Color, cardBorder: BorderStroke, onOpen: (Jarvi
     }
 }
 
-/** One section of Settings → Jarvis on its own page (the page title is in the settings top bar). */
+/** One section of Settings → Mayra on its own page (the page title is in the settings top bar). */
 @Composable
 fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorder: BorderStroke) {
     val context = LocalContext.current
@@ -149,7 +149,7 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
     val P = JarvisPreferences
     val enabled by P.enabled.state.collectAsState()
     val agentName by P.agent.state.collectAsState()
-    // null until the user picks the agent Jarvis talks to
+    // null until the user picks the agent Mayra talks to
     val agent: AgentKind? = agentName.takeIf { it.isNotBlank() }?.let { runCatching { AgentKind.valueOf(it) }.getOrNull() }
     val agentTitle = when (agent) {
         AgentKind.CLAUDE -> L.common.claudeCode
@@ -296,7 +296,7 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                             }
                         }
 
-                        // 2. never ask about Jarvis' own tools (Claude)
+                        // 2. never ask about Mayra's own tools (Claude)
                         if (agent == AgentKind.CLAUDE) {
                             val settings by vm.claudeConfig.settings.collectAsState()
                             LaunchedEffect(Unit) { vm.claudeConfig.loadSettings() }
@@ -618,7 +618,7 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                     JHint(L.jarvis.settings.dragTheOrbAnywhereItRests)
                     val style by P.orbStyle.state.collectAsState()
                     JChips(listOf("floating" to L.jarvis.settings.floatingCard, "fullscreen" to L.jarvis.settings.fullScreen), style) { P.orbStyle.set(it) }
-                    // Floating Jarvis: the orb over other apps ("Display over other apps", checked again when the page comes back)
+                    // Floating Mayra: the orb over other apps ("Display over other apps", checked again when the page comes back)
                     val floating by P.floating.state.collectAsState()
                     var canDraw by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(context)) }
                     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -736,7 +736,7 @@ private fun PhraseEditor(phrases: List<String>, other: List<String>, otherName: 
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // light chips (a rounded outline with the phrase and ×; tap removes it): the lists hold ~20 phrases each, and
-        // as Material InputChips they made opening Jarvis' settings stall for about half a second
+        // as Material InputChips they made opening Mayra's settings stall for about half a second
         val chipShape = RoundedCornerShape(8.dp)
         val chipBorder = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
         val xColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -778,7 +778,7 @@ private fun PhraseEditor(phrases: List<String>, other: List<String>, otherName: 
 }
 
 /**
- * Settings → Jarvis → Screen & look → Custom avatar: the switch, one picture per state (tap: pick and crop, or change /
+ * Settings → Mayra → Screen & look → Custom avatar: the switch, one picture per state (tap: pick and crop, or change /
  * adjust / remove), a folder import and the picture's size in the orb. Previews are read only while this page shows.
  */
 @Composable

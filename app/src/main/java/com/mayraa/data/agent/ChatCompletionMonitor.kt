@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Notices when a chat stops working: it was shown as running in the sidebar and no longer is (for a short settle time,
- * so a flicker between steps does not count). Gives a subtle vibration and publishes [events] for Jarvis' announcements.
+ * so a flicker between steps does not count). Gives a subtle vibration and publishes [events] for Mayra's announcements.
  */
 object ChatCompletionMonitor {
     // one thread: the monitor's state is only touched from here
@@ -98,7 +98,7 @@ object ChatCompletionMonitor {
     }
 
     private fun onFinished(c: Conversation) {
-        // Jarvis' own chat finishing is part of every voice exchange: no buzz and no announcement for it
+        // Mayra's own chat finishing is part of every voice exchange: no buzz and no announcement for it
         if (JarvisPreferences.isJarvisChat(c.id)) return
         if (_vibrate.value) buzz()
         _events.tryEmit(c)

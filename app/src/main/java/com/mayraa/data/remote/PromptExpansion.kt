@@ -14,7 +14,7 @@ object PromptExpansion {
     private val TOKEN = Regex("(?<=^|\\s)/(plu:[A-Za-z0-9_-]+(?::[A-Za-z0-9._-]*)?|[A-Za-z0-9][A-Za-z0-9_-]{0,47})(?=\\s|$)")
     private val BLOCK = Regex("<$TAG command=\"([^\"]*)\">[\\s\\S]*?</$TAG>")
 
-    /** [jarvis]: the message goes to a Jarvis chat (the EGM commands then tell Jarvis to run the reviewers as task chats). */
+    /** [jarvis]: the message goes to a Mayra chat (the EGM commands then tell Mayra to run the reviewers as task chats). */
     fun expand(text: String, jarvis: Boolean = false): String {
         if (!text.contains('/')) return text
         val out = StringBuilder()
@@ -89,7 +89,7 @@ object PromptExpansion {
     /** Instructions for the model that the chat never shows (the block collapses to nothing for display). */
     fun hidden(body: String) = block("", body)
 
-    /** [body] goes to the model, the chat shows only [label] in its place (e.g. a one-line summary of Jarvis' events). */
+    /** [body] goes to the model, the chat shows only [label] in its place (e.g. a one-line summary of Mayra's events). */
     fun labeled(label: String, body: String) = block(label, body.replace("</$TAG>", "</$TAG\u2060>"))
 
     private fun enabledPlugin(id: String): BrowserExtension? =

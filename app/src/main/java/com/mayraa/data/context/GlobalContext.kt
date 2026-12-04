@@ -19,7 +19,7 @@ import java.util.UUID
  * - The built-in context, written by the app: where the agent runs (Termux on Android, local mode only) and how to
  *   show images, videos and files in this chat. Read-only, on by default, can be turned off.
  * - The user's own entries. Each goes either into the first message of a chat or into every message, and is sent to
- *   Jarvis only if the user says so (Jarvis has strict rules that a note meant for normal chats could break).
+ *   Mayra only if the user says so (Mayra has strict rules that a note meant for normal chats could break).
  *
  * The first-message part goes once per chat: the app remembers which version each chat got and sends it again only
  * when it changed (app update, edited entry), after Claude compacted the chat, or when the first message was edited.
@@ -33,7 +33,7 @@ object GlobalContext {
         val enabled: Boolean = true,
         /** Sent with every message instead of only the first one of a chat. */
         val everyMessage: Boolean = false,
-        /** Also told to Jarvis (its chats and the chats it starts for tasks). */
+        /** Also told to Mayra (its chats and the chats it starts for tasks). */
         val forJarvis: Boolean = false
     )
 
@@ -186,7 +186,7 @@ object GlobalContext {
     fun firstMessageBody(): String? {
         val parts = mutableListOf<String>()
         if (_builtInEnabled.value) parts += builtInText()
-        // Settings → STEM & diagrams: the extra blocks this chat renders (normal chats only, not Jarvis)
+        // Settings → STEM & diagrams: the extra blocks this chat renders (normal chats only, not Mayra)
         com.mayraa.data.render.RenderBundle.promptSection(canReadFiles = canReadAppFiles)?.let { parts += it }
         // Settings → Language → AI replies: sent even with the built-in context off
         com.mayraa.i18n.LanguageManager.aiReplyContext()?.let { parts += it }
@@ -269,12 +269,12 @@ object GlobalContext {
         sp?.edit()?.putString("sent", o.toString())?.apply()
     }
 
-    // ------------------------------------------------------------------ Jarvis
+    // ------------------------------------------------------------------ Mayra
 
     private const val JARVIS_PRIORITY =
-        "These are the user's notes for normal chats, shared with Jarvis. Follow them where they fit; if one conflicts with the Jarvis guide above, the Jarvis guide wins."
+        "These are the user's notes for normal chats, shared with Mayra. Follow them where they fit; if one conflicts with the Mayra guide above, the Mayra guide wins."
 
-    /** A section of the Jarvis guide (first message of a Jarvis chat): the built-in context and the user's Jarvis-enabled first-message entries. */
+    /** A section of the Mayra guide (first message of a Mayra chat): the built-in context and the user's Mayra-enabled first-message entries. */
     fun jarvisGuideSection(): String? {
         val parts = mutableListOf<String>()
         if (_builtInEnabled.value) parts += "## Mayra app context (for you and every chat you start)\n" + builtInText("###")
@@ -284,19 +284,19 @@ object GlobalContext {
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
     }
 
-    /** The user's Jarvis-enabled every-message entries, for the note in front of every Jarvis message. */
+    /** The user's Mayra-enabled every-message entries, for the note in front of every Mayra message. */
     fun jarvisEveryMessage(): String? {
         val own = active().filter { it.forJarvis && it.everyMessage }
         if (own.isEmpty()) return null
-        return "user's standing instructions (the Jarvis rules win on conflict): " + own.joinToString(" | ") { e ->
+        return "user's standing instructions (the Mayra rules win on conflict): " + own.joinToString(" | ") { e ->
             (if (e.title.isNotBlank()) "${e.title.trim()}: " else "") + e.text.trim().replace("\n", " ")
         }
     }
 
-    /** Changes whenever what Jarvis' guide carries from here changes (the guide is then sent again). */
+    /** Changes whenever what Mayra's guide carries from here changes (the guide is then sent again). */
     fun jarvisFingerprint(): String = Integer.toHexString(((jarvisGuideSection() ?: "") + (jarvisEveryMessage() ?: "")).hashCode())
 
-    /** The context for a chat Jarvis starts for a task: the built-in context and the user's Jarvis-enabled entries. */
+    /** The context for a chat Mayra starts for a task: the built-in context and the user's Mayra-enabled entries. */
     fun taskBody(): String? {
         val parts = mutableListOf<String>()
         if (_builtInEnabled.value) parts += "[Mayra app context: from the app, not the user. Follow it for this whole chat.]\n\n" + builtInText()
@@ -306,7 +306,7 @@ object GlobalContext {
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
     }
 
-    /** A follow-up Jarvis sends to a task chat: the user's Jarvis-enabled every-message entries in front. */
+    /** A follow-up Mayra sends to a task chat: the user's Mayra-enabled every-message entries in front. */
     fun taskFollowUp(text: String): String {
         val own = active().filter { it.forJarvis && it.everyMessage }
         if (own.isEmpty()) return text

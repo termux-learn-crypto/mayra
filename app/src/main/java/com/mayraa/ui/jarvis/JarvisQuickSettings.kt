@@ -57,7 +57,7 @@ import com.mayraa.data.jarvis.JarvisController
 import com.mayraa.data.jarvis.JarvisPreferences
 import com.mayraa.i18n.L
 
-/** The switches that can sit in the Jarvis panel's quick row (pinned in the quick settings sheet). */
+/** The switches that can sit in the Mayra panel's quick row (pinned in the quick settings sheet). */
 enum class QuickSwitch(val id: String, private val titleText: () -> String) {
     HANDS_FREE("handsfree", { L.jarvis.quickSettings.handsFree }),
     VOICE("voice", { L.common.voice }),
@@ -154,8 +154,8 @@ fun JarvisQuickChip(title: String, value: String, on: Boolean, onClick: () -> Un
 }
 
 /**
- * Quick settings (the tune icon on the Jarvis card and in the panel): how sending works and how long the pause is, what
- * happens after Jarvis speaks, the voice, hands-free and what shows in the panel's quick row. Changes apply at once,
+ * Quick settings (the tune icon on the Mayra card and in the panel): how sending works and how long the pause is, what
+ * happens after Mayra speaks, the voice, hands-free and what shows in the panel's quick row. Changes apply at once,
  * from the next time the microphone opens.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -266,7 +266,7 @@ fun JarvisQuickSettings(onClose: () -> Unit, floating: Boolean = false) {
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QsLink(L.jarvis.quickSettings.phrasesShortcuts) { onClose(); JarvisController.requestSettings("JARVIS_LISTEN") }
-                    QsLink(L.jarvis.quickSettings.allJarvisSettings) { onClose(); JarvisController.requestSettings("JARVIS") }
+                    QsLink(L.jarvis.quickSettings.allJarvisSettings) { onClose(); JarvisController.requestSettings("MAYRA") }
                 }
                 Spacer(Modifier.height(8.dp))
             }

@@ -96,9 +96,9 @@ class CodexChatBackend(
     private val store: ChatSessionStore,
     val prefs: CodexPreferences,
     val client: CodexBridgeClient = CodexBridgeClient(),
-    /** Model and effort picked in this backend become the defaults for new chats (false for Jarvis' own chats). */
+    /** Model and effort picked in this backend become the defaults for new chats (false for Mayra's own chats). */
     private val rememberChoices: Boolean = true,
-    /** Codex's questions are answered empty at once (a chat nobody looks at: Jarvis asks through jarvis_ask instead). */
+    /** Codex's questions are answered empty at once (a chat nobody looks at: Mayra asks through jarvis_ask instead). */
     private val skipQuestions: Boolean = false
 ) : AgentChatBackend {
 
@@ -1113,7 +1113,7 @@ class CodexChatBackend(
     }
 
     /**
-     * Starts a new chat and creates its thread right away (Jarvis and its tasks need the real id before the first
+     * Starts a new chat and creates its thread right away (Mayra and its tasks need the real id before the first
      * message). [projectPath] null = the active project.
      */
     suspend fun createChatNow(projectPath: String? = null, modelId: String? = null): String {

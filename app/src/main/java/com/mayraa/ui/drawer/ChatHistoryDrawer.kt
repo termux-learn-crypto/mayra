@@ -142,10 +142,10 @@ fun ChatHistoryDrawer(
     /** Antigravity runs: its hub start-up and first sync drive the list's loading states. */
     agyEnabled: Boolean = true,
     claudeActions: ClaudeDrawerActions? = null,
-    /** Jarvis (voice mode) is on: the filter row gets a Jarvis chip listing Jarvis' hidden chats. */
+    /** Mayra (voice mode) is on: the filter row gets a Mayra chip listing Mayra's hidden chats. */
     jarvisEnabled: Boolean = false,
     jarvisConversations: List<Conversation> = emptyList(),
-    /** Starts a Jarvis text chat (the command center) with that agent, or Jarvis' own agent for null. */
+    /** Starts a Mayra text chat (the command center) with that agent, or Mayra's own agent for null. */
     onNewJarvisChat: ((com.mayraa.domain.model.AgentKind?) -> Unit)? = null,
     enabledAgents: Set<com.mayraa.domain.model.AgentKind> = emptySet(),
     modifier: Modifier = Modifier
@@ -950,7 +950,7 @@ fun ChatHistoryDrawer(
                 }
             }
 
-            // the Jarvis tab: start a Jarvis text chat (a command center that leads teams of agents)
+            // the Mayra tab: start a Mayra text chat (a command center that leads teams of agents)
             if (jarvisEnabled && jarvisFilter && onNewJarvisChat != null && !showArchived) {
                 JarvisNewChatRow(agents = visibleAgents, onNew = onNewJarvisChat)
             }
@@ -1643,7 +1643,7 @@ private fun buildVisibleChatTree(
 private fun ChatHistoryItemRow(
     conv: Conversation,
     isSelected: Boolean,
-    /** A Jarvis chat: marked with Jarvis' robot face instead of the chat bubble. */
+    /** A Mayra chat: marked with Mayra's robot face instead of the chat bubble. */
     isJarvis: Boolean = false,
     activeInst: com.mayraa.data.remote.AgyActiveInstance?,
     isActivelyRunning: Boolean,
@@ -2760,8 +2760,8 @@ class ClaudeDrawerActions(
 
 
 /**
- * The Jarvis tab's "New Jarvis chat" button. The chat opens like any new chat (pick the agent above the empty chat, the
- * model in the input bar); it only adds Jarvis' tools, guide and command strip.
+ * The Mayra tab's "New Mayra chat" button. The chat opens like any new chat (pick the agent above the empty chat, the
+ * model in the input bar); it only adds Mayra's tools, guide and command strip.
  */
 @Composable
 private fun JarvisNewChatRow(

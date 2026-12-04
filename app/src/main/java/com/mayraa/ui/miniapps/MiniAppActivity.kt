@@ -509,7 +509,7 @@ open class MiniAppActivity : ComponentActivity(), MiniAppHost {
                 if (devMode && !app.signed) DevBubble()
 
                 dialogs.lastOrNull()?.let { d -> NativeDialogHost(d) }
-                // an agent's / Jarvis' / a mini app's question that only the user may answer (UserConfirm)
+                // an agent's / Mayra's / a mini app's question that only the user may answer (UserConfirm)
                 com.mayraa.ui.components.UserConfirmHost()
                 if (consoleOpen) ConsoleSheet(app.id, onEval = { code, done -> page.evaluate(code, done) }, onDevtools = { consoleOpen = false; page.openDevtools() }, onDismiss = { consoleOpen = false })
                 if (devMenuOpen) DevMenu()

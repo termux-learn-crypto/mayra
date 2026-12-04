@@ -54,9 +54,9 @@ import kotlinx.coroutines.launch
 import com.mayraa.i18n.L
 
 /**
- * The Jarvis panel (long-press the orb): the quick switches the user pinned (the tune icon opens all quick settings),
+ * The Mayra panel (long-press the orb): the quick switches the user pinned (the tune icon opens all quick settings),
  * the voice chat's tasks with open / stop / dismiss, the whole voice conversation (kept across sessions and restarts,
- * with a divider where each new Jarvis chat began, and a way to open the real chat), a box to type to Jarvis, and
+ * with a divider where each new Mayra chat began, and a way to open the real chat), a box to type to Mayra, and
  * shortcuts. [floating]: it fills its own window over other apps (the floating orb's panel): no dimmed backdrop.
  */
 @Composable
@@ -75,7 +75,7 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
     val pins = remember(pinsRaw) { QuickSwitch.pinned(pinsRaw) }
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
-    // the voice chat's tasks (the Jarvis text chats show theirs on their own strip)
+    // the voice chat's tasks (the Mayra text chats show theirs on their own strip)
     val shownTasks = tasks.filter { JarvisManagers.ownerOrVoice(it.owner) == JarvisManagers.VOICE }.take(12)
     // the list ends with the newest line: open there, and follow new lines
     val itemCount = (if (shownTasks.isNotEmpty()) 1 + shownTasks.size else 0) + 1 + log.size + 1
@@ -198,7 +198,7 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
             }
             Spacer(Modifier.height(10.dp))
 
-            // ---- type to Jarvis
+            // ---- type to Mayra
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = input, onValueChange = { input = it },
@@ -229,7 +229,7 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
                     close()
                     JarvisController.startTextChat()?.let { JarvisController.showProblem(it) }
                 }
-                FooterButton(L.jarvis.panel.jarvisSettings) { JarvisController.requestSettings("JARVIS") }
+                FooterButton(L.jarvis.panel.jarvisSettings) { JarvisController.requestSettings("MAYRA") }
                 FooterButton(L.jarvis.panel.newSession) { JarvisController.newSession(carry = true) }
                 FooterButton(L.jarvis.panel.stopAll, Danger) { JarvisController.stopEverything() }
             }
@@ -288,7 +288,7 @@ private fun LogBubble(mine: Boolean, text: String) {
     }
 }
 
-/** Where a new Jarvis chat began. */
+/** Where a new Mayra chat began. */
 @Composable
 private fun LogDivider(text: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

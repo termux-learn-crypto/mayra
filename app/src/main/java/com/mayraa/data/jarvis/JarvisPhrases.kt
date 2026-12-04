@@ -2,7 +2,7 @@ package com.mayraa.data.jarvis
 
 /**
  * Spoken commands that end a capture: send phrases ("send it", "send kar do") send what was said before them at once,
- * cancel phrases ("scratch that", "rehne do") throw it away. Both lists are the user's own (Settings → Jarvis) and start
+ * cancel phrases ("scratch that", "rehne do") throw it away. Both lists are the user's own (Settings → Mayra) and start
  * empty; [SUGGESTED_SEND] and [SUGGESTED_CANCEL] are only offered there. The voice shortcuts (stop, repeat…) are the
  * user's own lists too ([isShortcut]).
  *
@@ -13,7 +13,7 @@ package com.mayraa.data.jarvis
  * - Short or very common phrases ("send", "over", "do it", "that's it") must be said on their own: after a short pause
  *   or a punctuation mark from the recognizer, not run into the sentence.
  * - When a send and a cancel phrase both fit, the longer one wins; a tie cancels (nothing is sent by mistake).
- * - Said alone (nothing before it), a cancel phrase is left to the normal commands ("never mind" stops Jarvis), and a
+ * - Said alone (nothing before it), a cancel phrase is left to the normal commands ("never mind" stops Mayra), and a
  *   send phrase is passed on as the answer itself ("do it" after "Shall I start the build?").
  */
 object JarvisPhrases {
@@ -24,7 +24,7 @@ object JarvisPhrases {
 
     val SUGGESTED_SEND = listOf(
         "send it", "send it now", "send now", "send this", "send that", "send the message", "go ahead and send",
-        "send it jarvis", "jarvis send", "that's it send it", "send", "over", "do it", "that's it",
+        "send it mayra", "mayra send", "that's it send it", "send", "over", "do it", "that's it",
         "send kar do", "send kardo", "bhej do", "bhejo", "bhej de"
     )
     val SUGGESTED_CANCEL = listOf(
@@ -35,8 +35,8 @@ object JarvisPhrases {
 
     /** Phrases offered for each voice shortcut in Settings (none is active until the user adds it). */
     val SUGGESTED_SHORTCUTS = mapOf(
-        "stop" to listOf("stop talking", "jarvis stop", "be quiet"),
-        "bye" to listOf("thanks jarvis", "that's all", "goodbye jarvis"),
+        "stop" to listOf("stop talking", "mayra stop", "be quiet"),
+        "bye" to listOf("thanks mayra", "that's all", "goodbye mayra"),
         "repeat" to listOf("repeat that", "say that again", "what did you say"),
         "slower" to listOf("speak slower", "slow down"),
         "faster" to listOf("speak faster", "speed up"),
@@ -47,10 +47,10 @@ object JarvisPhrases {
     )
 
     /** Leading address and trailing politeness that do not change which shortcut was said. */
-    private val address = Regex("^(hey |ok |okay )?jarvis ")
-    private val politeEnd = Regex(" (please|jarvis|now)$")
+    private val address = Regex("^(hey |ok |okay )?(mayra|jarvis) ")
+    private val politeEnd = Regex(" (please|mayra|jarvis|now)$")
 
-    /** [text] (the whole utterance) is one of the phrases in [stored] (one per line), maybe with "Jarvis" or "please" around it. */
+    /** [text] (the whole utterance) is one of the phrases in [stored] (one per line), maybe with "Mayra" or "please" around it. */
     fun isShortcut(text: String, stored: String): Boolean {
         val list = parse(stored)
         if (list.isEmpty()) return false
@@ -82,7 +82,7 @@ object JarvisPhrases {
         "won't", "didn't", "doesn't", "isn't", "wouldn't", "shouldn't", "or", "if", "when", "until", "let", "lets", "let's"
     )
     /** Politeness after the phrase that is ignored ("send it please", "bhej do yaar"). */
-    private val trailing = setOf("please", "jarvis", "yaar", "na", "bro", "now")
+    private val trailing = setOf("please", "mayra", "jarvis", "yaar", "na", "bro", "now")
 
     fun normalize(s: String): String = s.lowercase().replace('’', '\'').replace('‘', '\'')
         .replace(Regex("[^\\p{L}\\p{N}' ]"), " ").replace(Regex("\\s+"), " ").trim()
@@ -108,7 +108,7 @@ object JarvisPhrases {
 
     /**
      * Looks at the end of [raw]. [history] is the normalized text at each change during this capture with its time
-     * (oldest first); it tells whether a short phrase came after a pause. [expectingReply]: Jarvis just asked something.
+     * (oldest first); it tells whether a short phrase came after a pause. [expectingReply]: Mayra just asked something.
      */
     fun match(raw: String, history: List<Pair<String, Long>>, expectingReply: Boolean): Match? {
         val send = sendPhrases()

@@ -29,9 +29,9 @@ import kotlinx.coroutines.launch
 import com.mayraa.i18n.L
 
 /**
- * Keeps Jarvis reachable while hands-free mode is on (the screen can be off and another app in front): the microphone
+ * Keeps Mayra reachable while hands-free mode is on (the screen can be off and another app in front): the microphone
  * for the wake phrase, the headset / Bluetooth button (one press talks or sends, two presses stop), and a notification
- * that shows what Jarvis is doing with Talk / Send / Stop buttons.
+ * that shows what Mayra is doing with Talk / Send / Stop buttons.
  */
 class JarvisService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -112,7 +112,7 @@ class JarvisService : Service() {
      */
     private fun enterForeground(): Boolean {
         ensureChannel()
-        // started by the floating orb (Settings → Jarvis → Screen & look) when hands-free is off: it only listens now
+        // started by the floating orb (Settings → Mayra → Screen & look) when hands-free is off: it only listens now
         val n = notification(if (JarvisPreferences.handsFree.value) L.jarvis.service.handsFreeIsOn else L.jarvis.service.jarvisIsListening, JarvisController.Phase.IDLE)
         return try {
             if (Build.VERSION.SDK_INT >= 30) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
@@ -125,7 +125,7 @@ class JarvisService : Service() {
         }
     }
 
-    /** Headset and Bluetooth buttons reach Jarvis through a media session (works while no music app holds the button). */
+    /** Headset and Bluetooth buttons reach Mayra through a media session (works while no music app holds the button). */
     private fun startMediaSession() {
         if (session != null || !JarvisPreferences.headsetButton.value) return
         runCatching {
@@ -199,8 +199,8 @@ class JarvisService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
-        // Talk and Send only after unlocking (Android 12+): whoever holds a locked phone must not talk to Jarvis. Before
-        // Android 12, Talk opens Jarvis' invisible screen, which Android also unlocks the phone for. Stop works locked.
+        // Talk and Send only after unlocking (Android 12+): whoever holds a locked phone must not talk to Mayra. Before
+        // Android 12, Talk opens Mayra's invisible screen, which Android also unlocks the phone for. Stop works locked.
         fun locked(label: String, pi: PendingIntent) =
             NotificationCompat.Action.Builder(0, label, pi).setAuthenticationRequired(true).build()
         val talk = if (Build.VERSION.SDK_INT >= 31) action(ACTION_TALK, 1)
@@ -230,7 +230,7 @@ class JarvisService : Service() {
         const val ACTION_SEND = "com.mayraa.jarvis.SEND"
         const val ACTION_STOP = "com.mayraa.jarvis.STOP"
 
-        // start/stop are called from any thread (the Jarvis MCP settings tool runs on a worker thread)
+        // start/stop are called from any thread (the Mayra MCP settings tool runs on a worker thread)
         private val lock = Any()
         /** start() was called and its onStartCommand hasn't run yet. */
         private var pending = false

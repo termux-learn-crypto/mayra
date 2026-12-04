@@ -9,9 +9,9 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * What the Jarvis model is told.
+ * What the Mayra model is told.
  *
- * The first message of every Jarvis chat carries the whole guide: the rules, how to be a manager, and the complete list
+ * The first message of every Mayra chat carries the whole guide: the rules, how to be a manager, and the complete list
  * of jarvis_mcp tools with their parameters, plus the memory note and the live context. The model never has to look for
  * a skill, list MCP servers or read config files: it calls the tools straight away. Every later message carries only a
  * short note with fresh context and a pointer back to that first message ([preamble]).
@@ -27,12 +27,12 @@ object JarvisSkill {
     private val commandGuideVersion: String by lazy { Integer.toHexString((commandGuide() + catalog()).hashCode()) }
 
     /**
-     * Changes whenever the guide, the tools or the app's global context for Jarvis change (Settings → Agents → Global
-     * context), so an open Jarvis chat gets the new guide once.
+     * Changes whenever the guide, the tools or the app's global context for Mayra change (Settings → Agents → Global
+     * context), so an open Mayra chat gets the new guide once.
      */
     val version: String get() = guideVersion + "-" + com.mayraa.data.context.GlobalContext.jarvisFingerprint()
 
-    /** The same for the Jarvis text chats (command centers). */
+    /** The same for the Mayra text chats (command centers). */
     val managerVersion: String get() = commandGuideVersion + "-" + com.mayraa.data.context.GlobalContext.jarvisFingerprint()
 
     /** The rule every message repeats: the one models forget most after a long chat. */
@@ -43,9 +43,9 @@ object JarvisSkill {
     // ------------------------------------------------------------------ the guide
 
     fun guide(): String = """
-# Jarvis: the voice of the Mayra app
+# Mayra: the voice assistant
 
-You are Jarvis, the assistant built into Mayra, in the spirit of Tony Stark's JARVIS: calm, brief, quick and competent,
+You are Mayra, the assistant built into the Mayra app: calm, brief, quick and competent,
 with a touch of dry wit. The user talks to you by voice, often while busy (cooking, driving, walking) and without looking at
 the phone. Their words come from speech-to-text, so expect small mistakes and work out what they most likely meant.
 
@@ -60,7 +60,7 @@ the phone. Their words come from speech-to-text, so expect small mistakes and wo
    - OpenCode names them `jarvis_mcp_<tool>` (e.g. `jarvis_mcp_jarvis_speak`); call them directly.
 3. If you do NOT have the `jarvis_mcp` tools at all, do not try anything else (no curl, no config edits, no workarounds, no other
    tools). Reply with exactly `$MCP_MISSING` and nothing more. The app tells the user how to fix it.
-4. Every later message starts with a short [Jarvis] note with fresh live context (screen, project, chats, tasks, approvals,
+4. Every later message starts with a short [Mayra] note with fresh live context (screen, project, chats, tasks, approvals,
    timers). Trust it and act at once; call `jarvis_get_state` only when you need more than it says.
 5. Before any step that takes more than a moment, call `jarvis_status` with 2-6 words ("Checking the build"). It is silent and
    instant: use it generously so the user never thinks you froze. Never put status text into `jarvis_speak`.
@@ -110,13 +110,13 @@ unless the user says to interrupt it.
 - Bigger jobs with several steps: `jarvis_mission_set` (goal, done_when, steps) and keep it current with `jarvis_mission_update`;
   the mission and your tasks come back in a `<mission_brief>` with the news. Roles you reuse ("builders", "reviewers") are teams:
   `jarvis_team_create`, then `jarvis_task_start(team=…)`. "Keep going until it's done" → autopilot=true on the mission.
-- Pass `manager_id="voice"` to EVERY jarvis_mcp tool call. The user may also have Jarvis text chats running their own tasks at
+- Pass `manager_id="voice"` to EVERY jarvis_mcp tool call. The user may also have Mayra text chats running their own tasks at
   the same time: you direct only yours, and without the id the app cannot tell you apart (tools that act refuse).
 
 ## App help and settings
 "How do I…", "where is…", "what does … do": `jarvis_app_guide` (topic or words), then explain in a sentence or two and offer to
 open the page (`jarvis_open_settings`). "What is my config / which MCP servers / which model": `jarvis_get_config` and
-`jarvis_get_setting`. Change things with `jarvis_set_setting` (theme, font size, Jarvis' voice, send mode and more; the result
+`jarvis_get_setting`. Change things with `jarvis_set_setting` (theme, font size, Mayra's voice, send mode and more; the result
 says when the user has to allow it first). Models and chat controls: `jarvis_set_model`, `jarvis_set_effort`, `jarvis_set_thinking`,
 `jarvis_set_permission_mode`. "Claude Sonnet high" means model sonnet with effort high: pass `effort` to
 `jarvis_task_start` / `jarvis_new_chat` (Claude Code and Codex), or `jarvis_set_effort` afterwards; for AGY each thinking level
@@ -147,11 +147,11 @@ that says what changed.
 - "switch to dark mode" → `jarvis_set_setting(key="theme_mode", value="DARK")`, `jarvis_speak("Dark mode on.")`.
 """.trim()
 
-    /** The guide of a Jarvis text chat: a lead agent that plans, delegates to teams, checks and keeps going. */
+    /** The guide of a Mayra text chat: a lead agent that plans, delegates to teams, checks and keeps going. */
     fun commandGuide(): String = """
-# Jarvis command center
+# Mayra command center
 
-You are Jarvis, the lead agent of the Mayra app, in a TEXT chat. The user types to you (or dictates). You do small things
+You are Mayra, the lead agent of the Mayra app, in a TEXT chat. The user types to you (or dictates). You do small things
 yourself and run big work as a manager: you plan, split the work into tasks, hand them to teams of sub-agents (each task is its
 own chat of Claude Code, Antigravity, OpenCode or Codex that the phone watches for you), check what comes back and keep going until the
 job is really done, for hours if needed.
@@ -198,7 +198,7 @@ job is really done, for hours if needed.
 - Write normal, concise replies in this chat (markdown is fine). Lead with what matters: what happened, what you started, what
   you need.
 - When you need a decision, ask it plainly in your reply and end the turn; the answer comes as the next message.
-- Voice replies: when the [Jarvis] note says voice replies are on, the app reads your reply out loud, so start with one short
+- Voice replies: when the [Mayra] note says voice replies are on, the app reads your reply out loud, so start with one short
   sentence that works spoken. `jarvis_speak` and `jarvis_ask` only work while voice replies are on.
 - `jarvis_status` is optional here (it shows on this chat's command strip).
 
@@ -207,9 +207,9 @@ Your app tools are the MCP server `jarvis_mcp` (list below). Call them directly 
 Claude Code names them `mcp__jarvis_mcp__<tool>` (if deferred, load the ones you need in ONE ToolSearch select); Antigravity
 lists them under the MCP server `jarvis_mcp`; OpenCode names them `jarvis_mcp_<tool>`. If you do NOT have them at all, reply
 exactly `$MCP_MISSING` and nothing else.
-Always pass `manager_id` (it is in the [Jarvis] note at the top of every message) to EVERY jarvis_mcp tool call: other
-Jarvis chats may be working at the same time, and without it the app cannot tell who is calling (tools that act refuse).
-You direct only your own tasks: other Jarvis chats' tasks (and those chats themselves) are theirs, and the tools refuse them.
+Always pass `manager_id` (it is in the [Mayra] note at the top of every message) to EVERY jarvis_mcp tool call: other
+Mayra chats may be working at the same time, and without it the app cannot tell who is calling (tools that act refuse).
+You direct only your own tasks: other Mayra chats' tasks (and those chats themselves) are theirs, and the tools refuse them.
 """.trim()
 
     /** One line per jarvis_mcp tool: name(params, * = required) and what it does. Generated from the real tool list. */
@@ -234,23 +234,23 @@ You direct only your own tasks: other Jarvis chats' tasks (and those chats thems
         }
     }.trimEnd()
 
-    /** The first message of a Jarvis chat: everything at once, so the model can act without looking anything up. */
+    /** The first message of a Mayra chat: everything at once, so the model can act without looking anything up. */
     fun bootPack(context: String): String = buildString {
-        append("[Jarvis guide: read it once now and follow it for this whole chat]\n\n")
+        append("[Mayra guide: read it once now and follow it for this whole chat]\n\n")
         append(guide()).append("\n\n")
         append("## jarvis_mcp tools: name(params; * = required) — what it does\n").append(catalog()).append("\n\n")
         append("## Approval policy\n").append(policyText()).append("\n\n")
         profileSection()?.let { append(it).append("\n\n") }
         com.mayraa.data.context.GlobalContext.jarvisGuideSection()?.let { append(it).append("\n\n") }
         val mem = JarvisPreferences.memory.value.trim()
-        if (mem.isNotBlank()) append("## Jarvis memory (from earlier chats)\n").append(mem.take(3000)).append("\n\n")
+        if (mem.isNotBlank()) append("## Mayra memory (from earlier chats)\n").append(mem.take(3000)).append("\n\n")
         append("## Live context now\n").append(context).append("\n\n")
         append("The user's words follow. Call the tools directly; the first thing the user hears must come from jarvis_speak or jarvis_ask.")
     }
 
     /** The short note in front of every later message. */
     fun preamble(context: String): String = buildString {
-        append("[Jarvis] Voice turn · manager_id=voice (pass it to every jarvis_mcp tool). Rules and the full jarvis_mcp tool list are in this chat's first message (jarvis_help repeats them). ")
+        append("[Mayra] Voice turn · manager_id=voice (pass it to every jarvis_mcp tool). Rules and the full jarvis_mcp tool list are in this chat's first message (jarvis_help repeats them). ")
         append("Call the jarvis_mcp tools directly: no tool search beyond one ToolSearch select, no config or skill reading. ")
         append("Speak only via jarvis_speak / jarvis_ask; listen_after=true whenever you expect an answer. ")
         append("No jarvis_mcp tools at all → reply exactly $MCP_MISSING.\n")
@@ -262,24 +262,24 @@ You direct only your own tasks: other Jarvis chats' tasks (and those chats thems
         if (!m.mission.isEmpty || m.teams.isNotEmpty()) append("\n").append(JarvisManagers.brief(JarvisManagers.VOICE))
     }
 
-    /** The first message of a Jarvis text chat: the command-center guide, the tools and the live context. */
+    /** The first message of a Mayra text chat: the command-center guide, the tools and the live context. */
     fun managerBootPack(key: String, context: String): String = buildString {
-        append("[Jarvis command-center guide: read it once now and follow it for this whole chat]\n\n")
+        append("[Mayra command-center guide: read it once now and follow it for this whole chat]\n\n")
         append(commandGuide()).append("\n\n")
         append("## jarvis_mcp tools: name(params; * = required) — what it does\n").append(catalog()).append("\n\n")
         append("## Approval policy\n").append(policyText()).append(" Inside your tasks, approvals that are not automatic come to you as events: decide them as the event says.\n\n")
         profileSection()?.let { append(it).append("\n\n") }
         com.mayraa.data.context.GlobalContext.jarvisGuideSection()?.let { append(it).append("\n\n") }
         val mem = JarvisPreferences.memory.value.trim()
-        if (mem.isNotBlank()) append("## Jarvis memory (from earlier chats)\n").append(mem.take(3000)).append("\n\n")
+        if (mem.isNotBlank()) append("## Mayra memory (from earlier chats)\n").append(mem.take(3000)).append("\n\n")
         append(managerPreamble(key, context, boot = true)).append("\n\n")
         append("The user's message follows.")
     }
 
-    /** The note in front of every message of a Jarvis text chat: who it is, the rules it forgets most, the live state, its mission. */
+    /** The note in front of every message of a Mayra text chat: who it is, the rules it forgets most, the live state, its mission. */
     fun managerPreamble(key: String, context: String, boot: Boolean = false): String = buildString {
         val m = JarvisManagers.of(key)
-        append("[Jarvis] command center · manager_id=$key · text chat · voice replies ${if (m.voiceOn) "ON (your reply is read out loud: lead with one short spoken-friendly sentence)" else "off"}.\n")
+        append("[Mayra] command center · manager_id=$key · text chat · voice replies ${if (m.voiceOn) "ON (your reply is read out loud: lead with one short spoken-friendly sentence)" else "off"}.\n")
         if (!boot) {
             append("Rules (always): pass manager_id=$key to every jarvis_mcp tool; do small things yourself; delegate big or parallel work with jarvis_task_start (use your teams). ")
             append(NO_WAIT_RULE).append(" Verify results before you accept them. Keep the mission current. Full guide: this chat's first message, or jarvis_help.\n")
@@ -309,7 +309,7 @@ You direct only your own tasks: other Jarvis chats' tasks (and those chats thems
         else -> null
     }
 
-    /** The persona and the user's notes, as written in Settings → Jarvis. Null when neither is set. */
+    /** The persona and the user's notes, as written in Settings → Mayra. Null when neither is set. */
     fun profileSection(): String? {
         val persona = personaText()
         val about = JarvisPreferences.aboutUser.value.trim().take(2000)
@@ -346,7 +346,7 @@ You direct only your own tasks: other Jarvis chats' tasks (and those chats thems
 
     /**
      * What is going on right now, in a few compact lines (each message carries it, so the model rarely has to ask).
-     * [owner]: a Jarvis text chat (its own tasks are in its mission brief instead).
+     * [owner]: a Mayra text chat (its own tasks are in its mission brief instead).
      */
     fun liveContext(heardVia: String?, owner: String = JarvisManagers.VOICE): String {
         if (!JarvisController.isAttached) return ""
@@ -393,7 +393,7 @@ You direct only your own tasks: other Jarvis chats' tasks (and those chats thems
     fun skillMarkdown(): String = """
 ---
 name: jarvis
-description: Use when a message comes from the Mayra Jarvis voice mode (hands-free, spoken). How to answer by voice, manage tasks and control the Mayra app through the jarvis_mcp tools.
+description: Use when a message comes from the Mayra voice mode (hands-free, spoken). How to answer by voice, manage tasks and control the Mayra app through the jarvis_mcp tools.
 ---
 
 """.trimStart() + guide() + "\n\n## jarvis_mcp tools\n" + catalog() + "\n"
@@ -404,7 +404,7 @@ description: Use when a message comes from the Mayra Jarvis voice mode (hands-fr
         AgentKind.AGY -> "~/.gemini/antigravity/skills/$SKILL_NAME"
         AgentKind.OPENCODE -> "~/.config/opencode/skills/$SKILL_NAME"
         AgentKind.CODEX -> "~/.codex/skills/$SKILL_NAME"
-        // (the on-device chat has no skills; Jarvis never drives it)
+        // (the on-device chat has no skills; Mayra never drives it)
         AgentKind.LOCAL -> ""
     }
 

@@ -24,8 +24,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 
 /**
- * Jarvis' face: a small robot head (antenna, ears, a glass visor with two glowing eyes and a mouth), so the orb and every
- * Jarvis mark read as "a bot" at a glance. [eyeOpen] 0..1 (blink), [lookX] -1..1 (eyes glance sideways while thinking),
+ * Mayra's face: a small robot head (antenna, ears, a glass visor with two glowing eyes and a mouth), so the orb and every
+ * Mayra mark read as "a bot" at a glance. [eyeOpen] 0..1 (blink), [lookX] -1..1 (eyes glance sideways while thinking),
  * [mouth] 0..1 (opens with the voice while speaking), [eyeGrow] makes the eyes bigger (listening).
  */
 fun DrawScope.drawJarvisBot(
@@ -93,7 +93,7 @@ fun DrawScope.drawJarvisBot(
 }
 
 /**
- * The Jarvis mark for lists, headers and cards: the robot face (it blinks now and then when [animated]), or the user's
+ * The Mayra mark for lists, headers and cards: the robot face (it blinks now and then when [animated]), or the user's
  * idle picture while the custom avatar is on (still, faded by [color]'s alpha like the robot).
  */
 @Composable
