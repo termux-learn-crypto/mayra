@@ -204,6 +204,13 @@ object JarvisController {
     /** Mayra just asked something (or asked to listen): the next words are an answer, not side talk. */
     @Volatile private var expectingReply = false
     @Volatile private var listenAfterRequested = false
+    /**
+     * True after "bye", "stop" or Cancel: the microphone stays off until the user starts it again (button, headset or
+     * wake phrase). With listening "always" it goes the other way: after a normal reply the microphone reopens itself.
+     */
+    @Volatile private var conversationClosed = true
+    /** Last time the continuous mode reopened the microphone (debounce, so a failing mic is not retried in a tight loop). */
+    @Volatile private var lastAutoListenAt = 0L
     @Volatile private var pendingAsk: CompletableDeferred<String>? = null
     private val askMutex = Mutex()
     private val androidStt by lazy { AndroidSpeechTranscriber(app) { JarvisPreferences.sttLanguage.value } }
@@ -387,6 +394,14 @@ object JarvisController {
                         if (wanted) startListening(origin = Origin.FOLLOWUP)
                     }
                     if (wasBusy && !isBusy) { touch(); onJarvisTurnEnded() }
+                    // Continuous conversation: the microphone must not close between turns. Whenever nothing is
+                    // happening it reopens, until the user says bye/stop (conversationClosed).
+                    val continuous = JarvisPreferences.listenAfter.value == "always" && JarvisPreferences.voiceAssistant.value
+                    if (continuous && !conversationClosed && !listening.value && !speaking && !isBusy &&
+                        pendingAsk == null && hasMic() && now - lastAutoListenAt > 900) {
+                        lastAutoListenAt = now
+                        if (!startListening(origin = Origin.FOLLOWUP)) conversationClosed = true
+                    }
                     if (isBusy && now - lastExplicitStatusAt > 3000) {
                         deriveToolStatus()?.let { if (it != lastDerived) { lastDerived = it; postStatus(it, explicit = false) } }
                     }
@@ -900,6 +915,7 @@ object JarvisController {
         }
         listenOrigin = origin
         if (origin == Origin.BUTTON || origin == Origin.WAKE || origin == Origin.HEADSET) expectingReply = false
+        conversationClosed = false
         _holding.value = false
         _sendProgress.value = 0f
         captureAuto = autoSendFor(origin)
@@ -993,6 +1009,7 @@ object JarvisController {
         val detector = VoiceDetector()
         var checkedText = ""
         var phraseMatch: JarvisPhrases.Match? = null
+        var talkingSince = 0L
         while (scope.isActive && listening.value) {
             delay(100)
             val n = System.currentTimeMillis()
@@ -1009,16 +1026,20 @@ object JarvisController {
                     else -> NO_SPEECH_MS
                 }
                 if (n - startedAt > limit && n - lastLoudAt > 1200) {
-                    // no word at all: the microphone closes (a soft tone tells the user it stopped waiting)
-                    if (origin == Origin.FOLLOWUP) cue(4)
-                    cancelListening()
-                    inConversation = false
-                    expectingReply = false
-                    return
+                    // Continuous conversation ("always"): no word is fine, the microphone waits until bye/stop.
+                    if (JarvisPreferences.listenAfter.value != "always" || origin != Origin.FOLLOWUP) {
+                        // no word at all: the microphone closes (a soft tone tells the user it stopped waiting)
+                        if (origin == Origin.FOLLOWUP) cue(4)
+                        cancelListening()
+                        inConversation = false
+                        expectingReply = false
+                        return
+                    }
                 }
                 continue
             }
-            if (n - startedAt > JarvisPreferences.maxListenSeconds.value.coerceIn(15, 300) * 1000L) { finishListening(); return }
+            if (talkingSince == 0L) talkingSince = n
+            if (n - talkingSince > JarvisPreferences.maxListenSeconds.value.coerceIn(15, 300) * 1000L) { finishListening(); return }
             // a send or cancel phrase at the end, once the words stopped changing (so "send" is not the start of "sending")
             if (text != checkedText) {
                 checkedText = text
@@ -1112,6 +1133,7 @@ object JarvisController {
             scope.launch { delay(300); startListening(origin = origin) }
         } else {
             showNotice(err)
+            conversationClosed = true
             inConversation = false
         }
     }
@@ -1131,6 +1153,7 @@ object JarvisController {
 
     /** Throws away what was heard and stops listening, without sending anything and without touching the chat. */
     fun cancelCapture() {
+        conversationClosed = true
         inConversation = false
         expectingReply = false
         pendingAsk?.complete("")
@@ -1229,11 +1252,20 @@ object JarvisController {
         val P = JarvisPreferences
         fun said(pref: JarvisPreferences.Pref<String>) = JarvisPhrases.isShortcut(text, pref.value)
         when {
+            // "bye" always ends the conversation, even when the user never set a bye shortcut: the microphone stays off
+            JarvisPhrases.isGoodbye(text) -> {
+                conversationClosed = true
+                inConversation = false
+                expectingReply = false
+                listenAfterRequested = false
+                speakOut(L.jarvis.controller.okay)
+            }
             said(P.cmdStop) -> {
                 stopEverything()
                 speakOut(L.jarvis.controller.stopped)
             }
             said(P.cmdBye) -> {
+                conversationClosed = true
                 inConversation = false
                 speakOut(L.jarvis.controller.okay)
             }
@@ -1358,6 +1390,7 @@ object JarvisController {
 
     /** Stops speaking, listening and the Mayra chat's current turn (tasks keep running). */
     fun stopEverything() {
+        conversationClosed = true
         JarvisVoice.stop()
         quietUntil = 0L
         cancelListening()

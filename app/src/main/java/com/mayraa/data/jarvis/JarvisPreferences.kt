@@ -115,10 +115,10 @@ object JarvisPreferences {
     val conversationMode = pref("conversation_mode", true)
     /**
      * Opening the microphone after Mayra spoke: "auto" (when Mayra expects an answer: the model decides with
-     * jarvis_speak listen_after, and a question always counts), "always" (after every answer while you are talking to
-     * it) or "never" (only jarvis_ask still listens).
+     * jarvis_speak listen_after, and a question always counts), "always" (the microphone stays open until the user says
+     * bye or stop, like a phone call) or "never" (only jarvis_ask still listens).
      */
-    val listenAfter = pref("listen_after", "auto")
+    val listenAfter = pref("listen_after", "always")
     /** How long the microphone waits for a reply after Mayra spoke; no word at all in this time closes it (seconds). */
     val followUpSeconds = pref("follow_up_s", 8)
     /**
@@ -256,6 +256,12 @@ object JarvisPreferences {
         val p = context.applicationContext.getSharedPreferences("jarvis_prefs", Context.MODE_PRIVATE)
         sp = p
         all.forEach { it.load(p) }
+        // The hands-free microphone now stays open until "bye" or "stop": move older installs that still use the old
+        // "auto" default over once (a deliberate "never" is kept).
+        if (!p.getBoolean("always_mic_v1", false)) {
+            if (listenAfter.value != "never") listenAfter.set("always")
+            p.edit().putBoolean("always_mic_v1", true).apply()
+        }
         _chatIds.value = p.getStringSet("chat_ids", emptySet())?.toSet().orEmpty()
         JarvisAvatar.init(context)
     }

@@ -50,6 +50,12 @@ object JarvisPhrases {
     private val address = Regex("^(hey |ok |okay )?(mayra|jarvis) ")
     private val politeEnd = Regex(" (please|mayra|jarvis|now)$")
 
+    /** Said on its own, these end the conversation: the microphone stays off until the user starts it again. */
+    private const val BUILT_IN_BYE = "bye\nbye bye\nbyebye\ngoodbye\ngood bye\nok bye\nokay bye\nthat's all\nthats all\nbas itna hi\nalvida\nchalta hoon\nchalti hoon\ngood night mayra"
+
+    /** [text] is a goodbye ("bye", "goodbye mayra", "bas itna hi", …), optionally with Mayra/please around it. */
+    fun isGoodbye(text: String): Boolean = isShortcut(text, BUILT_IN_BYE)
+
     /** [text] (the whole utterance) is one of the phrases in [stored] (one per line), maybe with "Mayra" or "please" around it. */
     fun isShortcut(text: String, stored: String): Boolean {
         val list = parse(stored)
