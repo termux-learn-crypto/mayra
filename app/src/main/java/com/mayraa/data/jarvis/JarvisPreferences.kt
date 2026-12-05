@@ -125,7 +125,7 @@ object JarvisPreferences {
      * Send by itself when you pause. Off (the default): what you say is sent only by a send phrase, the Send button, the
      * headset button or the notification, so taking a break to think never sends half a sentence.
      */
-    val autoSend = pref("auto_send", false)
+    val autoSend = pref("auto_send", true)
     /** How the pause is judged when [autoSend] is on: "smart" (longer when the sentence sounds unfinished) or "pause" (fixed). */
     val sendMode = pref("send_mode", "smart")
     /**
