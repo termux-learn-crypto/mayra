@@ -102,6 +102,15 @@ object JarvisDevice {
             "element_id" to prop("string", "Scrollable element from the latest tree; omit to swipe the middle of the screen"),
             "distance" to prop("number", "Fraction of the screen to move, 0.1-0.9 (default 0.5)"),
             "times" to prop("integer", "How many scroll steps in one call, 1-10 (default 1)")))
+        put(tool("jarvis_phone_read_all",
+            "Read a long chat, list or page completely: scrolls through several screens by itself, collects everything it " +
+                "passes, and comes back to where it started. Use this for \"read the whole chat\" instead of only what is on screen.",
+            emptyList(),
+            "direction" to prop("string", "Which way to read: up (older content above, default) or down, left, right"),
+            "max_screens" to prop("integer", "How many screens to read, 1-20 (default 6)"),
+            "element_id" to prop("string", "Scrollable element from the latest tree; omit to use the biggest scrollable area"),
+            "distance" to prop("number", "Fraction of the screen per step when swiping, 0.15-0.9 (default 0.6)"),
+            "restore" to prop("boolean", "Scroll back to the starting position afterwards (default true)")))
         put(tool("jarvis_phone_swipe", "Swipe from one point to another in screen pixels (drag, pull to refresh, sliders).",
             listOf("x1", "y1", "x2", "y2"),
             "x1" to prop("number", "Start x"), "y1" to prop("number", "Start y"),
@@ -225,6 +234,7 @@ object JarvisDevice {
         "jarvis_phone_tap" to "android_tap",
         "jarvis_phone_type" to "android_type_text",
         "jarvis_phone_scroll" to "android_scroll",
+        "jarvis_phone_read_all" to "android_read_all",
         "jarvis_phone_swipe" to "android_swipe",
         "jarvis_phone_global" to "android_global_action",
         "jarvis_phone_key" to "android_press_key",

@@ -673,7 +673,7 @@ object JarvisMcp {
         "jarvis_phone_screenshot" -> "Looking at the screen"
         "jarvis_phone_tap" -> "Tapping"
         "jarvis_phone_type" -> "Typing"
-        "jarvis_phone_scroll", "jarvis_phone_swipe" -> "Scrolling"
+        "jarvis_phone_scroll", "jarvis_phone_swipe", "jarvis_phone_read_all" -> "Scrolling"
         "jarvis_phone_global", "jarvis_phone_key" -> "Navigating"
         "jarvis_phone_apps" -> "Looking at your apps"
         "jarvis_phone_open_app" -> "Opening ${args.optString("name").ifBlank { args.optString("package").substringAfterLast('.').take(24) }}".trim()

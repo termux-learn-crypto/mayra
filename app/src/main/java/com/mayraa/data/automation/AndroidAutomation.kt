@@ -154,6 +154,16 @@ object AndroidAutomation {
             "distance" to prop("number", "When swiping: fraction of the screen to move, 0.1-0.9 (default 0.5)"),
             "times" to prop("integer", "How many scroll steps in one call, 1-10 (default 1)")
         ))
+        put(tool("android_read_all",
+            "Read a long page or chat completely: scrolls through several screens by itself, collects the text of all of them, " +
+                "and (by default) scrolls back to where it started. Use this instead of reading only what is visible.",
+            emptyList(),
+            "direction" to prop("string", "Which way to read: up (older content above, default) or down, left, right"),
+            "max_screens" to prop("integer", "How many screens to scroll through, 1-20 (default 6)"),
+            elementId.first to prop("string", "Scrollable element from the latest tree; omit to find the largest scrollable area"),
+            "distance" to prop("number", "Fraction of the screen per step when swiping, 0.15-0.9 (default 0.6)"),
+            "restore" to prop("boolean", "Scroll back to the starting position afterwards (default true)")
+        ))
         put(tool("android_swipe", "Swipe from one point to another in screen pixels (drag, pull to refresh, sliders).",
             listOf("x1", "y1", "x2", "y2"),
             "x1" to prop("number", "Start x"), "y1" to prop("number", "Start y"),
@@ -235,6 +245,7 @@ object AndroidAutomation {
                 "android_tap" -> tap(svc, args)
                 "android_type_text" -> typeText(svc, args)
                 "android_scroll" -> scroll(context, svc, args)
+                "android_read_all" -> readAll(context, svc, args)
                 "android_swipe" -> {
                     val path = Path().apply {
                         moveTo(args.getDouble("x1").toFloat(), args.getDouble("y1").toFloat())
@@ -717,6 +728,143 @@ object AndroidAutomation {
                 " (or the page does not scroll). " + foreground(svc))
         }
         return text("Scrolled $direction$how. ${foreground(svc)}")
+    }
+
+    /** Visible text/description/hint of a subtree, most specific labels first, duplicates removed. */
+    private fun visibleTexts(root: AccessibilityNodeInfo?, max: Int = 140): List<String> {
+        if (root == null) return emptyList()
+        val out = LinkedHashSet<String>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var visited = 0
+        while (queue.isNotEmpty() && visited < 600 && out.size < max) {
+            val n = queue.removeFirst()
+            visited++
+            if (!n.isVisibleToUser) continue
+            val parts = arrayOf(n.text, n.contentDescription,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) n.hintText else null)
+            for (raw in parts) {
+                val s = raw?.toString()?.trim()?.replace(Regex("\\s+"), " ") ?: continue
+                if (s.isEmpty() || s.length > 120) continue
+                out.add(s)
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
+        }
+        return out.toList()
+    }
+
+    /** The biggest scrollable area on screen (usually the chat or list, not a small carousel). */
+    private fun findScrollable(root: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+        if (root == null) return null
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var best: AccessibilityNodeInfo? = null
+        var bestArea = 0
+        var visited = 0
+        val r = Rect()
+        while (queue.isNotEmpty() && visited < 500) {
+            val n = queue.removeFirst()
+            visited++
+            if (!n.isVisibleToUser) continue
+            if (n.isScrollable) {
+                n.getBoundsInScreen(r)
+                val area = r.width().coerceAtLeast(0) * r.height().coerceAtLeast(0)
+                if (area > bestArea) { bestArea = area; best = n }
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
+        }
+        return best
+    }
+
+    /** One scroll step: accessibility action on the container when it has one, otherwise a real swipe. */
+    private suspend fun scrollStep(
+        svc: AutomationAccessibilityService, node: AccessibilityNodeInfo?, direction: String,
+        w: Int, h: Int, d: Float
+    ): Boolean {
+        if (node != null) {
+            val specific = when (direction) {
+                "up" -> AccessibilityAction.ACTION_SCROLL_UP
+                "down" -> AccessibilityAction.ACTION_SCROLL_DOWN
+                "left" -> AccessibilityAction.ACTION_SCROLL_LEFT
+                else -> AccessibilityAction.ACTION_SCROLL_RIGHT
+            }
+            val generic = if (direction == "down" || direction == "right")
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+            if (node.performAction(specific.id) || node.performAction(generic)) return true
+        }
+        val cx = w / 2f
+        val cy = h / 2f
+        val (dx, dy) = when (direction) {
+            "down" -> 0f to -h * d / 2
+            "up" -> 0f to h * d / 2
+            "right" -> -w * d / 2 to 0f
+            else -> w * d / 2 to 0f
+        }
+        val path = Path().apply { moveTo(cx - dx, cy - dy); lineTo(cx + dx, cy + dy) }
+        return svc.gesture(path, 420)
+    }
+
+    /**
+     * Reads a long chat/list/page by scrolling it several screens and collecting every label it passes. It comes back
+     * to where it started, so the user is not left somewhere else in the app. Used for "read the whole chat".
+     */
+    private suspend fun readAll(context: Context, svc: AutomationAccessibilityService, args: JSONObject): JSONObject {
+        val direction = args.optString("direction", "up").lowercase()
+        if (direction != "up" && direction != "down" && direction != "left" && direction != "right") {
+            return error("direction must be up, down, left or right.")
+        }
+        val screens = args.optInt("max_screens", 6).coerceIn(1, 20)
+        val d = args.optDouble("distance", 0.6).coerceIn(0.15, 0.9).toFloat()
+        val restore = args.optBoolean("restore", true)
+        val (id, given) = element(args)
+        if (id != null && given == null) return staleElement(id)
+        val root = svc.rootInActiveWindow ?: return error("No window content available (the screen may be off, or showing a secure lock screen).")
+        val first = given?.let { n -> generateSequence(n) { it.parent }.firstOrNull { it.isScrollable } } ?: findScrollable(root)
+        val (w, h) = screenSize(context)
+        val lines = LinkedHashSet<String>()
+        lines.addAll(visibleTexts(first ?: root))
+        var steps = 0
+        var emptyRounds = 0
+        while (steps < screens) {
+            val before = lines.size
+            val now = svc.rootInActiveWindow
+            val node = findScrollable(now) ?: first
+            if (!scrollStep(svc, node, direction, w, h, d)) break
+            svc.awaitIdle(320, 1_500)
+            val after = svc.rootInActiveWindow
+            lines.addAll(visibleTexts(findScrollable(after) ?: after ?: now))
+            steps++
+            if (lines.size == before) {
+                emptyRounds++
+                if (emptyRounds >= 2) break
+            } else emptyRounds = 0
+        }
+        if (restore && steps > 0) {
+            val back = when (direction) {
+                "up" -> "down"
+                "down" -> "up"
+                "left" -> "right"
+                else -> "left"
+            }
+            repeat(steps) {
+                val now = svc.rootInActiveWindow
+                scrollStep(svc, findScrollable(now), back, w, h, d)
+                delay(80)
+            }
+            svc.awaitIdle()
+        }
+        val ordered = if (direction == "up" || direction == "left") lines.toList().asReversed() else lines.toList()
+        val body = StringBuilder()
+        var chars = 0
+        for (line in ordered) {
+            if (chars + line.length > 6_000) break
+            if (body.isNotEmpty()) body.append('\n')
+            body.append(line)
+            chars += line.length + 1
+        }
+        val order = if (direction == "up" || direction == "left") "oldest first" else "top first"
+        val where = if (restore && steps > 0) "; scrolled back to the start" else ""
+        return text("Read ${steps + 1} screens, ${lines.size} distinct labels, $order$where.\n\n$body")
     }
 
     private suspend fun globalAction(svc: AutomationAccessibilityService, action: String): JSONObject {

@@ -119,6 +119,18 @@ Automation accessibility service):
 - `jarvis_phone_shell` runs a real shell command through ADB, Shizuku or root. Use it only when the accessibility tools cannot
   do the job, and ask before anything destructive. For files prefer `jarvis_file_*`.
 
+## Reading chats and long pages completely
+When the user asks what is in a chat, list or page ("WhatsApp ke messages batao", "Rahul se kya baat hui", "is page par
+kya hai"), never answer from only what is visible:
+- Open the right screen first (app → the named chat, or the top chat when no name is given).
+- `jarvis_phone_read_all(direction="up", max_screens=8)` scrolls the chat by itself, collects every screen it passes and
+  then scrolls back. For the newest messages first run `jarvis_phone_read_all(direction="down", max_screens=2)`.
+- Then leave the chat: `jarvis_phone_global(action="back")` once for the chat list, twice for the app's home. Do not leave
+  the user deep inside a chat, a search screen or a browser menu.
+- Report the newest message first, then the older context; name the chat/contact and say how far back you read. If the
+  history is longer than the screens you read, say there is more. Never say "I can only see…" — the tool reads past the
+  screen.
+
 ## Files on the phone
 `jarvis_file_*` works in Mayra's home (`~`) and shared storage (`/sdcard` = `/storage/emulated/0`), including Download,
 Documents and Pictures:
@@ -196,6 +208,11 @@ that says what changed.
 - "screen padho" → `jarvis_phone_tree`, then `jarvis_speak("WhatsApp khula hai. Chats list me Rahul, Mom aur Office group dikh rahe hain.")`.
 - "neeche scroll karo" / "aur neeche" / "scroll down" → `jarvis_phone_scroll(direction="down")`; for a long jump
   `times=3`. If it says the screen did not change, the list is already at the end: say so instead of repeating.
+- "WhatsApp ke messages batao" → `jarvis_phone_open_app(name="WhatsApp")`, open the chat, then
+  `jarvis_phone_read_all(direction="down", max_screens=2)` for the newest, `jarvis_phone_read_all(direction="up", max_screens=8)`
+  for the history, `jarvis_phone_global(action="back")` to leave the chat, and speak the newest message first, then the older ones.
+- "Rahul se kya baat hui" → WhatsApp → Search → type "Rahul" → open the chat → `jarvis_phone_read_all(direction="up", max_screens=8)`
+  → Back → summarize, naming Rahul and how far back you read.
 """.trim()
 
     /** The guide of a Mayra text chat: a lead agent that plans, delegates to teams, checks and keeps going. */
