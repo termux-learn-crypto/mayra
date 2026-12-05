@@ -95,11 +95,13 @@ object JarvisDevice {
             "append" to prop("boolean", "Add to the existing text"),
             "submit" to prop("boolean", "Press the keyboard's enter/search/send action afterwards")))
         put(tool("jarvis_phone_scroll",
-            "Scroll a list or page. direction is where the view moves: down shows content further down.",
+            "Scroll a list or page. direction is where the view moves: down shows content further down. If the screen did " +
+                "not change it was already at the end; read the tree after scrolling to see what is there now.",
             listOf("direction"),
             "direction" to prop("string", "Which way to scroll", listOf("up", "down", "left", "right")),
             "element_id" to prop("string", "Scrollable element from the latest tree; omit to swipe the middle of the screen"),
-            "distance" to prop("number", "Fraction of the screen to move, 0.1-0.9 (default 0.5)")))
+            "distance" to prop("number", "Fraction of the screen to move, 0.1-0.9 (default 0.5)"),
+            "times" to prop("integer", "How many scroll steps in one call, 1-10 (default 1)")))
         put(tool("jarvis_phone_swipe", "Swipe from one point to another in screen pixels (drag, pull to refresh, sliders).",
             listOf("x1", "y1", "x2", "y2"),
             "x1" to prop("number", "Start x"), "y1" to prop("number", "Start y"),

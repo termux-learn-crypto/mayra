@@ -151,7 +151,8 @@ object AndroidAutomation {
             listOf("direction"),
             "direction" to prop("string", "Which way to scroll", listOf("up", "down", "left", "right")),
             elementId.first to prop("string", "Scrollable element (or a child of one) from the latest tree; omit to swipe across the middle of the screen"),
-            "distance" to prop("number", "When swiping: fraction of the screen to move, 0.1-0.9 (default 0.5)")
+            "distance" to prop("number", "When swiping: fraction of the screen to move, 0.1-0.9 (default 0.5)"),
+            "times" to prop("integer", "How many scroll steps in one call, 1-10 (default 1)")
         ))
         put(tool("android_swipe", "Swipe from one point to another in screen pixels (drag, pull to refresh, sliders).",
             listOf("x1", "y1", "x2", "y2"),
@@ -651,23 +652,44 @@ object AndroidAutomation {
         return text("Typed.$note ${foreground(svc)}")
     }
 
+    private fun screenSignature(context: Context): String? =
+        runCatching { screenGlance(context, maxItems = 18, maxChars = 600) }.getOrNull()
+
     private suspend fun scroll(context: Context, svc: AutomationAccessibilityService, args: JSONObject): JSONObject {
-        val direction = args.getString("direction").lowercase()
+        val direction = args.optString("direction", "down").lowercase()
+        if (direction != "up" && direction != "down" && direction != "left" && direction != "right") {
+            return error("direction must be up, down, left or right.")
+        }
+        val times = args.optInt("times", 1).coerceIn(1, 10)
         val (id, node) = element(args)
         if (id != null) {
             node ?: return staleElement(id)
             val scrollable = generateSequence(node) { it.parent }.firstOrNull { it.isScrollable }
-                ?: return error("$id isn't inside anything scrollable. Omit element_id to swipe instead.")
-            val specific = when (direction) {
-                "up" -> AccessibilityAction.ACTION_SCROLL_UP
-                "down" -> AccessibilityAction.ACTION_SCROLL_DOWN
-                "left" -> AccessibilityAction.ACTION_SCROLL_LEFT
-                else -> AccessibilityAction.ACTION_SCROLL_RIGHT
+            if (scrollable != null) {
+                val beforeAction = screenSignature(context)
+                var anyOk = false
+                repeat(times) {
+                    val specific = when (direction) {
+                        "up" -> AccessibilityAction.ACTION_SCROLL_UP
+                        "down" -> AccessibilityAction.ACTION_SCROLL_DOWN
+                        "left" -> AccessibilityAction.ACTION_SCROLL_LEFT
+                        else -> AccessibilityAction.ACTION_SCROLL_RIGHT
+                    }
+                    val generic = if (direction == "down" || direction == "right")
+                        AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                    if (scrollable.performAction(specific.id) || scrollable.performAction(generic)) anyOk = true
+                    if (times > 1) delay(150)
+                }
+                svc.awaitIdle()
+                val afterAction = screenSignature(context)
+                val moved = if (beforeAction != null && afterAction != null) beforeAction != afterAction else anyOk
+                if (moved) {
+                    val how = if (times > 1) " $times times" else ""
+                    return text("Scrolled $direction$how. ${foreground(svc)}")
+                }
+                // Many apps (WebViews, some lists) report a scrollable node but only react to a real gesture, so fall
+                // through and swipe when the screen did not change.
             }
-            val generic = if (direction == "down" || direction == "right") AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-            val ok = scrollable.performAction(specific.id) || scrollable.performAction(generic)
-            svc.awaitIdle()
-            return if (ok) text("Scrolled $direction.") else error("It can't scroll $direction any further.")
         }
         val (w, h) = screenSize(context)
         val d = args.optDouble("distance", 0.5).coerceIn(0.1, 0.9).toFloat()
@@ -680,10 +702,21 @@ object AndroidAutomation {
             "right" -> -w * d / 2 to 0f
             else -> w * d / 2 to 0f
         }
-        val path = Path().apply { moveTo(cx - dx, cy - dy); lineTo(cx + dx, cy + dy) }
-        if (!svc.gesture(path, 350)) return error("The swipe was cancelled (the screen may be off or locked).")
+        val before = screenSignature(context)
+        repeat(times) {
+            val path = Path().apply { moveTo(cx - dx, cy - dy); lineTo(cx + dx, cy + dy) }
+            if (!svc.gesture(path, 420)) return error("The swipe was cancelled (the screen may be off or locked).")
+            if (times > 1) delay(150)
+        }
         svc.awaitIdle()
-        return text("Scrolled $direction.")
+        val after = screenSignature(context)
+        val unchanged = before != null && after != null && before == after
+        val how = if (times > 1) " $times times" else ""
+        if (unchanged) {
+            return text("Tried to scroll $direction$how, but the screen did not change — it is probably already at the end" +
+                " (or the page does not scroll). " + foreground(svc))
+        }
+        return text("Scrolled $direction$how. ${foreground(svc)}")
     }
 
     private suspend fun globalAction(svc: AutomationAccessibilityService, action: String): JSONObject {

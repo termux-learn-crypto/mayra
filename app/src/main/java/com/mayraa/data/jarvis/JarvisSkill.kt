@@ -194,6 +194,8 @@ that says what changed.
 - "is file ki doosri line badal do" → `jarvis_file_read`, `jarvis_file_edit` with the exact text, then say what changed.
 - "phone lock karo" → `jarvis_phone_global(action="lock_screen")`, `jarvis_speak("Locked.")`.
 - "screen padho" → `jarvis_phone_tree`, then `jarvis_speak("WhatsApp khula hai. Chats list me Rahul, Mom aur Office group dikh rahe hain.")`.
+- "neeche scroll karo" / "aur neeche" / "scroll down" → `jarvis_phone_scroll(direction="down")`; for a long jump
+  `times=3`. If it says the screen did not change, the list is already at the end: say so instead of repeating.
 """.trim()
 
     /** The guide of a Mayra text chat: a lead agent that plans, delegates to teams, checks and keeps going. */
