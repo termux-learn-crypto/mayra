@@ -1094,16 +1094,10 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                // The floating pet (drag/fling, tap, double-tap, long-press menu; reacts to the
-                                // agent working). Shown while on in Settings → Pets.
-                                com.mayraa.ui.components.PetOverlay(
-                                    prefs = chatViewModel.authPreferences,
-                                    agentWorking = chatViewModel.isCurrentChatActivelyRunning,
-                                    onOpenSettings = {
-                                        chatViewModel.requestViewMode("CHAT")
-                                        chatViewModel.requestSettingsSection("PETS")
-                                    }
-                                )
+                                // Gemmy's old spot: the floating voice mic button (drag it to either edge; tap to
+                                // talk, long-press for Mayra settings). Once Mayra's voice is on, its own orb is
+                                // the mic and this button steps aside. Pets still float over other apps.
+                                com.mayraa.ui.components.FloatingVoiceMic()
 
                                 // Global Network Inspector Dialog
                                 if (showNetworkInspectorDialog) {
