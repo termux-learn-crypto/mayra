@@ -692,7 +692,7 @@ object JarvisMcp {
         else -> null
     }
 
-    private fun health(context: Context): JSONObject {
+    private suspend fun health(context: Context): JSONObject {
         val sys = vm.agyBackend.systemConnectionState.value
         val claude = vm.claudeAccount.status.value
         return json(JSONObject().apply {
