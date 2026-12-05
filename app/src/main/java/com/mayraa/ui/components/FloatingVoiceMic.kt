@@ -3,11 +3,6 @@ package com.mayraa.ui.components
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -28,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -86,13 +80,6 @@ fun FloatingVoiceMic(modifier: Modifier = Modifier) {
         }
     }
 
-    val pulse by rememberInfiniteTransition(label = "mic-pulse").animateFloat(
-        initialValue = 0.88f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1400), repeatMode = RepeatMode.Reverse),
-        label = "mic-pulse-alpha"
-    )
-
     val button = 56.dp
     val buttonPx = with(density) { button.toPx() }
     val marginPx = with(density) { 10.dp.toPx() }
@@ -124,7 +111,6 @@ fun FloatingVoiceMic(modifier: Modifier = Modifier) {
                 .size(button)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(listOf(MicCyan, MicBlue)))
-                .alpha(pulse)
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragEnd = { snap() },
