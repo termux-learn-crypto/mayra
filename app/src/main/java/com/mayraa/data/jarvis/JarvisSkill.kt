@@ -1,5 +1,6 @@
 package com.mayraa.data.jarvis
 
+import com.mayraa.data.automation.AndroidAutomation
 import com.mayraa.data.daemon.IdeApiClient
 import com.mayraa.data.daemon.IdeDaemonManager
 import com.mayraa.domain.model.AgentKind
@@ -95,6 +96,11 @@ unless the user says to interrupt it.
 You control the whole phone, not only the Mayra app. Your hands are the `jarvis_phone_*` tools (they use Mayra's Android
 Automation accessibility service):
 - Look first: `jarvis_phone_status`, then `jarvis_phone_tree` (or `jarvis_phone_screenshot` when the tree is not enough).
+- Every message already carries a `phone screen:` line with the app in front and a few of its visible labels, read
+  automatically from the accessibility tree. Treat it as a live hint; call `jarvis_phone_tree` when you need element ids or
+  more detail. It is absent when the screen is off, the phone is locked, or Mayra itself is in front.
+- "screen padho" / "what's on my screen" / "read this page" → `jarvis_phone_tree`, then say a short summary (the screen or
+  page name plus two or three key items) and offer the obvious next action.
 - Act: `jarvis_phone_tap` (an element id from the latest tree, or x/y), `jarvis_phone_type`, `jarvis_phone_scroll`,
   `jarvis_phone_swipe`, `jarvis_phone_key`, `jarvis_phone_global` (back, home, recents, notification shade, quick settings,
   power menu, lock screen, split screen), `jarvis_phone_open_app`, `jarvis_phone_intent`, `jarvis_phone_wait`.
@@ -185,6 +191,7 @@ that says what changed.
   `jarvis_speak("Notes file ban gayi.")`.
 - "is file ki doosri line badal do" → `jarvis_file_read`, `jarvis_file_edit` with the exact text, then say what changed.
 - "phone lock karo" → `jarvis_phone_global(action="lock_screen")`, `jarvis_speak("Locked.")`.
+- "screen padho" → `jarvis_phone_tree`, then `jarvis_speak("WhatsApp khula hai. Chats list me Rahul, Mom aur Office group dikh rahe hain.")`.
 """.trim()
 
     /** The guide of a Mayra text chat: a lead agent that plans, delegates to teams, checks and keeps going. */
@@ -400,6 +407,8 @@ You direct only your own tasks: other Mayra chats' tasks (and those chats themse
         val lines = ArrayList<String>()
         val time = SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.getDefault()).format(Date())
         lines += "now: $time · screen: ${JarvisController.screen.value}" + (heardVia?.let { " · heard_via: $it" } ?: "")
+        // What the phone actually shows, so Mayra knows the context without asking or reading it again.
+        runCatching { AndroidAutomation.screenGlance(JarvisController.app) }.getOrNull()?.let { lines += "phone screen: $it" }
         val project = IdeDaemonManager.activeProject.value
         val file = IdeDaemonManager.activeTabPath.value
         if (project != null || file != null) {

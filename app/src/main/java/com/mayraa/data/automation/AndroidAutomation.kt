@@ -294,6 +294,48 @@ object AndroidAutomation {
         return "In front: ${pkg ?: "unknown"}"
     }
 
+    /**
+     * A compact snapshot of what is readable on the phone screen right now, for the voice context. It uses the
+     * accessibility tree (no screenshot, so it works with the screen locked too) and is capped to a few short labels.
+     * Null when the service is off, the screen is off, the lock screen is showing, or Mayra itself is in front.
+     */
+    fun screenGlance(context: Context, maxItems: Int = 10, maxChars: Int = 360): String? {
+        val svc = AutomationAccessibilityService.instance ?: return null
+        val power = context.getSystemService(PowerManager::class.java)
+        if (power?.isInteractive != true) return null
+        if (context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true) return null
+        val root = svc.rootInActiveWindow ?: return null
+        val pkg = root.packageName?.toString().orEmpty()
+        if (pkg == context.packageName) return null
+        val seen = LinkedHashSet<String>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var visited = 0
+        var chars = 0
+        while (queue.isNotEmpty() && visited < 300 && seen.size < maxItems && chars < maxChars) {
+            val node = queue.removeFirst()
+            visited++
+            if (!node.isVisibleToUser) continue
+            for (raw in arrayOf(node.text, node.contentDescription)) {
+                val s = raw?.toString()?.trim()?.replace(Regex("\\s+"), " ") ?: continue
+                if (s.isEmpty() || s == pkg || s.length > 80 || s in seen) continue
+                seen.add(s)
+                chars += s.length
+                if (seen.size >= maxItems || chars >= maxChars) break
+            }
+            for (i in 0 until node.childCount) node.getChild(i)?.let { queue.add(it) }
+        }
+        if (seen.isEmpty()) return pkg.ifEmpty { null }
+        val app = runCatching {
+            context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
+        }.getOrDefault(pkg)
+        return buildString {
+            append(app)
+            if (app != pkg && pkg.isNotEmpty()) append(" (").append(pkg).append(')')
+            append(": ").append(seen.joinToString(" | "))
+        }.take(maxChars + 80)
+    }
+
     private fun status(context: Context, svc: AutomationAccessibilityService): JSONObject {
         val (w, h) = screenSize(context)
         val access = DeviceAccess.describe()
