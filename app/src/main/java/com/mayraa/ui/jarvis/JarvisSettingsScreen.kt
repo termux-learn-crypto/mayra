@@ -317,7 +317,23 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                             hasMic, L.common.allow
                         ) { micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
 
-                        // 4. the optional skill
+                        // 4. the rest of the phone (accessibility) and the files
+                        var phoneReady by remember { mutableStateOf(com.mayraa.data.automation.AndroidAutomation.isServiceRunning()) }
+                        JStep(
+                            L.settings.dialog.androidAutomation,
+                            if (phoneReady) L.common.allowed else L.settings.dialog.letAiAgentsSeeAndControl,
+                            phoneReady, L.common.allow
+                        ) {
+                            scope.launch {
+                                val r = com.mayraa.data.automation.AndroidAutomation.enableViaShell(context)
+                                if (r.isFailure) com.mayraa.data.automation.AndroidAutomation.openAccessibilitySettings(context)
+                                phoneReady = com.mayraa.data.automation.AndroidAutomation.isServiceRunning() ||
+                                    com.mayraa.data.automation.AndroidAutomation.isServiceEnabledInSettings(context)
+                            }
+                        }
+                        JHint(L.files.fileExplorer.mayraNeedsAllFilesAccessTo)
+
+                        // 5. the optional skill
                         var skillInstalled by remember(agent) { mutableStateOf<Boolean?>(null) }
                         LaunchedEffect(agent) { skillInstalled = runCatching { JarvisSkill.isInstalled(agent) }.getOrDefault(false) }
                         JStep(

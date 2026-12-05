@@ -2149,6 +2149,24 @@ object JarvisController {
         (0 until tools.length()).mapNotNull { tools.optJSONObject(it)?.optString("name")?.takeIf { n -> n.isNotBlank() } }.toSet()
     }
 
+    /** Mayra tools that change or destroy things; they are not reading. */
+    private val jarvisRiskyToolNames = setOf(
+        "jarvis_file_delete", "jarvis_file_write", "jarvis_file_edit", "jarvis_file_move",
+        "jarvis_phone_shell", "jarvis_phone_uninstall", "jarvis_phone_force_stop"
+    )
+
+    /** Risk of a Mayra tool: READ for looking, NORMAL for reversible changes, RISKY for destructive ones. */
+    private fun jarvisToolRisk(name: String): Risk {
+        val bare = JARVIS_PREFIXES.firstOrNull { name.startsWith(it) }?.let { name.removePrefix(it) } ?: name
+        return when {
+            bare !in jarvisToolNames -> Risk.NORMAL
+            bare == "jarvis_file_delete" || bare == "jarvis_phone_uninstall" ||
+                bare == "jarvis_phone_force_stop" || bare == "jarvis_phone_shell" -> Risk.RISKY
+            bare in jarvisRiskyToolNames -> Risk.NORMAL
+            else -> Risk.READ
+        }
+    }
+
     private fun jstr(o: kotlinx.serialization.json.JsonObject, k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
 
     /** OpenCode's permission requests (shell, edit, web…) as voice approvals. */
@@ -2215,7 +2233,8 @@ object JarvisController {
                 else -> "use ${p.toolName}"
             }
             val risk = when {
-                isJarvisTool(p.toolName) || p.toolName in readTools -> Risk.READ
+                isJarvisTool(p.toolName) -> jarvisToolRisk(p.toolName)
+                p.toolName in readTools -> Risk.READ
                 p.toolName == "Bash" -> bashRisk(cmd)
                 else -> Risk.NORMAL
             }
@@ -2234,7 +2253,7 @@ object JarvisController {
         ToolType.VIEW_FILE, ToolType.LIST_DIR, ToolType.GREP_SEARCH, ToolType.FIND, ToolType.SEARCH_WEB, ToolType.READ_URL -> Risk.READ
         ToolType.BASH -> bashRisk(t.command)
         // Mayra's own tools only (the same names as for the other agents), not any tool with "jarvis" in its name
-        ToolType.MCP -> if (isJarvisTool(t.name)) Risk.READ else Risk.NORMAL
+        ToolType.MCP -> if (isJarvisTool(t.name)) jarvisToolRisk(t.name) else Risk.NORMAL
         else -> Risk.NORMAL
     }
 
@@ -2333,7 +2352,7 @@ object JarvisController {
                 if (allPending().none { it.key == p.key }) continue
                 if (p.source == "manager") {
                     // a Mayra text chat is a normal chat: Mayra's own tools go through, everything else is the user's call
-                    if (isJarvisTool(p.tool)) { p.approve(); continue }
+                    if (isJarvisTool(p.tool) && jarvisToolRisk(p.tool) != Risk.RISKY) { p.approve(); continue }
                     if (vm.currentConversation.value?.id != p.chatId) {
                         val title = vm.allConversations.value.find { it.id == p.chatId }?.title?.take(40)?.ifBlank { null } ?: L.jarvis.controller.aJarvisChat
                         showNotice(L.jarvis.controller.titleIsWaitingForYourApproval(title, p.summary.take(90)), "chat:${p.chatId}")
@@ -2344,10 +2363,13 @@ object JarvisController {
                 val policy = JarvisPreferences.permissionPolicy.value
                 // Mayra's own chat gets nothing approved on its own while the phone is locked: someone else may be talking to it
                 val lockedJarvis = (p.source == "jarvis" || p.source == "ops") && phoneLocked()
-                val auto = isJarvisTool(p.tool) || (!lockedJarvis && (
+                // Mayra's own tools: destructive ones (file delete, shell, uninstall…) still ask; the rest go through
+                val ownTool = isJarvisTool(p.tool)
+                val risk = if (ownTool) jarvisToolRisk(p.tool) else p.risk
+                val auto = (ownTool && risk != Risk.RISKY) || (!lockedJarvis && (
                     policy == "auto_all" ||
-                        (policy == "auto_except_risky" && p.risk != Risk.RISKY) ||
-                        (policy == "auto_readonly" && p.risk == Risk.READ)))
+                        (policy == "auto_except_risky" && risk != Risk.RISKY) ||
+                        (policy == "auto_readonly" && risk == Risk.READ)))
                 if (auto) { p.approve(); continue }
                 val task = if (p.source == "task") JarvisTasks.find(p.chatId) else null
                 val owner = task?.let { JarvisManagers.ownerOrVoice(it.owner) }

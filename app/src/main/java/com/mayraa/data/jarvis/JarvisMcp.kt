@@ -23,19 +23,20 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * jarvis_mcp: lets the model drive the Mayra app directly (no tapping or scrolling): its voice, tasks it manages in their
+ * jarvis_mcp: lets the model drive the Mayra app and the whole phone directly: its voice, tasks it manages in their
  * own chats, chats of both agents, models and chat settings, approvals, screens and settings pages, the IDE's projects and
- * files, app help and configuration, usage, and Mayra's own memory. Served by AndroidLocalBridgeServer at /jarvis. All
- * state is read and changed through the app's own objects.
+ * files, app help and configuration, usage, Mayra's own memory, plus phone control (jarvis_phone_*) and file work
+ * (jarvis_file_*) through [JarvisDevice]. Served by AndroidLocalBridgeServer at /jarvis.
  */
 object JarvisMcp {
 
-    const val INSTRUCTIONS = "Mayra controls the Mayra app and leads teams of sub-agents. The first message of a Mayra chat " +
+    const val INSTRUCTIONS = "Mayra controls the Mayra app, the whole phone and its files, and leads teams of sub-agents. The first message of a Mayra chat " +
         "has the full guide and tool list; jarvis_help repeats it. Call these tools directly by name (no searching, no config reading). " +
         "In the voice chat everything the user should hear goes through jarvis_speak; in a Mayra text chat you write normal replies. " +
+        "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). Files: jarvis_file_* (list, read, write, edit, move, delete). " +
         "Big jobs go to jarvis_task_start (its own watched chat, optionally a team); pass your manager_id. Never wait or poll for tasks: " +
         "end your turn, the app reports back with a <jarvis_events> message. Keep multi-step work in jarvis_mission_set / jarvis_mission_update. " +
-        "App help: jarvis_app_guide, jarvis_get_config, jarvis_open_settings. Ask before deleting anything."
+        "App help: jarvis_app_guide, jarvis_get_config, jarvis_open_settings. Ask before deleting anything or acting for the user on the phone."
 
     private const val POLL_STOP = "Stop polling. The task is still working, and checking again will not make it faster. END YOUR TURN now " +
         "(start any other independent task first): the app sends you a <jarvis_events> message the moment it finishes, fails or needs you."
@@ -370,6 +371,9 @@ object JarvisMcp {
             "Save to the Mayra memory note (preferences, names, what is in progress). Keep it short.",
             listOf("text"), "text" to prop("string", "Text to save"),
             "mode" to prop("string", "replace (default) or append", listOf("replace", "append"))))
+        // ---- the phone and the files (JarvisDevice)
+        val device = JarvisDevice.tools()
+        for (i in 0 until device.length()) put(device.getJSONObject(i))
     }
 
     // ---------------- dispatcher
@@ -481,7 +485,7 @@ object JarvisMcp {
                     if (args.optBoolean("all")) { JarvisController.timers.value.forEach { JarvisController.cancelTimer(it.id) }; text("All timers cancelled.") }
                     else text(if (JarvisController.cancelTimer(args.optInt("id", -1))) "Cancelled." else "No such timer.")
                 }
-                "jarvis_get_health" -> health()
+                "jarvis_get_health" -> health(context)
                 "jarvis_open_url" -> {
                     var u = args.optString("url").trim()
                     if (u.isEmpty()) return error("url is required")
@@ -606,7 +610,7 @@ object JarvisMcp {
                     JarvisPreferences.memory.set(next.take(4000))
                     text("Saved.")
                 }
-                else -> error("Unknown tool $name")
+                else -> if (JarvisDevice.handles(name)) JarvisDevice.call(context, name, args) else error("Unknown tool $name")
             }
         } catch (e: Exception) {
             error("$name failed: ${e.message ?: e.javaClass.simpleName}")
@@ -663,10 +667,32 @@ object JarvisMcp {
         "jarvis_github_create_repo" -> "Creating ${args.optString("name").take(30)} on GitHub"
         "jarvis_new_session" -> "Starting fresh"
         "jarvis_memory_read", "jarvis_memory_write" -> "Updating memory"
+        "jarvis_phone_status" -> "Looking at the phone"
+        "jarvis_phone_setup" -> "Checking phone control"
+        "jarvis_phone_tree" -> "Reading the screen"
+        "jarvis_phone_screenshot" -> "Looking at the screen"
+        "jarvis_phone_tap" -> "Tapping"
+        "jarvis_phone_type" -> "Typing"
+        "jarvis_phone_scroll", "jarvis_phone_swipe" -> "Scrolling"
+        "jarvis_phone_global", "jarvis_phone_key" -> "Navigating"
+        "jarvis_phone_apps" -> "Looking at your apps"
+        "jarvis_phone_open_app" -> "Opening ${args.optString("name").ifBlank { args.optString("package").substringAfterLast('.').take(24) }}".trim()
+        "jarvis_phone_intent" -> "Opening it"
+        "jarvis_phone_wait" -> "Waiting for the screen"
+        "jarvis_phone_shell" -> "Running a command"
+        "jarvis_phone_uninstall" -> "Uninstalling ${args.optString("package").take(24)}"
+        "jarvis_phone_force_stop" -> "Stopping the app"
+        "jarvis_file_list", "jarvis_file_info", "jarvis_file_search" -> "Looking at your files"
+        "jarvis_file_read" -> "Reading ${args.optString("path").substringAfterLast('/').take(28)}"
+        "jarvis_file_write" -> "Writing ${args.optString("path").substringAfterLast('/').take(28)}"
+        "jarvis_file_edit" -> "Editing ${args.optString("path").substringAfterLast('/').take(28)}"
+        "jarvis_file_delete" -> "Deleting ${args.optString("path").substringAfterLast('/').take(28)}"
+        "jarvis_file_move" -> "Moving the file"
+        "jarvis_file_mkdir" -> "Creating the folder"
         else -> null
     }
 
-    private fun health(): JSONObject {
+    private fun health(context: Context): JSONObject {
         val sys = vm.agyBackend.systemConnectionState.value
         val claude = vm.claudeAccount.status.value
         return json(JSONObject().apply {
@@ -685,6 +711,13 @@ object JarvisMcp {
             put("jarvis", JSONObject().put("agent", JarvisPreferences.agent.value.lowercase())
                 .put("voice_engine", JarvisPreferences.ttsEngine.value).put("mic_allowed", JarvisController.hasMic())
                 .put("quiet_mode", JarvisPreferences.quietMode.value))
+            put("phone_control", JSONObject().apply {
+                put("ready", com.mayraa.data.automation.AndroidAutomation.isServiceRunning())
+                put("accessibility_enabled", com.mayraa.data.automation.AndroidAutomation.isServiceEnabledInSettings(context))
+                put("screenshots", com.mayraa.data.automation.AndroidAutomation.canTakeScreenshots())
+                put("shell_access", com.mayraa.data.adb.DeviceAccess.notReadyMessage() == null)
+                put("all_files_access", android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R && android.os.Environment.isExternalStorageManager())
+            })
             JarvisVoice.lastError.value?.let { put("voice_problem", it) }
         })
     }
