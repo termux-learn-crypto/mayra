@@ -4020,6 +4020,8 @@
     "jarvis.settings.keepsJarvisMicrophoneServiceRunningSo": "Keeps Mayra's microphone service running so the wake phrase and the headset button work with the screen off or another app open. A notification shows its state with Talk / Send / Stop.",
     "jarvis.settings.headsetButton": "Headset button",
     "jarvis.settings.withHandsFreeOnOnePress": "With hands-free on: one press talks (or sends), two presses stop. Works while no music app holds the button.",
+    "jarvis.settings.skipYoutubeAds": "Skip YouTube ads",
+    "jarvis.settings.tapsSkipAdByItselfWhileYoutubePlays": "Taps “Skip Ad” by itself while YouTube plays. Needs Android Automation on; other apps are not touched.",
     "jarvis.settings.quickSettingsTilePullDownThe": "Quick Settings tile: pull down the notification shade, edit the tiles and add “Mayra” to talk from anywhere with one tap. While Mayra runs in the background it listens without opening the app.",
     "jarvis.settings.alsoLongPressTheMayraIcon": "Also: long-press the Mayra icon → Mayra, or put Mayra on the home screen.",
     "jarvis.settings.thisLauncherCantAddShortcutsLong": "This launcher can't add shortcuts. Long-press the Mayra icon instead.",

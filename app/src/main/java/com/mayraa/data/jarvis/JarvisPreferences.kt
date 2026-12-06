@@ -175,6 +175,10 @@ object JarvisPreferences {
     /** Mayra may change app settings (jarvis_set_setting). Off keeps it read-only. */
     val allowSettingChanges = pref("allow_setting_changes", false)
 
+    // ---- phone automation that runs by itself (needs Android Automation on)
+    /** Tap "Skip Ad" by itself while YouTube plays (the accessibility service watches the ad screen). */
+    val skipYouTubeAds = pref("skip_youtube_ads", true)
+
     // ---- announcements (all off until the user asks)
     /** Say "<chat> is done, please check it" when any chat finishes working. */
     val announceDone = pref("announce_done", false)

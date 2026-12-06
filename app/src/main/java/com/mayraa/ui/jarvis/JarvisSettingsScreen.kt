@@ -333,6 +333,14 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                         }
                         JHint(L.files.fileExplorer.mayraNeedsAllFilesAccessTo)
 
+                        // 4b. automatic ad skipping in YouTube
+                        val skipAds by P.skipYouTubeAds.state.collectAsState()
+                        JSwitch(
+                            L.jarvis.settings.skipYoutubeAds,
+                            L.jarvis.settings.tapsSkipAdByItselfWhileYoutubePlays,
+                            skipAds
+                        ) { P.skipYouTubeAds.set(it) }
+
                         // 5. the optional skill
                         var skillInstalled by remember(agent) { mutableStateOf<Boolean?>(null) }
                         LaunchedEffect(agent) { skillInstalled = runCatching { JarvisSkill.isInstalled(agent) }.getOrDefault(false) }

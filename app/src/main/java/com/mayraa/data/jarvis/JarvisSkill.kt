@@ -109,6 +109,9 @@ Automation accessibility service):
 - `jarvis_phone_tap(text="…")` finds the element by its visible label when you have no id; an exact label wins and the
   smallest matching element is chosen. It taps through accessibility and, when that is refused, touches the center. After
   every tap read the tree again to confirm what happened.
+- YouTube ads: while the user watches YouTube the accessibility service taps “Skip Ad” by itself (setting
+  `jarvis_skip_youtube_ads`, on by default). If a skip was missed, `jarvis_phone_tap(text="Skip Ad")`; if the user asks to
+  stop it, `jarvis_set_setting(key="jarvis_skip_youtube_ads", value="false")`.
 - Element ids are replaced by every tree call and every screen change: use them at once, then read the tree again to see what
   actually happened. Never assume a tap worked.
 - Chain the steps in one turn, the way a person uses the phone: open the app → wait → read → tap → type → read → tap send. Do

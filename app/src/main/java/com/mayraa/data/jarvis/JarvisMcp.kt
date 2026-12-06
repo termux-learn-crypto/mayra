@@ -1554,6 +1554,7 @@ object JarvisMcp {
             textS("jarvis_wake_phrase", "Wake phrase(s), comma separated", true, { P.wakePhrase.value }, { P.wakePhrase.set(it.lowercase()) }),
             choice("jarvis_wake_match", "Whole phrase, or the name alone wakes Mayra", true, listOf("phrase", "name"), { P.wakeMatch.value }, { P.wakeMatch.set(it) }),
             bool("jarvis_headset_button", "Headset button talks and stops (hands-free)", true, { P.headsetButton.value }, { P.headsetButton.set(it) }),
+            bool("jarvis_skip_youtube_ads", "Tap \"Skip Ad\" by itself while YouTube plays (needs Android Automation)", true, { P.skipYouTubeAds.value }, { P.skipYouTubeAds.set(it) }),
             // Mayra may turn hands-free off, never on: only the user decides that the microphone listens with the screen off
             Setting("jarvis_hands_free", "Hands-free mode (mic service, works with the screen off). Mayra can only turn it off; the user turns it on in Settings → Mayra.",
                 "true|false", true, get = { P.handsFree.value },
