@@ -712,6 +712,22 @@
             </intent-filter>
         </receiver>
 
+        <!-- Mayra's scheduled voice commands and alarms (and their notification buttons) -->
+        <receiver
+            android:name="com.mayraa.data.jarvis.JarvisAlarmReceiver"
+            android:exported="false" />
+        <!-- Reboot, update, clock or time-zone change: set Mayra's schedules and alarms again -->
+        <receiver
+            android:name="com.mayraa.data.jarvis.JarvisScheduleBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Android drops alarms on reboot (and shifts them on clock / time-zone changes): set them again -->
         <receiver
             android:name="com.mayraa.data.miniapps.MiniAppBootReceiver"

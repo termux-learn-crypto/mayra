@@ -35,7 +35,11 @@ object JarvisMcp {
         "In the voice chat everything the user should hear goes through jarvis_speak; in a Mayra text chat you write normal replies. " +
         "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). " +
         "Web pages (DOM/JS level, in Mayra's own browser): browser_* tools (browser_open_url, browser_find, browser_read_page, browser_computer, " +
-        "browser_form_input, browser_eval_js, browser_get_page_text); open one first with jarvis_open_url. Notifications: jarvis_notifications (app, sender, text). " +
+        "browser_form_input, browser_eval_js, browser_get_page_text); open one first with jarvis_open_url. " +
+        "Logins in the encrypted vault: jarvis_vault_* (save, list, fill, delete; never read a password aloud unless the user asks). " +
+        "Repeatable steps: jarvis_macro_* (record, stop, run). WhatsApp: jarvis_whatsapp_* (send, open, read, reply, unread, call). " +
+        "Later and recurring jobs: jarvis_schedule_*; alarms: jarvis_alarm_*; wake phrase: jarvis_wake_word. " +
+        "Notifications: jarvis_notifications (app, sender, text). " +
         "Files: jarvis_file_* (list, read, write, edit, move, delete). " +
         "Big jobs go to jarvis_task_start (its own watched chat, optionally a team); pass your manager_id. Never wait or poll for tasks: " +
         "end your turn, the app reports back with a <jarvis_events> message. Keep multi-step work in jarvis_mission_set / jarvis_mission_update. " +
@@ -392,6 +396,10 @@ object JarvisMcp {
             // REA's DevTools endpoint is a secret and only useful to REA's website tools: keep it out of the voice tool list
             if (t.optString("name") != "browser_rea_connect") put(t)
         }
+        // ---- encrypted logins, browser macros, WhatsApp, schedules/alarms/wake word
+        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools())) {
+            for (i in 0 until extra.length()) put(extra.getJSONObject(i))
+        }
     }
 
     // ---------------- dispatcher
@@ -403,6 +411,8 @@ object JarvisMcp {
         // which Mayra chat is calling: the voice chat, or one of the Mayra text chats (their status shows on their own strip)
         val session = args.optString("_mcp_session").ifBlank { null }
         args.remove("_mcp_session")
+        // while a macro is being recorded, every browser step the model takes is noted for replay
+        JarvisMacros.recordCall(context, name, args)
         var who = JarvisManagers.resolveCaller(args.optString("manager_id").ifBlank { null }, session)
         // never act for the wrong Mayra chat: when it is not certain who calls, ask for the manager_id
         if (!who.sure && name in ACTING) return error(NEED_ID)
@@ -631,6 +641,10 @@ object JarvisMcp {
                 }
                 else -> when {
                     JarvisDevice.handles(name) -> JarvisDevice.call(context, name, args)
+                    JarvisVault.handles(name) -> JarvisVault.call(context, name, args)
+                    JarvisMacros.handles(name) -> JarvisMacros.call(context, name, args)
+                    JarvisWhatsApp.handles(name) -> JarvisWhatsApp.call(context, name, args)
+                    JarvisScheduler.handles(name) -> JarvisScheduler.call(context, name, args)
                     // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
                     name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
                     else -> error("Unknown tool $name")
@@ -689,6 +703,26 @@ object JarvisMcp {
         "browser_eval_js" -> "Running in the page"
         "browser_lock" -> "Holding the browser"
         "browser_set_view_mode" -> "Switching the view"
+        "jarvis_vault_save" -> "Saving the login"
+        "jarvis_vault_list" -> "Checking the vault"
+        "jarvis_vault_fill" -> "Filling the login"
+        "jarvis_vault_get" -> "Opening the vault"
+        "jarvis_vault_delete" -> "Removing the login"
+        "jarvis_macro_record_start" -> "Recording"
+        "jarvis_macro_record_stop" -> "Saving the steps"
+        "jarvis_macro_run" -> "Running the steps"
+        "jarvis_macro_list", "jarvis_macro_delete", "jarvis_macro_save" -> "Updating the macros"
+        "jarvis_whatsapp_send" -> "Sending on WhatsApp"
+        "jarvis_whatsapp_open" -> "Opening WhatsApp"
+        "jarvis_whatsapp_read" -> "Reading WhatsApp"
+        "jarvis_whatsapp_reply" -> "Replying on WhatsApp"
+        "jarvis_whatsapp_unread" -> "Checking WhatsApp"
+        "jarvis_whatsapp_call" -> "Calling on WhatsApp"
+        "jarvis_schedule_add" -> "Scheduling it"
+        "jarvis_schedule_list", "jarvis_schedule_delete" -> "Checking the schedule"
+        "jarvis_alarm_set" -> "Setting the alarm"
+        "jarvis_alarm_list", "jarvis_alarm_delete" -> "Checking the alarms"
+        "jarvis_wake_word" -> "Setting the wake word"
         "jarvis_set_timer", "jarvis_cancel_timer" -> "Setting a timer"
         "jarvis_get_health" -> "Checking the system"
         "jarvis_github_status" -> "Checking GitHub"
