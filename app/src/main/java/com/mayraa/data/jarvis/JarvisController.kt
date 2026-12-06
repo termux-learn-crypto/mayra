@@ -332,16 +332,20 @@ object JarvisController {
         }
     }
 
-    /** Hands-free is on with the voice assistant: the microphone stays open until bye/stop or hands-free off. */
+    /**
+     * Hands-free with the voice assistant (or "listen after every reply"): the microphone stays open until bye/stop or
+     * hands-free off. Silence never closes it; a recognizer error is retried.
+     */
     fun continuousListening(): Boolean =
-        JarvisPreferences.voiceAssistant.value && JarvisPreferences.handsFree.value && hasMic()
+        JarvisPreferences.voiceAssistant.value && hasMic() &&
+            (JarvisPreferences.handsFree.value || JarvisPreferences.listenAfter.value == "always")
 
     /**
      * Continuous mode: a listening session is kept open, also while the app is in the background, until the user turns
      * hands-free off or says bye/stop. Nothing is opened while Mayra is talking or a turn is running.
      */
     private fun openContinuousMicrophone() {
-        if (!continuousListening()) return
+        if (!JarvisPreferences.handsFree.value || !continuousListening()) return
         if (listening.value || isSpeaking() || computeBusy()) return
         conversationClosed = false
         inConversation = true
