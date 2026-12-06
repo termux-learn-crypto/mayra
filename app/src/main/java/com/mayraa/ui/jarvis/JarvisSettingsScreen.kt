@@ -4,7 +4,9 @@ import com.mayraa.ui.components.bouncyVerticalScroll
 import com.mayraa.ui.components.mergedIntoRow
 import com.mayraa.ui.components.toggleRowSemantics
 import android.Manifest
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -320,6 +322,20 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                             if (hasMic) L.common.allowed else L.jarvis.settings.neededToHearYou,
                             hasMic, L.common.allow
                         ) { micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+
+                        // 3a. contacts: "Ravi ko call karo" needs the name-to-number lookup
+                        var hasContacts by remember {
+                            mutableStateOf(
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
+                                    PackageManager.PERMISSION_GRANTED
+                            )
+                        }
+                        val contactsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasContacts = it }
+                        JStep(
+                            "Contacts",
+                            if (hasContacts) L.common.allowed else "Naam se call karne ke liye (\"Ravi ko call karo\")",
+                            hasContacts, L.common.allow
+                        ) { contactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
 
                         // 4. the rest of the phone (accessibility) and the files
                         var phoneReady by remember { mutableStateOf(com.mayraa.data.automation.AndroidAutomation.isServiceRunning()) }

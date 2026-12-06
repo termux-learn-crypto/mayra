@@ -45,6 +45,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -373,6 +374,70 @@ object JarvisController {
 
     fun hasMic(): Boolean =
         ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** Contacts may be read, so a spoken name can be turned into its number. */
+    fun hasContacts(): Boolean =
+        ContextCompat.checkSelfPermission(app, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * The name or number in "call Ravi", "Ravi ko call karo", "Ravi ko phone lagao", "dial 98765…".
+     * Null when no call was asked (a plain "call" stays the shortcut that asks who to call).
+     */
+    private fun parseCallTarget(raw: String): String? {
+        var t = raw.trim()
+        t = t.replace(Regex("(?i)^(hey|ok|okay)?[,\\s]*(mayra|jarvis)[,\\s]+"), "")
+        t = t.replace(Regex("[।!?.,]+$"), "").trim()
+        if (!Regex("(?i)\\b(call|phone|dial|कॉल|फोन|milao|milaao|lagao)\\b").containsMatchIn(t)) return null
+        var target = t
+        target = target.replace(
+            Regex("(?i)\\s+(ko\\s+)?(call|phone|dial|कॉल|फोन|milao|milaao)\\s*(karo|kar\\s*do|kar|karna\\s*hai|karna|do|laga\\s*do|lagao|lagado|dial\\s*karo)?\\s*$"),
+            ""
+        )
+        if (target == t) {
+            target = t.replace(Regex("(?i)^\\s*(call|phone|dial|कॉल|फोन|milao|milaao)\\s+"), "")
+        }
+        target = target.replace(Regex("(?i)^\\s*(mujhe|please|pls|zara)\\s+"), "")
+        target = target.replace(Regex("(?i)\\s+(ko|please|pls|zara)\\s*$"), "")
+        target = target.trim()
+        if (target.lowercase() in setOf("karo", "kar", "do", "karna", "hai", "please", "pls", "zara")) return null
+        return target.takeIf { it.isNotBlank() && !it.equals(t, ignoreCase = true) }
+    }
+
+    /**
+     * The phone number of a contact named [name], when the Contacts permission is allowed and the name is unambiguous.
+     * A best match wins: the name alone, then a first name ("Ravi" for "Ravi Sharma"); that one is only used when it fits
+     * exactly one contact, so a common name never calls a stranger.
+     */
+    private fun resolveContactNumber(name: String): String? {
+        if (ContextCompat.checkSelfPermission(app, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+        val needle = name.lowercase().trim()
+        if (needle.isEmpty()) return null
+        val projection = arrayOf(
+            android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+            android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+        )
+        val uri = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        val out = ArrayList<Pair<String, String>>()
+        runCatching {
+            app.contentResolver.query(uri, projection, null, null, null)?.use { c ->
+                val nameCol = c.getColumnIndexOrThrow(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                val numberCol = c.getColumnIndexOrThrow(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER)
+                while (c.moveToNext() && out.size < 500) {
+                    val display = c.getString(nameCol)?.trim().orEmpty()
+                    val number = c.getString(numberCol)?.trim().orEmpty()
+                    if (display.isNotBlank() && number.isNotBlank()) out += display to number
+                }
+            }
+        }
+        if (out.isEmpty()) return null
+        val exact = out.filter { it.first.equals(name, ignoreCase = true) }.map { it.second }.distinct()
+        if (exact.size == 1) return exact.first()
+        val starts = out.filter { it.first.lowercase().startsWith("$needle ") }.map { it.second }.distinct()
+        if (starts.size == 1) return starts.first()
+        val contains = out.filter { it.first.lowercase().contains(needle) }.map { it.second }.distinct()
+        if (contains.size == 1) return contains.first()
+        return null
+    }
 
     /** The lock screen is up (locked, or the swipe screen): nobody unlocked the phone. */
     fun phoneLocked(): Boolean =
@@ -1373,6 +1438,7 @@ object JarvisController {
     private suspend fun handleLocalCommand(text: String, @Suppress("UNUSED_PARAMETER") origin: Origin): Boolean {
         val P = JarvisPreferences
         fun said(pref: JarvisPreferences.Pref<String>) = JarvisPhrases.isShortcut(text, pref.value)
+        val callTarget = parseCallTarget(text)
         when {
             // "bye" always ends the conversation, even when the user never set a bye shortcut: the microphone stays off
             JarvisPhrases.isGoodbye(text) -> {
@@ -1391,18 +1457,30 @@ object JarvisController {
                 inConversation = false
                 speakOut(L.jarvis.controller.okay)
             }
-            said(P.cmdCall) -> {
-                // "call [name/number]" - open dialer
-                val name = text.replace(Regex("(?i)^\\s*(mayra\\s+)?(call|phone|dial)\\s*"), "").trim()
-                    .replace(Regex("(?i)\\s*(ko|ko\\s+call|call\\s+karo|karo)\\s*$"), "").trim()
+            callTarget != null || said(P.cmdCall) -> {
+                // "call [name/number]" or "[name] ko call karo" - resolve a contact name to its number, then open the dialer
+                val name = callTarget.orEmpty()
                 if (name.isNotBlank()) {
+                    val looksLikeNumber = name.matches(Regex("[+0-9()\\-\\s#*]+")) && name.any { it.isDigit() }
+                    val resolved = if (looksLikeNumber) null else withContext(Dispatchers.IO) { resolveContactNumber(name) }
+                    val dialTarget = (resolved ?: name).trim()
+                    val label = if (resolved != null) name else dialTarget
                     val intent = Intent(Intent.ACTION_DIAL).apply {
-                        data = Uri.parse("tel:${Uri.encode(name)}")
+                        data = Uri.parse("tel:${Uri.encode(dialTarget)}")
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     val ok = runCatching { app.startActivity(intent) }.isSuccess
-                    if (ok) speakOut("Calling $name")
-                    else showProblem("Could not open dialer")
+                    if (ok) {
+                        speakOut(
+                            when {
+                                resolved != null -> "Calling $label"
+                                !looksLikeNumber && !hasContacts() -> "Contacts permission on nahi hai. Dialer khol raha hoon $label ke liye."
+                                else -> "Dialer khol raha hoon $label ke liye"
+                            }
+                        )
+                    } else {
+                        showProblem("Could not open dialer")
+                    }
                 } else {
                     speakOut("Kisko call karna hai?")
                 }
