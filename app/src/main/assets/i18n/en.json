@@ -4030,6 +4030,8 @@
     "jarvis.settings.readsTheAppWhoAndWhat": "Reads out the app, who sent it and what it says, then keeps listening. Needs notification access above.",
     "jarvis.settings.includeNotificationDetails": "Include who and what",
     "jarvis.settings.withoutDetailsOnlySaysWhichApp": "Off: only says which app sent a notification.",
+    "jarvis.settings.keepRunningInBackground": "Keep running in the background",
+    "jarvis.settings.keepRunningNeeded": "Needed so Android does not stop Mayra when the screen is off. Allow Mayra to run without battery limits.",
     "jarvis.settings.quickSettingsTilePullDownThe": "Quick Settings tile: pull down the notification shade, edit the tiles and add “Mayra” to talk from anywhere with one tap. While Mayra runs in the background it listens without opening the app.",
     "jarvis.settings.alsoLongPressTheMayraIcon": "Also: long-press the Mayra icon → Mayra, or put Mayra on the home screen.",
     "jarvis.settings.thisLauncherCantAddShortcutsLong": "This launcher can't add shortcuts. Long-press the Mayra icon instead.",

@@ -44,6 +44,13 @@ class JarvisService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        // Android can start this service without the app being opened (boot, app update, a sticky restart):
+        // the settings have to be read here, before anything asks about hands-free.
+        runCatching { JarvisPreferences.init(applicationContext) }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Android's promise comes first: a service started with startForegroundService must reach startForeground in
         // time (and before it stops), or Android kills the whole app (ForegroundServiceDidNotStartInTimeException).

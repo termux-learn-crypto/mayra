@@ -339,6 +339,14 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
 
                         // 4a. notifications: who wrote and what it says
                         var notificationReady by remember { mutableStateOf(JarvisNotifications.isEnabled(context)) }
+                        var batteryFree by remember {
+                            mutableStateOf(
+                                runCatching {
+                                    (context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager)
+                                        .isIgnoringBatteryOptimizations(context.packageName)
+                                }.getOrDefault(false)
+                            )
+                        }
                         val notificationsOn by P.announceNotifications.state.collectAsState()
                         val notificationDetails by P.announceNotificationDetails.state.collectAsState()
                         val lifecycleOwner = LocalLifecycleOwner.current
@@ -346,6 +354,10 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                             val observer = LifecycleEventObserver { _, event ->
                                 if (event == Lifecycle.Event.ON_RESUME) {
                                     notificationReady = JarvisNotifications.isEnabled(context)
+                                    batteryFree = runCatching {
+                                        (context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager)
+                                            .isIgnoringBatteryOptimizations(context.packageName)
+                                    }.getOrDefault(false)
                                     phoneReady = com.mayraa.data.automation.AndroidAutomation.isServiceRunning() ||
                                         com.mayraa.data.automation.AndroidAutomation.isServiceEnabledInSettings(context)
                                 }
@@ -370,6 +382,12 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                                 notificationDetails
                             ) { P.announceNotificationDetails.set(it) }
                         }
+                        // 4b. Android must not stop the app when the screen is off: hands-free stays up
+                        JStep(
+                            L.jarvis.settings.keepRunningInBackground,
+                            if (batteryFree) L.common.allowed else L.jarvis.settings.keepRunningNeeded,
+                            batteryFree, L.common.allow
+                        ) { com.mayraa.data.service.MayraService.requestDisableBatteryOptimizations(context) }
 
                         // 4b. automatic ad skipping in YouTube
                         val skipAds by P.skipYouTubeAds.state.collectAsState()

@@ -699,6 +699,17 @@
         <receiver
             android:name="com.mayraa.data.miniapps.MiniAppAlarmReceiver"
             android:exported="false" />
+        <!-- Reboot or Mayra update: Android killed the app, so the phone service and hands-free are started again -->
+        <receiver
+            android:name="com.mayraa.data.service.KeepAliveReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
         <!-- Android drops alarms on reboot (and shifts them on clock / time-zone changes): set them again -->
         <receiver
             android:name="com.mayraa.data.miniapps.MiniAppBootReceiver"
