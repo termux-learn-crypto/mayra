@@ -256,8 +256,16 @@ object JarvisController {
         JarvisManagers.init(app)
         loadLog()
         JarvisVoice.init(app)
-        // the microphone is never open after a restart until the user starts it again
-        JarvisPreferences.handsFree.set(false)
+        // Hands-free was on before the app process ended (closed, updated, rebooted): keep it on and start the
+        // microphone service again, so Mayra keeps running instead of going quiet until the user notices.
+        if (JarvisPreferences.handsFree.value && JarvisPreferences.voiceAssistant.value) {
+            if (hasMic()) {
+                runCatching { JarvisService.start(app) }
+                    .onFailure { showProblem(L.jarvis.service.handsFreeCouldntStartAndroidDoesnt) }
+            } else {
+                JarvisPreferences.handsFree.set(false)
+            }
+        }
         JarvisTasks.start(application, scope)
         scope.launch { pollLoop() }
         scope.launch { sendLoop() }
