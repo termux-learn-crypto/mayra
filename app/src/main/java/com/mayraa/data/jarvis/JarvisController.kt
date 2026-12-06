@@ -2,9 +2,11 @@ package com.mayraa.data.jarvis
 
 import android.Manifest
 import android.app.Application
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -1390,28 +1392,19 @@ object JarvisController {
                 speakOut(L.jarvis.controller.okay)
             }
             said(P.cmdCall) -> {
-                // "call [name]" - initiate a phone call
-                val words = Regex("[a-zA-Z\\u0900-\\u097F\\u0980-\\u09FF ]+").findAll(text.lowercase()).map { it.value.trim() }.filter { it.isNotEmpty() }
-                val name = words.drop(1).joinToString(" ").trim()
+                // "call [name/number]" - open dialer
+                val name = text.replace(Regex("(?i)^\\s*(mayra\\s+)?(call|phone|dial)\\s*"), "").trim()
+                    .replace(Regex("(?i)\\s*(ko|ko\\s+call|call\\s+karo|karo)\\s*$"), "").trim()
                 if (name.isNotBlank()) {
-                    // Need CALL_PHONE permission; if not granted, ask user
-                    if (!hasMic()) { showNotice(L.jarvis.controller.allowTheMicrophoneFirst, "mic"); return true }
-                    // Try to open the dialer with the name
-                    val intent = Intent(Intent.ACTION_CALL).apply {
-                        data = android.net.Uri.parse("tel:$name")
+                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                        data = Uri.parse("tel:${Uri.encode(name)}")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    try {
-                        // We need permission; if not granted, show a notice
-                        if (ContextCompat.checkSelfPermission(app, android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-                            runCatching { app.startActivity(intent) }.onFailure { showProblem(L.jarvis.controller.couldNotMakeCall) }
-                        } else {
-                            showNotice(L.jarvis.controller.allowTheMicrophoneFirst, "call")
-                        }
-                    } catch (e: Exception) {
-                        showProblem(L.jarvis.controller.couldNotMakeCall)
-                    }
+                    val ok = runCatching { app.startActivity(intent) }.isSuccess
+                    if (ok) speakOut("Calling $name")
+                    else showProblem("Could not open dialer")
                 } else {
-                    speakOut(L.jarvis.controller.specifyName)
+                    speakOut("Kisko call karna hai?")
                 }
                 return true
             }
