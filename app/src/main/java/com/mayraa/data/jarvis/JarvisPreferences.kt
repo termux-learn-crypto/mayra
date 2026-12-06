@@ -180,6 +180,12 @@ object JarvisPreferences {
     val skipYouTubeAds = pref("skip_youtube_ads", true)
 
     // ---- announcements (all off until the user asks)
+    /** Read incoming phone notifications out loud: which app, who sent it and what it says (needs notification access). */
+    val announceNotifications = pref("announce_notifications", true)
+    /** Include the sender and the message in a notification announcement (off: only which app sent it). */
+    val announceNotificationDetails = pref("announce_notification_details", true)
+    /** Only announce notifications from these apps (labels or package names, comma separated; empty = all apps). */
+    val announceNotificationApps = pref("announce_notification_apps", "")
     /** Say "<chat> is done, please check it" when any chat finishes working. */
     val announceDone = pref("announce_done", false)
     /** Skip the announcement for the chat the user is looking at. */

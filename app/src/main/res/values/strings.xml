@@ -4,6 +4,7 @@
     <string name="interceptor_name">Interceptor</string>
     <string name="termux_name">Termux</string>
     <string name="accessibility_service_name">Mayra Android Automation</string>
+    <string name="notification_listener_name">Mayra notifications</string>
     <string name="accessibility_service_description">Lets the AI agents you connect to Mayra\'s Android Automation MCP read the screen, take screenshots, tap, swipe, type and open apps on this phone. It only acts when an agent calls one of those tools.</string>
     <string name="copy_text">Copy</string>
     <string name="paste_text">Paste</string>

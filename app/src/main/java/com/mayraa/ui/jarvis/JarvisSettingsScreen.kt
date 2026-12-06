@@ -28,9 +28,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mayraa.data.agent.claude.ClaudeMcpAddRequest
 import com.mayraa.data.jarvis.JarvisAvatar
 import com.mayraa.data.jarvis.JarvisController
+import com.mayraa.data.jarvis.JarvisNotifications
 import com.mayraa.data.jarvis.JarvisPreferences
 import com.mayraa.data.jarvis.JarvisSkill
 import com.mayraa.data.jarvis.JarvisVoice
@@ -332,6 +336,40 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                             }
                         }
                         JHint(L.files.fileExplorer.mayraNeedsAllFilesAccessTo)
+
+                        // 4a. notifications: who wrote and what it says
+                        var notificationReady by remember { mutableStateOf(JarvisNotifications.isEnabled(context)) }
+                        val notificationsOn by P.announceNotifications.state.collectAsState()
+                        val notificationDetails by P.announceNotificationDetails.state.collectAsState()
+                        val lifecycleOwner = LocalLifecycleOwner.current
+                        DisposableEffect(lifecycleOwner) {
+                            val observer = LifecycleEventObserver { _, event ->
+                                if (event == Lifecycle.Event.ON_RESUME) {
+                                    notificationReady = JarvisNotifications.isEnabled(context)
+                                    phoneReady = com.mayraa.data.automation.AndroidAutomation.isServiceRunning() ||
+                                        com.mayraa.data.automation.AndroidAutomation.isServiceEnabledInSettings(context)
+                                }
+                            }
+                            lifecycleOwner.lifecycle.addObserver(observer)
+                            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                        }
+                        JStep(
+                            L.jarvis.settings.notificationAccess,
+                            if (notificationReady) L.common.allowed else L.jarvis.settings.notificationAccessNeeded,
+                            notificationReady, L.common.allow
+                        ) { JarvisNotifications.openSettings(context) }
+                        JSwitch(
+                            L.jarvis.settings.announceNotifications,
+                            L.jarvis.settings.readsTheAppWhoAndWhat,
+                            notificationsOn
+                        ) { P.announceNotifications.set(it) }
+                        if (notificationsOn) {
+                            JSwitch(
+                                L.jarvis.settings.includeNotificationDetails,
+                                L.jarvis.settings.withoutDetailsOnlySaysWhichApp,
+                                notificationDetails
+                            ) { P.announceNotificationDetails.set(it) }
+                        }
 
                         // 4b. automatic ad skipping in YouTube
                         val skipAds by P.skipYouTubeAds.state.collectAsState()

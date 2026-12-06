@@ -274,6 +274,7 @@ object JarvisDevice {
                 put("shell_access", shell)
                 put("shell_mode", DeviceAccess.describe())
                 put("all_files_access", allFiles)
+                put("notification_access", JarvisNotifications.isEnabled(context))
                 put("home", home(context).absolutePath)
                 put("shared_storage", externalRoot().absolutePath)
                 if (!running) put("next_step", "Run jarvis_phone_setup action=enable if shell_access is true, else action=open_accessibility and ask the user to turn on Mayra Android Automation.")

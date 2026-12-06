@@ -33,7 +33,8 @@ object JarvisMcp {
     const val INSTRUCTIONS = "Mayra controls the Mayra app, the whole phone and its files, and leads teams of sub-agents. The first message of a Mayra chat " +
         "has the full guide and tool list; jarvis_help repeats it. Call these tools directly by name (no searching, no config reading). " +
         "In the voice chat everything the user should hear goes through jarvis_speak; in a Mayra text chat you write normal replies. " +
-        "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). Files: jarvis_file_* (list, read, write, edit, move, delete). " +
+        "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). Notifications: jarvis_notifications (app, sender, text). " +
+        "Files: jarvis_file_* (list, read, write, edit, move, delete). " +
         "Big jobs go to jarvis_task_start (its own watched chat, optionally a team); pass your manager_id. Never wait or poll for tasks: " +
         "end your turn, the app reports back with a <jarvis_events> message. Keep multi-step work in jarvis_mission_set / jarvis_mission_update. " +
         "App help: jarvis_app_guide, jarvis_get_config, jarvis_open_settings. Ask before deleting anything or acting for the user on the phone."
@@ -371,6 +372,14 @@ object JarvisMcp {
             "Save to the Mayra memory note (preferences, names, what is in progress). Keep it short.",
             listOf("text"), "text" to prop("string", "Text to save"),
             "mode" to prop("string", "replace (default) or append", listOf("replace", "append"))))
+        // ---- notifications
+        put(tool("jarvis_notifications",
+            "Notifications that arrived on the phone: which app, who sent it and what it says. Use this when the user " +
+                "asks what came, who messaged, or to summarize the notification shade. action=list (default), clear or open_settings.",
+            emptyList(),
+            "action" to prop("string", "list (default), clear or open_settings", listOf("list", "clear", "open_settings")),
+            "limit" to prop("integer", "How many notifications, 1-50 (default 15)"),
+            "app" to prop("string", "Only from this app (label or package name)")))
         // ---- the phone and the files (JarvisDevice)
         val device = JarvisDevice.tools()
         for (i in 0 until device.length()) put(device.getJSONObject(i))
@@ -485,6 +494,7 @@ object JarvisMcp {
                     if (args.optBoolean("all")) { JarvisController.timers.value.forEach { JarvisController.cancelTimer(it.id) }; text("All timers cancelled.") }
                     else text(if (JarvisController.cancelTimer(args.optInt("id", -1))) "Cancelled." else "No such timer.")
                 }
+                "jarvis_notifications" -> notifications(context, args)
                 "jarvis_get_health" -> health(context)
                 "jarvis_open_url" -> {
                     var u = args.optString("url").trim()
@@ -667,6 +677,7 @@ object JarvisMcp {
         "jarvis_github_create_repo" -> "Creating ${args.optString("name").take(30)} on GitHub"
         "jarvis_new_session" -> "Starting fresh"
         "jarvis_memory_read", "jarvis_memory_write" -> "Updating memory"
+        "jarvis_notifications" -> "Checking notifications"
         "jarvis_phone_status" -> "Looking at the phone"
         "jarvis_phone_setup" -> "Checking phone control"
         "jarvis_phone_tree" -> "Reading the screen"
@@ -692,6 +703,40 @@ object JarvisMcp {
         else -> null
     }
 
+    private fun notifications(context: Context, args: JSONObject): JSONObject {
+        when (args.optString("action", "list").trim().lowercase().ifBlank { "list" }) {
+            "open_settings" -> {
+                JarvisNotifications.openSettings(context)
+                return text("Opened Android's notification-access page. Ask the user to turn on \"Mayra notifications\", then try again.")
+            }
+            "clear" -> {
+                JarvisNotifications.clear(context)
+                return text("Cleared Mayra's saved notifications.")
+            }
+        }
+        val access = JarvisNotifications.isEnabled(context)
+        val items = JarvisNotifications.recent(context, args.optInt("limit", DEFAULT_LIMIT), args.optString("app"))
+        return json(JSONObject().apply {
+            put("notification_access", access)
+            if (!access) put("hint", "Notification access is off. Use action=open_settings and ask the user to turn on \"Mayra notifications\".")
+            put("count", items.size)
+            put("notifications", JSONArray().apply {
+                items.forEach { n ->
+                    put(JSONObject().apply {
+                        put("app", n.app)
+                        put("package", n.packageName)
+                        if (n.sender.isNotBlank()) put("sender", n.sender)
+                        if (n.title.isNotBlank()) put("title", n.title)
+                        if (n.text.isNotBlank()) put("text", n.text)
+                        if (n.category.isNotBlank()) put("category", n.category)
+                        put("ago", ago(n.postedAt))
+                        put("time", n.postedAt)
+                    })
+                }
+            })
+        })
+    }
+
     private suspend fun health(context: Context): JSONObject {
         val sys = vm.agyBackend.systemConnectionState.value
         val claude = vm.claudeAccount.status.value
@@ -711,6 +756,11 @@ object JarvisMcp {
             put("jarvis", JSONObject().put("agent", JarvisPreferences.agent.value.lowercase())
                 .put("voice_engine", JarvisPreferences.ttsEngine.value).put("mic_allowed", JarvisController.hasMic())
                 .put("quiet_mode", JarvisPreferences.quietMode.value))
+            put("notifications", JSONObject().apply {
+                put("access", JarvisNotifications.isEnabled(context))
+                put("announce", JarvisPreferences.announceNotifications.value)
+                put("details", JarvisPreferences.announceNotificationDetails.value)
+            })
             put("phone_control", JSONObject().apply {
                 put("ready", com.mayraa.data.automation.AndroidAutomation.isServiceRunning())
                 put("accessibility_enabled", com.mayraa.data.automation.AndroidAutomation.isServiceEnabledInSettings(context))
@@ -1571,6 +1621,9 @@ object JarvisMcp {
             bool("jarvis_show_activity", "Show what Mayra is doing", true, { P.showActivity.value }, { P.showActivity.set(it) }),
             bool("jarvis_haptics", "Vibrate when listening starts", true, { P.haptics.value }, { P.haptics.set(it) }),
             bool("jarvis_earcons", "Tones when the mic opens and closes", true, { P.earcons.value }, { P.earcons.set(it) }),
+            bool("jarvis_announce_notifications", "Read incoming notifications out loud (which app, who and what it says; needs notification access)", true, { P.announceNotifications.value }, { P.announceNotifications.set(it) }),
+            bool("jarvis_announce_notification_details", "Include the sender and the message in notification announcements (off: only which app)", true, { P.announceNotificationDetails.value }, { P.announceNotificationDetails.set(it) }),
+            textS("jarvis_announce_notification_apps", "Only announce notifications from these apps, comma separated (labels or package names; empty = all apps)", true, { P.announceNotificationApps.value }, { P.announceNotificationApps.set(it) }),
             bool("jarvis_announce_done", "Say when any chat finishes", true, { P.announceDone.value }, { P.announceDone.set(it) }),
             bool("jarvis_announce_summary", "Also read the start of its reply", true, { P.announceSummary.value }, { P.announceSummary.set(it) }),
             bool("jarvis_announce_usage_low", "Warn when the 5-hour usage is almost gone", true, { P.announceUsageLow.value }, { P.announceUsageLow.set(it) }),

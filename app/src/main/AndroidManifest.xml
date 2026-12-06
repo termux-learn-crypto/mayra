@@ -357,6 +357,17 @@
                 android:resource="@xml/automation_accessibility_service" />
         </service>
 
+        <!-- Mayra notification reader: says who wrote and what the notification says (needs notification access) -->
+        <service
+            android:name="com.mayraa.data.jarvis.JarvisNotificationListener"
+            android:label="@string/notification_listener_name"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Mayra hands-free mode: keeps the microphone available while it listens for the wake phrase -->
         <service
             android:name="com.mayraa.data.jarvis.JarvisService"

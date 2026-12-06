@@ -100,7 +100,7 @@ Server mode (Settings → Servers): the bridge, the Antigravity hub, Claude Code
 the phone only shows the UI. Turn on Remote server (SSH), enter the bridge and hub addresses, SSH host, user and key, Save, Reopen.
 The full guide is docs/remote-server.md in the Mayra repository.
 """.trim()),
-            Entry("jarvis", listOf("mayra", "jarvis", "voice", "hands-free", "hands free", "wake", "trigger", "orb", "listen", "send", "quiet", "headset", "tile"), """
+            Entry("jarvis", listOf("mayra", "jarvis", "voice", "hands-free", "hands free", "wake", "trigger", "orb", "listen", "send", "quiet", "headset", "tile", "notification", "notifications"), """
 Mayra (Settings → Mayra): talk to the app hands-free. Triggers: tap the orb, the notification's Talk button, the Quick Settings
 tile "Mayra", a headset / Bluetooth button (one press talks or sends, two presses stop), or a wake phrase while hands-free is on.
 Long-press the orb for the Mayra panel (tasks, conversation, typing, quick switches).
@@ -111,6 +111,9 @@ After Mayra speaks it listens for a reply when it expects one (or always / never
 mic closes. Settings → Mayra → Personality & you: whom Mayra speaks as (female, male, neutral: matters in Hindi and similar
 languages) and notes about you (what to call you, language, context), sent with the first message of every Mayra chat.
 The side-talk filter ignores what you say to other people. Quiet mode shows answers instead of speaking. Keep-screen-on, orb size and look are in the Look section.
+Notifications: allow Notification access in Setup and Mayra says which app sent one, who wrote and what it says; ask "kya aya",
+"kisne message kiya" or "notifications batao" to hear the latest (jarvis_notifications). The speaker and message can be left out,
+and announcements can be limited to some apps.
 Mayra's own options can be changed by voice (jarvis_set_setting keys starting with jarvis_).
 """.trim()),
             Entry("tasks", listOf("task", "background", "monitor", "manager", "running", "progress", "status", "redirect"), """
