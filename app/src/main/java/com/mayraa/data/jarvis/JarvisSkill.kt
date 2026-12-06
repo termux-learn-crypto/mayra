@@ -118,9 +118,11 @@ Automation accessibility service):
   and text — instead of opening the shade. Use `action=clear` when the user says to clear them, and `action=open_settings`
   when notification access is off. `jarvis_set_setting(key="jarvis_announce_notification_apps", value="WhatsApp, Gmail")`
   limits announcements to those apps.
-- Staying on: Mayra starts its phone service and hands-free again by itself after a reboot or an app update, if
-  hands-free was on. Android must also be told not to pause Mayra: Setup → "Keep running in the background" (battery
-  unrestricted). If the user says Mayra stopped working in the background, check that step first.
+- Staying on: with hands-free on the microphone stays open until the user turns hands-free off or says bye/stop; silence
+  never closes it, and a recognizer error is retried instead of leaving the mic off. Mayra starts its phone service and
+  hands-free again by itself after a reboot, a restart or an app update, if hands-free was on. Android must also be told
+  not to pause Mayra: Setup → "Keep running in the background" (battery unrestricted). If the user says Mayra stopped
+  working in the background, check that step first.
 - Element ids are replaced by every tree call and every screen change: use them at once, then read the tree again to see what
   actually happened. Never assume a tap worked.
 - Chain the steps in one turn, the way a person uses the phone: open the app → wait → read → tap → type → read → tap send. Do

@@ -13,6 +13,7 @@ import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -36,6 +37,7 @@ import com.mayraa.i18n.L
 class JarvisService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
+    private var keepJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var session: MediaSession? = null
     private var clicks = 0
@@ -65,6 +67,10 @@ class JarvisService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // The system can start this service after an update, a reboot or a restart without the app's screen having
+        // run. Connect the controller (the same one the screen uses) so the microphone and the wake phrase come back
+        // instead of going quiet until the user opens Mayra.
+        if (intent?.action != ACTION_STOP) attachController()
         when (intent?.action) {
             ACTION_TALK -> {
                 if (JarvisController.isAttached) JarvisController.onMicPressed()
@@ -109,7 +115,35 @@ class JarvisService : Service() {
                 runCatching { getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notification(text, p)) }
             }
         }
+        // Watchdog: hands-free stays on until the user turns it off. After Android restarted the app process, or the
+        // recognizer went quiet without an error, the controller is connected again and the microphone reopened.
+        keepJob?.cancel()
+        keepJob = scope.launch {
+            while (true) {
+                delay(60_000)
+                if (!JarvisPreferences.enabled.value || !JarvisPreferences.voiceAssistant.value) continue
+                if (!JarvisPreferences.handsFree.value) continue
+                try {
+                    if (!JarvisController.isAttached) attachController()
+                    if (JarvisController.isAttached) {
+                        acquireWakeLock()
+                        JarvisController.ensureContinuousListening()
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "keep alive: ${e.message}")
+                }
+            }
+        }
         return START_STICKY
+    }
+
+    /** Brings up the same voice controller the screen uses when the app was started by the service alone. */
+    private fun attachController() {
+        if (JarvisController.isAttached) return
+        if (!JarvisPreferences.enabled.value || !JarvisPreferences.voiceAssistant.value) return
+        runCatching {
+            JarvisController.attach(application, com.mayraa.ui.chat.ChatViewModelHolder.get(application))
+        }.onFailure { Log.w(TAG, "controller did not start: ${it.message}") }
     }
 
     /**
@@ -179,7 +213,8 @@ class JarvisService : Service() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mayra:jarvis").apply {
             setReferenceCounted(false)
-            acquire(6 * 60 * 60 * 1000L)
+            // Hands-free stays on until the user turns it off: the CPU must not sleep under the open microphone.
+            acquire()
         }
     }
 
@@ -221,6 +256,7 @@ class JarvisService : Service() {
 
     override fun onDestroy() {
         job?.cancel()
+        keepJob?.cancel()
         clickJob?.cancel()
         scope.cancel()
         runCatching { session?.isActive = false; session?.release() }
@@ -231,6 +267,7 @@ class JarvisService : Service() {
     }
 
     companion object {
+        private const val TAG = "JarvisService"
         private const val CHANNEL = "jarvis_hands_free"
         private const val NOTIF_ID = 7712
         const val ACTION_TALK = "com.mayraa.jarvis.TALK"

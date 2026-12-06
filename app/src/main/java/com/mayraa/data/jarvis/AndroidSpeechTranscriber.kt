@@ -28,6 +28,7 @@ class AndroidSpeechTranscriber(
 
     private val _amp = MutableStateFlow(0.08f)
     override val latestAmplitude: StateFlow<Float> = _amp.asStateFlow()
+    override val isSessionActive: Boolean get() = active
 
     private var recognizer: SpeechRecognizer? = null
     @Volatile private var active = false

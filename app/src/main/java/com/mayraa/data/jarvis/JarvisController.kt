@@ -211,6 +211,8 @@ object JarvisController {
     @Volatile private var conversationClosed = true
     /** Last time the continuous mode reopened the microphone (debounce, so a failing mic is not retried in a tight loop). */
     @Volatile private var lastAutoListenAt = 0L
+    /** Consecutive recognizer errors: the hands-free microphone is retried with a growing pause, never left off. */
+    @Volatile private var sttErrors = 0
     @Volatile private var pendingAsk: CompletableDeferred<String>? = null
     private val askMutex = Mutex()
     private val androidStt by lazy { AndroidSpeechTranscriber(app) { JarvisPreferences.sttLanguage.value } }
@@ -259,15 +261,17 @@ object JarvisController {
         // Hands-free was on before the app process ended (closed, updated, rebooted): keep it on and start the
         // microphone service again, so Mayra keeps running instead of going quiet until the user notices.
         if (JarvisPreferences.handsFree.value && JarvisPreferences.voiceAssistant.value) {
-            if (hasMic()) {
+            if (!hasMic()) {
+                JarvisPreferences.handsFree.set(false)
+            } else if (!JarvisService.isRunning) {
                 runCatching { JarvisService.start(app) }
                     .onFailure { showProblem(L.jarvis.service.handsFreeCouldntStartAndroidDoesnt) }
-            } else {
-                JarvisPreferences.handsFree.set(false)
             }
         }
         JarvisTasks.start(application, scope)
         scope.launch { pollLoop() }
+        // hands-free was on: the microphone comes back with the app process (also when only the service started it)
+        openContinuousMicrophone()
         scope.launch { sendLoop() }
         scope.launch { permissionLoop() }
         scope.launch { questionLoop() }
@@ -315,9 +319,49 @@ object JarvisController {
         if (target) {
             if (!hasMic()) { showNotice(L.jarvis.controller.allowTheMicrophoneFirst, "mic"); JarvisPreferences.handsFree.set(false); return }
             JarvisService.start(app)
+            // in continuous mode the microphone is open at once and stays open until the user turns hands-free off
+            openContinuousMicrophone()
         } else {
             stopWake()
             JarvisService.stop(app)
+            // turning hands-free off really stops the microphone (the session is open, not just the service)
+            conversationClosed = true
+            inConversation = false
+            expectingReply = false
+            cancelListening()
+        }
+    }
+
+    /** Hands-free is on with the voice assistant: the microphone stays open until bye/stop or hands-free off. */
+    fun continuousListening(): Boolean =
+        JarvisPreferences.voiceAssistant.value && JarvisPreferences.handsFree.value && hasMic()
+
+    /**
+     * Continuous mode: a listening session is kept open, also while the app is in the background, until the user turns
+     * hands-free off or says bye/stop. Nothing is opened while Mayra is talking or a turn is running.
+     */
+    private fun openContinuousMicrophone() {
+        if (!continuousListening()) return
+        if (listening.value || isSpeaking() || computeBusy()) return
+        conversationClosed = false
+        inConversation = true
+        scope.launch {
+            if (!listening.value && !isSpeaking() && !computeBusy()) startListening(origin = Origin.FOLLOWUP, quiet = true)
+        }
+    }
+
+    /**
+     * Keeps hands-free listening after the app or the microphone service was restarted, or the recognizer shut down by
+     * itself. After "bye"/"stop" the microphone stays off until the user starts it again (that is not overridden).
+     */
+    fun ensureContinuousListening() {
+        if (!continuousListening() || conversationClosed) return
+        if (listening.value || isSpeaking() || computeBusy()) return
+        val now = System.currentTimeMillis()
+        if (now - lastAutoListenAt < 900) return
+        lastAutoListenAt = now
+        scope.launch {
+            if (!listening.value && !isSpeaking() && !computeBusy()) startListening(origin = Origin.FOLLOWUP, quiet = true)
         }
     }
 
@@ -399,16 +443,20 @@ object JarvisController {
                             else -> listenAfterRequested
                         }
                         listenAfterRequested = false
-                        if (wanted) startListening(origin = Origin.FOLLOWUP)
+                        if (wanted) startListening(origin = Origin.FOLLOWUP, quiet = continuousListening())
                     }
                     if (wasBusy && !isBusy) { touch(); onJarvisTurnEnded() }
                     // Continuous conversation: the microphone must not close between turns. Whenever nothing is
-                    // happening it reopens, until the user says bye/stop (conversationClosed).
-                    val continuous = JarvisPreferences.listenAfter.value == "always" && JarvisPreferences.voiceAssistant.value
+                    // happening it reopens, until the user says bye/stop (conversationClosed). A recognizer that shut
+                    // down by itself (background, a network blip) is replaced with a fresh session, not left off.
+                    val continuous = continuousListening()
+                    if (continuous && listening.value && !speaking && !isBusy && activeStt?.isSessionActive == false) {
+                        cancelListening()
+                    }
                     if (continuous && !conversationClosed && !listening.value && !speaking && !isBusy &&
                         pendingAsk == null && hasMic() && now - lastAutoListenAt > 900) {
                         lastAutoListenAt = now
-                        if (!startListening(origin = Origin.FOLLOWUP)) conversationClosed = true
+                        if (!startListening(origin = Origin.FOLLOWUP, quiet = true)) conversationClosed = true
                     }
                     if (isBusy && now - lastExplicitStatusAt > 3000) {
                         deriveToolStatus()?.let { if (it != lastDerived) { lastDerived = it; postStatus(it, explicit = false) } }
@@ -935,7 +983,7 @@ object JarvisController {
         _sendProgress.value = 0f
     }
 
-    fun startListening(initial: String = "", origin: Origin = Origin.BUTTON): Boolean {
+    fun startListening(initial: String = "", origin: Origin = Origin.BUTTON, quiet: Boolean = false): Boolean {
         if (!JarvisPreferences.enabled.value) return false
         if (!JarvisPreferences.voiceAssistant.value) {
             showNotice(L.jarvis.controller.jarvisIsSetToChatOnly, "settings")
@@ -971,7 +1019,7 @@ object JarvisController {
         listening.value = true
         inConversation = true
         _phase.value = Phase.LISTENING
-        cue(1)
+        if (!quiet) cue(1)
         val t = transcriber()
         activeStt = t
         t.startTranscriptionSession(
@@ -1001,6 +1049,7 @@ object JarvisController {
      */
     private fun onHeardChanged(text: String) {
         _heard.value = text
+        if (text.isNotBlank()) sttErrors = 0
         val norm = JarvisPhrases.normalize(text)
         val now = System.currentTimeMillis()
         synchronized(textHistory) {
@@ -1074,8 +1123,8 @@ object JarvisController {
                     else -> NO_SPEECH_MS
                 }
                 if (n - startedAt > limit && n - lastLoudAt > 1200) {
-                    // Continuous conversation ("always"): no word is fine, the microphone waits until bye/stop.
-                    if (JarvisPreferences.listenAfter.value != "always" || origin != Origin.FOLLOWUP) {
+                    // Continuous conversation (hands-free): no word is fine, the microphone waits until bye/stop.
+                    if (!continuousListening() || origin != Origin.FOLLOWUP) {
                         // no word at all: the microphone closes (a soft tone tells the user it stopped waiting)
                         if (origin == Origin.FOLLOWUP) cue(4)
                         cancelListening()
@@ -1173,17 +1222,36 @@ object JarvisController {
         Log.w(TAG, "stt error: $err")
         val wasAndroid = t === androidStt
         val origin = listenOrigin
+        val continuous = continuousListening()
         cancelListening()
         if (!wasAndroid) {
             // the agent's dictation is unavailable: say so and use the device recognizer from now on (this app session)
             showNotice("Dictation unavailable ($err). Using the device recognizer.")
             sttFallback = true
             scope.launch { delay(300); startListening(origin = origin) }
-        } else {
-            showNotice(err)
-            conversationClosed = true
-            inConversation = false
+            return
         }
+        // No recognizer or no permission cannot recover by retrying: close as before.
+        val unusable = err.contains("no speech recognizer", true) || err.contains("permission", true)
+        if (continuous && !unusable) {
+            // Hands-free stays on until the user turns it off: the microphone is retried quietly after a short pause
+            // instead of being left off (a network blip or the background must not end the conversation).
+            conversationClosed = false
+            inConversation = true
+            sttErrors = (sttErrors + 1).coerceAtMost(8)
+            val wait = (1200L * sttErrors).coerceAtMost(10_000L)
+            Log.w(TAG, "hands-free microphone retried in ${wait}ms")
+            scope.launch {
+                delay(wait)
+                if (continuousListening() && !conversationClosed && !listening.value && !isSpeaking() && !computeBusy()) {
+                    startListening(origin = Origin.FOLLOWUP, quiet = true)
+                }
+            }
+            return
+        }
+        showNotice(err)
+        conversationClosed = true
+        inConversation = false
     }
 
     private fun cancelListening() {

@@ -8,6 +8,9 @@ interface SpeechTranscriber {
     /** 0.08..1 microphone level for the waveform. */
     val latestAmplitude: StateFlow<Float>
 
+    /** False when the recognizer has shut itself down without an error left to retry: the session must be started again. */
+    val isSessionActive: Boolean get() = true
+
     /**
      * [onPartialText] receives the utterance being spoken, [onFinalText] the finished utterance; both carry only the
      * current utterance, not the whole dictation.
