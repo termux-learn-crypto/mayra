@@ -845,7 +845,7 @@ object JarvisController {
             while (listening.value && w < 30 &&
                 (System.currentTimeMillis() - lastLoudAt < 1500 || _heard.value.isNotBlank())
             ) { delay(500); w++ }
-            if (!JarvisPreferences.enabled.value) return
+            if (!JarvisPreferences.enabled.value) return@launch
             // close the idle microphone so Mayra does not hear its own announcement; hands-free reopens it after speaking
             if (listening.value) cancelListening()
             addLog("Mayra", t)
