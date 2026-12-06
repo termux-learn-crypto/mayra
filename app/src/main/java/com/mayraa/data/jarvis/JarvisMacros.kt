@@ -99,7 +99,7 @@ object JarvisMacros {
         return true
     }
 
-    fun run(context: Context, name: String): JSONObject {
+    suspend fun run(context: Context, name: String): JSONObject {
         val macro = store(context).optJSONObject(name) ?: return err("No macro called \"$name\". Use jarvis_macro_list.")
         val steps = macro.optJSONArray("steps") ?: return err("Macro \"$name\" has no steps.")
         return runBlockingSteps(context, steps)
