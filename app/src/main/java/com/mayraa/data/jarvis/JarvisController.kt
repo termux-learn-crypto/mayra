@@ -836,10 +836,20 @@ object JarvisController {
         val t = text.trim()
         if (t.isEmpty() || !JarvisPreferences.enabled.value) return
         scope.launch {
+            // an answer Mayra is waiting for comes first: never talk over the user's "haan"/"nahi"
             var w = 0
-            while ((listening.value || pendingAsk != null) && w < 240) { delay(500); w++ }
+            while (pendingAsk != null && w < 60) { delay(500); w++ }
+            // the microphone is open in hands-free mode the whole time: wait for the user's sentence to end, not
+            // for the microphone to close (it never does in "always" mode). An announcement is never lost.
+            w = 0
+            while (listening.value && w < 30 &&
+                (System.currentTimeMillis() - lastLoudAt < 1500 || _heard.value.isNotBlank())
+            ) { delay(500); w++ }
+            if (!JarvisPreferences.enabled.value) return
+            // close the idle microphone so Mayra does not hear its own announcement; hands-free reopens it after speaking
+            if (listening.value) cancelListening()
             addLog("Mayra", t)
-            speakOut(t)
+            speakOut(t, wait = true)
         }
     }
 
