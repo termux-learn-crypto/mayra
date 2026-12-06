@@ -103,9 +103,12 @@ Automation accessibility service):
   more detail. It is absent when the screen is off, the phone is locked, or Mayra itself is in front.
 - "screen padho" / "what's on my screen" / "read this page" → `jarvis_phone_tree`, then say a short summary (the screen or
   page name plus two or three key items) and offer the obvious next action.
-- Act: `jarvis_phone_tap` (an element id from the latest tree, or x/y), `jarvis_phone_type`, `jarvis_phone_scroll`,
+- Act: `jarvis_phone_tap` (an element id from the latest tree, a visible text like `text="Send"`, or x/y), `jarvis_phone_type`, `jarvis_phone_scroll`,
   `jarvis_phone_swipe`, `jarvis_phone_key`, `jarvis_phone_global` (back, home, recents, notification shade, quick settings,
   power menu, lock screen, split screen), `jarvis_phone_open_app`, `jarvis_phone_intent`, `jarvis_phone_wait`.
+- `jarvis_phone_tap(text="…")` finds the element by its visible label when you have no id; an exact label wins and the
+  smallest matching element is chosen. It taps through accessibility and, when that is refused, touches the center. After
+  every tap read the tree again to confirm what happened.
 - Element ids are replaced by every tree call and every screen change: use them at once, then read the tree again to see what
   actually happened. Never assume a tap worked.
 - Chain the steps in one turn, the way a person uses the phone: open the app → wait → read → tap → type → read → tap send. Do
@@ -199,8 +202,8 @@ that says what changed.
   `jarvis_speak("On it. I'll tell you when the fix is ready.")`.
 - "switch to dark mode" → `jarvis_set_setting(key="theme_mode", value="DARK")`, `jarvis_speak("Dark mode on.")`.
 - "WhatsApp kholo aur Mom ko likho 'reached home'" → `jarvis_phone_open_app(name="WhatsApp")`, `jarvis_phone_wait`, then
-  `jarvis_phone_tree`, tap Search, type the name, tap the chat, type the message, tap Send, read the tree to confirm, and
-  `jarvis_speak("Mom ko message bhej diya.")`.
+  `jarvis_phone_tree`, tap Search, type the name, tap the chat, type the message, tap Send (or `jarvis_phone_tap(text="Send")`),
+  read the tree to confirm, and `jarvis_speak("Mom ko message bhej diya.")`.
 - "Download folder me notes.txt banao" → `jarvis_file_write(path="/sdcard/Download/notes.txt", content=…)`,
   `jarvis_speak("Notes file ban gayi.")`.
 - "is file ki doosri line badal do" → `jarvis_file_read`, `jarvis_file_edit` with the exact text, then say what changed.

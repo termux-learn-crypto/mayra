@@ -134,10 +134,11 @@ object AndroidAutomation {
             "max_width" to prop("integer", "Scale down to at most this width in pixels (default 1080)"),
             "quality" to prop("integer", "JPEG quality 10-100 (default 70)")
         ))
-        put(tool("android_tap", "Tap (or long-press) an element by id, or a point in screen pixels.", emptyList(),
+        put(tool("android_tap", "Tap (or long-press) an element by id, by its visible text, or a point in screen pixels.", emptyList(),
             elementId,
-            "x" to prop("number", "Screen x in pixels, when no element_id"),
-            "y" to prop("number", "Screen y in pixels, when no element_id"),
+            "text" to prop("string", "Visible text/description of the element to tap, when you have no element_id (e.g. \"Send\")"),
+            "x" to prop("number", "Screen x in pixels, when no element_id and no text"),
+            "y" to prop("number", "Screen y in pixels, when no element_id and no text"),
             "long_press" to prop("boolean", "Long-press instead of tap")
         ))
         put(tool("android_type_text", "Type into a text field: the given element, or the focused field. Replaces its text unless append is true.",
@@ -611,22 +612,82 @@ object AndroidAutomation {
     private suspend fun tapAt(svc: AutomationAccessibilityService, x: Float, y: Float, long: Boolean): Boolean =
         svc.gesture(Path().apply { moveTo(x, y) }, if (long) 700 else 60)
 
+    /**
+     * The best visible element whose text, description, hint or resource id matches [text]: an exact match beats a
+     * word-start, which beats a part, and among equals the smallest element wins (the button, not the whole list).
+     */
+    private fun findByText(svc: AutomationAccessibilityService, text: String): AccessibilityNodeInfo? {
+        val needle = text.trim().lowercase()
+        if (needle.isEmpty()) return null
+        val root = svc.rootInActiveWindow ?: return null
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        val r = Rect()
+        var best: AccessibilityNodeInfo? = null
+        var bestScore = Int.MAX_VALUE
+        var bestArea = Int.MAX_VALUE
+        var visited = 0
+        while (queue.isNotEmpty() && visited < 900) {
+            val n = queue.removeFirst()
+            visited++
+            if (!n.isVisibleToUser) continue
+            val fields = listOf(
+                n.text?.toString()?.trim().orEmpty(),
+                n.contentDescription?.toString()?.trim().orEmpty(),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) n.hintText?.toString()?.trim().orEmpty() else "",
+                n.viewIdResourceName?.substringAfter(":id/").orEmpty()
+            ).filter { it.isNotEmpty() }
+            var score = Int.MAX_VALUE
+            for (f in fields) {
+                val s = f.lowercase()
+                val sc = when {
+                    s == needle -> 0
+                    s.startsWith(needle) -> 1
+                    s.contains(needle) -> 2
+                    else -> 4
+                }
+                if (sc < score) score = sc
+            }
+            if (score <= 3) {
+                n.getBoundsInScreen(r)
+                val area = r.width().coerceAtLeast(0) * r.height().coerceAtLeast(0)
+                if (score < bestScore || (score == bestScore && area < bestArea)) {
+                    bestScore = score
+                    bestArea = area
+                    best = n
+                }
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
+        }
+        return best
+    }
+
+    private suspend fun clickNode(svc: AutomationAccessibilityService, node: AccessibilityNodeInfo, long: Boolean): Boolean {
+        val action = if (long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK
+        val target = generateSequence(node) { it.parent }.firstOrNull { if (long) it.isLongClickable else it.isClickable }
+        if (target?.performAction(action) == true) return true
+        // Not clickable through accessibility (custom views, games): touch its center instead
+        val r = Rect().also { (target ?: node).getBoundsInScreen(it) }
+        if (r.width() <= 0 || r.height() <= 0) return false
+        return tapAt(svc, r.exactCenterX(), r.exactCenterY(), long)
+    }
+
     private suspend fun tap(svc: AutomationAccessibilityService, args: JSONObject): JSONObject {
         val long = args.optBoolean("long_press")
-        val (id, node) = element(args)
+        val text = args.optString("text").trim()
+        val (id, byId) = element(args)
+        var node = byId
+        if (id != null && node == null && text.isNotEmpty()) node = findByText(svc, text)
+        if (id != null && node == null) return staleElement(id)
+        if (node == null && text.isNotEmpty()) node = findByText(svc, text)
         val what: String
-        if (id != null) {
-            node ?: return staleElement(id)
-            val action = if (long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK
-            val target = generateSequence(node) { it.parent }.firstOrNull { if (long) it.isLongClickable else it.isClickable }
-            if (target?.performAction(action) != true) {
-                // Not clickable through accessibility (custom views, games): touch its center instead
-                val r = Rect().also { node.getBoundsInScreen(it) }
-                if (!tapAt(svc, r.exactCenterX(), r.exactCenterY(), long)) return error("Couldn't tap $id (the screen may be off or locked).")
-            }
-            what = id
+        if (node != null) {
+            if (!clickNode(svc, node, long)) return error("Couldn't tap ${id ?: "\"$text\""} (the screen may be off or locked).")
+            what = id ?: "\"$text\""
         } else {
-            if (!args.has("x") || !args.has("y")) return error("Give element_id, or x and y.")
+            val hasText = text.isNotEmpty()
+            if (hasText) return error("No visible element with \"$text\". Read the tree again (jarvis_phone_tree or android_get_ui_tree) and use its element_id, or give x and y.")
+            if (!args.has("x") || !args.has("y")) return error("Give element_id, text, or x and y.")
             val x = args.getDouble("x").toFloat()
             val y = args.getDouble("y").toFloat()
             if (!tapAt(svc, x, y, long)) return error("The tap was cancelled (the screen may be off or locked).")

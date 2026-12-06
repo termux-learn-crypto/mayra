@@ -82,10 +82,11 @@ object JarvisDevice {
             emptyList(),
             "max_width" to prop("integer", "Scale down to at most this width (default 1080)"),
             "quality" to prop("integer", "JPEG quality 10-100 (default 70)")))
-        put(tool("jarvis_phone_tap", "Tap or long-press an element by id, or a point in screen pixels.", emptyList(),
+        put(tool("jarvis_phone_tap", "Tap or long-press an element by id, by its visible text, or a point in screen pixels.", emptyList(),
             elementId,
-            "x" to prop("number", "Screen x in pixels when no element_id"),
-            "y" to prop("number", "Screen y in pixels when no element_id"),
+            "text" to prop("string", "Visible text/description to tap when you have no element_id (e.g. \"Send\")"),
+            "x" to prop("number", "Screen x in pixels when no element_id and no text"),
+            "y" to prop("number", "Screen y in pixels when no element_id and no text"),
             "long_press" to prop("boolean", "Long-press instead of tap")))
         put(tool("jarvis_phone_type",
             "Type into a text field: the given element or the focused field. Replaces the text unless append=true; submit presses enter/search/send.",
