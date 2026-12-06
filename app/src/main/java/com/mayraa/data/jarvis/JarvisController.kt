@@ -1389,11 +1389,31 @@ object JarvisController {
                 inConversation = false
                 speakOut(L.jarvis.controller.okay)
             }
-            said(P.cmdRepeat) -> {
-                val last = _said.value.ifBlank { _log.value.lastOrNull { it.first == "Mayra" }?.second.orEmpty() }
-                // repeating a question opens the microphone for its answer again
-                if (last.trimEnd().endsWith("?")) { listenAfterRequested = true; expectingReply = true }
-                speakOut(last.ifBlank { L.jarvis.controller.iHaventSaidAnythingYet })
+            said(P.cmdCall) -> {
+                // "call [name]" - initiate a phone call
+                val words = Regex("[a-zA-Z\\u0900-\\u097F\\u0980-\\u09FF ]+").findAll(text.lowercase()).map { it.value.trim() }.filter { it.isNotEmpty() }
+                val name = words.drop(1).joinToString(" ").trim()
+                if (name.isNotBlank()) {
+                    // Need CALL_PHONE permission; if not granted, ask user
+                    if (!hasMic()) { showNotice(L.jarvis.controller.allowTheMicrophoneFirst, "mic"); return true }
+                    // Try to open the dialer with the name
+                    val intent = Intent(Intent.ACTION_CALL).apply {
+                        data = android.net.Uri.parse("tel:$name")
+                    }
+                    try {
+                        // We need permission; if not granted, show a notice
+                        if (ContextCompat.checkSelfPermission(app, android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                            runCatching { app.startActivity(intent) }.onFailure { showProblem(L.jarvis.controller.couldNotMakeCall) }
+                        } else {
+                            showNotice(L.jarvis.controller.allowTheMicrophoneFirst, "call")
+                        }
+                    } catch (e: Exception) {
+                        showProblem(L.jarvis.controller.couldNotMakeCall)
+                    }
+                } else {
+                    speakOut(L.jarvis.controller.specifyName)
+                }
+                return true
             }
             said(P.cmdSlower) || said(P.cmdFaster) -> {
                 val faster = said(P.cmdFaster)

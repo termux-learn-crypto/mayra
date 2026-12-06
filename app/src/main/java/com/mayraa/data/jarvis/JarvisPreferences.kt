@@ -145,6 +145,7 @@ object JarvisPreferences {
     // All empty until the user adds phrases, so nothing fires by surprise.
     val cmdStop = pref("cmd_stop", "")
     val cmdBye = pref("cmd_bye", "")
+    val cmdCall = pref("cmd_call", "call")
     val cmdRepeat = pref("cmd_repeat", "")
     val cmdSlower = pref("cmd_slower", "")
     val cmdFaster = pref("cmd_faster", "")
