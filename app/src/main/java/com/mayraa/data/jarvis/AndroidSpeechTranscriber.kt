@@ -74,6 +74,11 @@ class AndroidSpeechTranscriber(
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, language().ifBlank { "en" })
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.packageName)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            // Stay in one session through silence and background sound (music, video): the microphone indicator then
+            // stops flickering on and off between short recognition sessions. Not every recognizer honours these.
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 8_000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 8_000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1_500L)
         }
         runCatching { recognizer?.startListening(intent) }
     }
@@ -106,8 +111,8 @@ class AndroidSpeechTranscriber(
             val t = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().ifBlank { lastPartial }
             lastPartial = ""
             if (t.isNotBlank()) onFinal(t)
-            // the recognizer stops after each sentence: go on
-            main.postDelayed({ listen() }, 150)
+            // the recognizer stops after each sentence: go on (as fast as possible, so the mic barely blinks)
+            main.postDelayed({ listen() }, 60)
         }
 
         override fun onError(error: Int) {
@@ -117,7 +122,7 @@ class AndroidSpeechTranscriber(
                     val t = lastPartial
                     lastPartial = ""
                     if (t.isNotBlank()) onFinal(t)
-                    main.postDelayed({ listen() }, 250)
+                    main.postDelayed({ listen() }, 60)
                 }
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> main.postDelayed({ begin() }, 600)
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {

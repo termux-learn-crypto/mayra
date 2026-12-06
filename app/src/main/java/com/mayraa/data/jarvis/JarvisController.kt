@@ -640,6 +640,27 @@ object JarvisController {
         "four" to 4, "fourth" to 4, "4" to 4, "five" to 5, "fifth" to 5, "5" to 5, "six" to 6, "sixth" to 6, "6" to 6
     )
 
+    /** A spoken yes / no (Hindi and Hinglish included) for questions whose options are "Yes" / "No". */
+    private val answerYes = Regex(
+        "\\b(yes|yeah|yep|yup|ok|okay|sure|allow|approve|confirm|proceed|haan|han|haa|ha|haanji|hanji|ji|bilkul|theek|thik|sahi|karo|kardo|chalao|chalo)\\b" +
+            "|(हाँ|हां|हाँजी|हांजी|जी|बिल्कुल|ठीक|सही|करो|चलाओ|चलो)",
+        RegexOption.IGNORE_CASE
+    )
+    private val answerNo = Regex(
+        "\\b(no|nope|nah|nahi|nahin|nai|na|mat|nako|never|cancel|stop|reject|deny|band|chhodo|chodo)\\b" +
+            "|(नहीं|नही|ना|मत|बंद|छोड़ो|रद्द|नको)",
+        RegexOption.IGNORE_CASE
+    )
+    private val optionYes = Regex(
+        "\\b(yes|yeah|ok|okay|sure|allow|approve|run|proceed|confirm|continue|accept|haan|ha|karo|chalao)\\b" +
+            "|(हाँ|हां|करो|चलाओ)",
+        RegexOption.IGNORE_CASE
+    )
+    private val optionNo = Regex(
+        "\\b(no|nahi|nahin|cancel|deny|reject|stop|dont|mat|band|skip)\\b|(नहीं|नही|ना|मत|बंद|छोड़ो)",
+        RegexOption.IGNORE_CASE
+    )
+
     private fun pickOptions(answer: String, q: ChoiceQuestion): Pair<List<ChoiceOption>, String?> {
         val a = answer.lowercase()
         val words = Regex("[a-z0-9']+").findAll(a).map { it.value }.toList()
@@ -652,6 +673,15 @@ object JarvisController {
             if (label.isNotBlank() && (a.contains(label) || (sig.isNotEmpty() && sig.count { it in words } * 2 >= sig.size))) picked += o
         }
         if (q.isMultiSelect && ("all" in words || "everything" in words)) picked.addAll(opts)
+        // "haan" / "yes" and "nahi" / "no" answer Yes/No style options even when the labels are in English
+        if (picked.isEmpty()) {
+            val yesHere = opts.filter { optionYes.containsMatchIn(it.label) && !optionNo.containsMatchIn(it.label) }
+            val noHere = opts.filter { optionNo.containsMatchIn(it.label) && !optionYes.containsMatchIn(it.label) }
+            when {
+                yesHere.size == 1 && answerYes.containsMatchIn(a) -> picked += yesHere.first()
+                noHere.size == 1 && answerNo.containsMatchIn(a) -> picked += noHere.first()
+            }
+        }
         val selected = if (q.isMultiSelect) picked.toList() else picked.take(1)
         val write = if (selected.isEmpty() && (q.allowCustomAnswer || opts.isEmpty())) answer.trim() else null
         return selected to write
@@ -2425,21 +2455,22 @@ object JarvisController {
                 val prefix = if (risky) L.jarvis.controller.carefulThisLooksRisky else ""
                 val question = L.jarvis.controller.prefixWhoWantsToSummaryApprove(prefix, who, p.summary) +
                     (if (risky) L.jarvis.controller.toApproveItSayYesRunIt else "")
-                // music and videos pause while the user answers, so they can't answer for them
-                JarvisVoice.holdMedia(true)
-                val answer = try { ask(question) } finally { JarvisVoice.holdMedia(false) }
+                // the song keeps playing: the question is mixed over it (the voice only ducks the music) and the song
+                // comes back right after. Only a short, clear answer counts, so the lyrics cannot approve anything.
+                val answer = ask(question)
                 // the screen went off or locked meanwhile: the answer may not be the user's
                 if (answer != null && !userPresent()) { waitForUnlock(p); continue }
                 when (JarvisYesNo.parse(answer, risky)) {
                     JarvisYesNo.Decision.YES_ALL -> {
                         p.approve()
                         allPending().filter { it.key != p.key && it.risk != Risk.RISKY }.forEach { it.approve() }
+                        speakOut(L.jarvis.controller.approved)
                     }
-                    JarvisYesNo.Decision.YES -> p.approve()
+                    JarvisYesNo.Decision.YES -> { p.approve(); speakOut(L.jarvis.controller.approved) }
                     JarvisYesNo.Decision.NO -> { p.reject("The user said no by voice."); speakOut(L.jarvis.controller.rejected) }
                     JarvisYesNo.Decision.UNCLEAR -> {
                         if (answer != null) { p.reject("The user's answer was unclear, so nothing was approved."); speakOut(L.jarvis.controller.iDidntGetThatSoI) }
-                        else { handledPermissions.remove(p.key) /* ask again on the next look */; delay(20_000) }
+                        else { speakOut(L.jarvis.controller.didntHearThat); handledPermissions.remove(p.key) /* ask again on the next look */; delay(20_000) }
                     }
                 }
             } catch (e: Exception) {

@@ -3811,6 +3811,8 @@
     "jarvis.controller.carefulThisLooksRisky": "Careful, this looks risky. ",
     "jarvis.controller.prefixWhoWantsToSummaryApprove": "{prefix}{who} wants to {summary}. Approve?",
     "jarvis.controller.rejected": "Rejected.",
+    "jarvis.controller.approved": "Approved.",
+    "jarvis.controller.didntHearThat": "I didn't hear that.",
     "jarvis.controller.iDidntGetThatSoI": "I didn't get that, so I rejected it.",
     "jarvis.controller.aCommand": "a command",
     "jarvis.controller.titleIsDone": "{title} is done.",
