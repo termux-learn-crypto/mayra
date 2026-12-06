@@ -2,12 +2,14 @@ package com.mayraa.data.automation
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
@@ -36,6 +38,8 @@ class AutomationAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         instance = this
         runCatching { JarvisPreferences.init(this) }
+        // the service can be bound while YouTube is already open: start watching without waiting for an event
+        if (JarvisPreferences.skipYouTubeAds.value) startAdWatch()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -46,19 +50,31 @@ class AutomationAccessibilityService : AccessibilityService() {
             event.className?.toString()?.let { foregroundClass = it }
         }
         if (JarvisPreferences.skipYouTubeAds.value) {
-            val pkg = event.packageName?.toString() ?: foregroundPackage
-            if (pkg != null && pkg in AD_PACKAGES) scheduleAdScan()
+            val pkg = event.packageName?.toString()
+            if (pkg != null && pkg in AD_PACKAGES) {
+                // The first ad of a video usually arrives with a window change; later ones only change the content
+                // (or send no useful event at all), so a watcher keeps looking while YouTube is in front.
+                startAdWatch()
+                scheduleAdScan()
+            } else {
+                val fg = foregroundPackage
+                if (fg == null || fg !in AD_PACKAGES) stopAdWatch()
+            }
+        } else {
+            stopAdWatch()
         }
     }
 
     override fun onInterrupt() {}
 
     override fun onDestroy() {
+        stopAdWatch()
         if (instance === this) instance = null
         super.onDestroy()
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
+        stopAdWatch()
         if (instance === this) instance = null
         return super.onUnbind(intent)
     }
@@ -118,11 +134,52 @@ class AutomationAccessibilityService : AccessibilityService() {
     private var adScanQueued = false
     private var lastAdScanAt = 0L
     private var lastAdSkipAt = 0L
+    private var adWatchRunning = false
+    private var adWatchMisses = 0
+
+    /**
+     * While YouTube is in front this looks for the skip button once a second. Ads do not always announce themselves with
+     * a window change (only the first one of a video usually does), and a scan that only answers events therefore found
+     * the first ad and missed the rest.
+     */
+    private val adWatch = object : Runnable {
+        override fun run() {
+            if (!JarvisPreferences.skipYouTubeAds.value) {
+                adWatchRunning = false
+                return
+            }
+            val interactive = runCatching {
+                (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive
+            }.getOrNull() != false
+            if (interactive) {
+                val inAdApp = runCatching { scanForSkipButton() }.getOrDefault(false)
+                adWatchMisses = if (inAdApp) 0 else adWatchMisses + 1
+                // YouTube was left and its last window event was missed: stop looking, the next event starts it again.
+                if (adWatchMisses > 5) {
+                    adWatchRunning = false
+                    return
+                }
+            }
+            adHandler.postDelayed(this, 1_000L)
+        }
+    }
+
+    private fun startAdWatch() {
+        if (adWatchRunning) return
+        adWatchRunning = true
+        adWatchMisses = 0
+        adHandler.postDelayed(adWatch, 250L)
+    }
+
+    private fun stopAdWatch() {
+        adWatchRunning = false
+        adHandler.removeCallbacks(adWatch)
+    }
 
     private fun scheduleAdScan() {
         val now = SystemClock.uptimeMillis()
         // During the ad the tree changes constantly (the countdown); one scan every 400 ms is plenty.
-        if (adScanQueued || now - lastAdScanAt < 400 || now - lastAdSkipAt < 1_500) return
+        if (adScanQueued || now - lastAdScanAt < 400 || now - lastAdSkipAt < 1_000) return
         adScanQueued = true
         adHandler.postDelayed({
             adScanQueued = false
@@ -131,42 +188,76 @@ class AutomationAccessibilityService : AccessibilityService() {
         }, 150)
     }
 
-    /** The smallest enabled element whose label means "skip", so the button is tapped, not the whole player. */
-    private fun scanForSkipButton() {
-        val root = rootInActiveWindow ?: return
-        val pkg = foregroundPackage ?: root.packageName?.toString()
-        if (pkg == null || pkg !in AD_PACKAGES) return
-        if (!JarvisPreferences.skipYouTubeAds.value) return
-        val queue = ArrayDeque<AccessibilityNodeInfo>()
-        queue.add(root)
+    /**
+     * Finds the smallest enabled element whose label means "skip", so the button is tapped, not the whole player.
+     * Looks at every window of the ad app (the player can be its own window) and returns whether an ad app was in front.
+     */
+    private fun scanForSkipButton(): Boolean {
+        if (!JarvisPreferences.skipYouTubeAds.value) return false
+        if (SystemClock.uptimeMillis() - lastAdSkipAt < 900) return true
+        val roots = LinkedHashSet<AccessibilityNodeInfo>()
+        runCatching { rootInActiveWindow }.getOrNull()?.let { roots.add(it) }
+        runCatching { windows }.getOrNull()?.forEach { w ->
+            runCatching { w.root }.getOrNull()?.let { roots.add(it) }
+        }
+        var adRootSeen = false
+        val candidates = ArrayList<AccessibilityNodeInfo>()
+        for (root in roots) {
+            val pkg = runCatching { root.packageName?.toString() }.getOrNull()
+            if (pkg == null || pkg !in AD_PACKAGES) continue
+            adRootSeen = true
+            collectSkipNodes(root, candidates)
+        }
+        if (!adRootSeen) return false
         var best: AccessibilityNodeInfo? = null
         var bestScore = Int.MAX_VALUE
         var bestArea = Long.MAX_VALUE
         val rect = Rect()
+        for (node in candidates) {
+            if (!node.isVisibleToUser || !node.isEnabled) continue
+            val label = node.text?.toString()?.trim().orEmpty()
+                .ifEmpty { node.contentDescription?.toString()?.trim().orEmpty() }
+            if (!isSkipLabel(label)) continue
+            runCatching { node.getBoundsInScreen(rect) }
+            val area = rect.width().toLong() * rect.height().toLong()
+            val score = skipLabelScore(label)
+            if (area > 0 && (score < bestScore || (score == bestScore && area < bestArea))) {
+                bestScore = score
+                bestArea = area
+                best = node
+            }
+        }
+        val button = best ?: return true
+        if (tapSkipButton(button)) lastAdSkipAt = SystemClock.uptimeMillis()
+        return true
+    }
+
+    /** Skip nodes by a label search (text and content description, also deep nodes) plus a tree walk as a fallback. */
+    private fun collectSkipNodes(root: AccessibilityNodeInfo, out: MutableList<AccessibilityNodeInfo>) {
+        val seen = HashSet<AccessibilityNodeInfo>()
+        fun add(node: AccessibilityNodeInfo?) {
+            if (node != null && seen.add(node)) out.add(node)
+        }
+        for (word in SKIP_WORDS) {
+            runCatching { root.findAccessibilityNodeInfosByText(word) }
+                .getOrDefault(emptyList())
+                .forEach { add(it) }
+        }
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
         var visited = 0
-        while (queue.isNotEmpty() && visited < 800) {
+        // The watch page's tree is big (player, comments, shelves): the old 800-node limit stopped before the button.
+        while (queue.isNotEmpty() && visited < 4_000) {
             val node = queue.removeFirst()
             visited++
             if (!node.isVisibleToUser) continue
             val label = node.text?.toString()?.trim().orEmpty()
                 .ifEmpty { node.contentDescription?.toString()?.trim().orEmpty() }
-            if (label.isNotEmpty() && isSkipLabel(label)) {
-                node.getBoundsInScreen(rect)
-                val area = rect.width().toLong() * rect.height().toLong()
-                val score = skipLabelScore(label)
-                if (node.isEnabled && area > 0 && (score < bestScore || (score == bestScore && area < bestArea))) {
-                    bestScore = score
-                    bestArea = area
-                    best = node
-                }
-            }
+            if (label.isNotEmpty() && isSkipLabel(label)) add(node)
             for (i in 0 until node.childCount) {
-                val child = runCatching { node.getChild(i) }.getOrNull() ?: continue
-                queue.add(child)
+                runCatching { node.getChild(i) }.getOrNull()?.let { queue.add(it) }
             }
         }
-        val button = best ?: return
-        if (tapSkipButton(button)) lastAdSkipAt = SystemClock.uptimeMillis()
     }
 
     /**
@@ -221,8 +312,7 @@ class AutomationAccessibilityService : AccessibilityService() {
 
         /** Apps where an ad can be skipped by tapping a "Skip Ad" button. */
         private val AD_PACKAGES = setOf(
-            "com.google.android.youtube",
-            "com.google.android.apps.youtube.music"
+            "com.google.android.youtube"
         )
 
         /** Pairs of (skip verb, ad noun) in the languages YouTube is commonly set to; a bare skip verb counts too. */
@@ -253,5 +343,8 @@ class AutomationAccessibilityService : AccessibilityService() {
             "ข้าม" to "โฆษณา",
             "bỏ qua" to "quảng cáo"
         )
+
+        /** Fragments the skip button's text or content description is searched by. */
+        private val SKIP_WORDS = (listOf("skip") + SKIP_PAIRS.map { it.first }).distinct()
     }
 }
