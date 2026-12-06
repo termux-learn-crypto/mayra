@@ -33,7 +33,9 @@ object JarvisMcp {
     const val INSTRUCTIONS = "Mayra controls the Mayra app, the whole phone and its files, and leads teams of sub-agents. The first message of a Mayra chat " +
         "has the full guide and tool list; jarvis_help repeats it. Call these tools directly by name (no searching, no config reading). " +
         "In the voice chat everything the user should hear goes through jarvis_speak; in a Mayra text chat you write normal replies. " +
-        "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). Notifications: jarvis_notifications (app, sender, text). " +
+        "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). " +
+        "Web pages (DOM/JS level, in Mayra's own browser): browser_* tools (browser_open_url, browser_find, browser_read_page, browser_computer, " +
+        "browser_form_input, browser_eval_js, browser_get_page_text); open one first with jarvis_open_url. Notifications: jarvis_notifications (app, sender, text). " +
         "Files: jarvis_file_* (list, read, write, edit, move, delete). " +
         "Big jobs go to jarvis_task_start (its own watched chat, optionally a team); pass your manager_id. Never wait or poll for tasks: " +
         "end your turn, the app reports back with a <jarvis_events> message. Keep multi-step work in jarvis_mission_set / jarvis_mission_update. " +
@@ -383,6 +385,13 @@ object JarvisMcp {
         // ---- the phone and the files (JarvisDevice)
         val device = JarvisDevice.tools()
         for (i in 0 until device.length()) put(device.getJSONObject(i))
+        // ---- Mayra's own browser, DOM/JS level (BrowserMcp's tools, served here too so the voice model has them with no extra setup)
+        val browser = com.mayraa.ui.browser.mcp.BrowserMcp.tools()
+        for (i in 0 until browser.length()) {
+            val t = browser.getJSONObject(i)
+            // REA's DevTools endpoint is a secret and only useful to REA's website tools: keep it out of the voice tool list
+            if (t.optString("name") != "browser_rea_connect") put(t)
+        }
     }
 
     // ---------------- dispatcher
@@ -620,7 +629,12 @@ object JarvisMcp {
                     JarvisPreferences.memory.set(next.take(4000))
                     text("Saved.")
                 }
-                else -> if (JarvisDevice.handles(name)) JarvisDevice.call(context, name, args) else error("Unknown tool $name")
+                else -> when {
+                    JarvisDevice.handles(name) -> JarvisDevice.call(context, name, args)
+                    // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
+                    name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
+                    else -> error("Unknown tool $name")
+                }
             }
         } catch (e: Exception) {
             error("$name failed: ${e.message ?: e.javaClass.simpleName}")
@@ -668,7 +682,13 @@ object JarvisMcp {
         "jarvis_ide_open_file" -> "Opening ${args.optString("file").substringAfterLast('/').take(30)}"
         "jarvis_ide_close_file", "jarvis_ide_get_open_files" -> "Checking the editor"
         "jarvis_ide_search_code" -> "Searching the code"
-        "jarvis_open_url" -> "Opening the page"
+        "jarvis_open_url", "browser_open_url" -> "Opening the page"
+        "browser_list_tabs", "browser_switch_tab", "browser_close_tab" -> "Checking the browser"
+        "browser_find", "browser_read_page", "browser_get_page_text", "browser_get_console_logs", "browser_read_network" -> "Reading the page"
+        "browser_computer", "browser_form_input", "browser_upload_file", "browser_handle_dialog", "browser_batch" -> "Using the page"
+        "browser_eval_js" -> "Running in the page"
+        "browser_lock" -> "Holding the browser"
+        "browser_set_view_mode" -> "Switching the view"
         "jarvis_set_timer", "jarvis_cancel_timer" -> "Setting a timer"
         "jarvis_get_health" -> "Checking the system"
         "jarvis_github_status" -> "Checking GitHub"
