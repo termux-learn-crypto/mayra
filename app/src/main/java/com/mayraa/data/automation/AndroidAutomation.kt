@@ -937,6 +937,8 @@ object AndroidAutomation {
             "quick_settings" -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
             "power_dialog" -> AccessibilityService.GLOBAL_ACTION_POWER_DIALOG
             "split_screen" -> AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN
+            "answer_call" -> AccessibilityService.GLOBAL_ACTION_ANSWER_CALL
+            "end_call" -> AccessibilityService.GLOBAL_ACTION_END_CALL
             "lock_screen" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN
                 else return error("lock_screen needs Android 9+")
             else -> return error("Unknown action $action")

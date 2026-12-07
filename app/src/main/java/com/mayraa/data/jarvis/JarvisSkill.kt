@@ -105,7 +105,7 @@ Automation accessibility service):
   page name plus two or three key items) and offer the obvious next action.
 - Act: `jarvis_phone_tap` (an element id from the latest tree, a visible text like `text="Send"`, or x/y), `jarvis_phone_type`, `jarvis_phone_scroll`,
   `jarvis_phone_swipe`, `jarvis_phone_key`, `jarvis_phone_global` (back, home, recents, notification shade, quick settings,
-  power menu, lock screen, split screen), `jarvis_phone_open_app`, `jarvis_phone_intent`, `jarvis_phone_wait`.
+  power menu, lock screen, split screen), `jarvis_phone_open_app`, `jarvis_phone_intent`, `jarvis_phone_wait`, `jarvis_phone_answer` (answer an incoming call), `jarvis_phone_hangup` (end/hang up a call)`
 - `jarvis_phone_tap(text="…")` finds the element by its visible label when you have no id; an exact label wins and the
   smallest matching element is chosen. It taps through accessibility and, when that is refused, touches the center. After
   every tap read the tree again to confirm what happened.

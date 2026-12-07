@@ -752,6 +752,8 @@ object JarvisMcp {
         "jarvis_phone_shell" -> "Running a command"
         "jarvis_phone_uninstall" -> "Uninstalling ${args.optString("package").take(24)}"
         "jarvis_phone_force_stop" -> "Stopping the app"
+        "jarvis_phone_answer" -> "Answering a phone call"
+        "jarvis_phone_hangup" -> "Ending/hanging up a call"
         "jarvis_file_list", "jarvis_file_info", "jarvis_file_search" -> "Looking at your files"
         "jarvis_file_read" -> "Reading ${args.optString("path").substringAfterLast('/').take(28)}"
         "jarvis_file_write" -> "Writing ${args.optString("path").substringAfterLast('/').take(28)}"

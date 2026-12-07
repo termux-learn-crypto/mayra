@@ -157,6 +157,14 @@ object JarvisDevice {
             "keep_data" to prop("boolean", "Keep the app's data and cache (shell access only)")))
         put(tool("jarvis_phone_force_stop", "Force-stop an app. Needs shell access.", listOf("package"),
             "package" to prop("string", "Package name")))
+        put(tool("jarvis_phone_answer",
+            "Answer an incoming phone call. Taps the 'Answer' button on the call screen.",
+            emptyList(),
+            "element_id" to prop("string", "Optional: element id from the latest phone tree; if omitted taps the focused call answer button")))
+        put(tool("jarvis_phone_hangup",
+            "End/hang up a phone call. Taps the 'End call' button on the call screen.",
+            emptyList(),
+            "element_id" to prop("string", "Optional: element id from the latest phone tree; if omitted taps the focused call end button")))
 
         // ---- files (Mayra's home, shared storage and the app's own folders)
         put(tool("jarvis_file_list",
@@ -245,7 +253,9 @@ object JarvisDevice {
         "jarvis_phone_wait" to "android_wait_for",
         "jarvis_phone_shell" to "android_adb_shell",
         "jarvis_phone_uninstall" to "android_uninstall_app",
-        "jarvis_phone_force_stop" to "android_force_stop_app"
+        "jarvis_phone_force_stop" to "android_force_stop_app",
+        "jarvis_phone_answer" to "android_global_action",
+        "jarvis_phone_hangup" to "android_global_action"
     )
 
     private suspend fun phone(context: Context, name: String, args: JSONObject): JSONObject {
