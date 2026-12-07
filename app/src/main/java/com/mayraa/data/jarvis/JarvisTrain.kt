@@ -1,6 +1,7 @@
 package com.mayraa.data.jarvis
 
 import android.content.Context
+import android.content.Intent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -26,6 +27,8 @@ object JarvisTrain {
     private const val IRCTC_URL = "https://www.irctc.co.in/nget/train-search"
     private const val CONFIRMTKT_URL = "https://www.confirmtkt.com/"
     private const val ERAIL_URL = "https://erail.in/trains-between-stations"
+    private const val RAIL_CONNECT_PACKAGE = "cris.org.in.prs.ima"
+    private const val RAIL_CONNECT_URL = "https://play.google.com/store/apps/details?id=cris.org.in.prs.ima"
     private const val MAX_PASSENGERS = 6
     private const val ARP_DAYS = 60
 
@@ -76,17 +79,20 @@ object JarvisTrain {
             "classes" to prop("string", "Comma list. Default \"SL,3A,2A\": Sleeper first, but always report 3A and 2A too."),
             "next_days" to prop("integer", "How many following dates to check when the first has no seats, 0-6 (default 3)"),
             "quota" to prop("string", "IRCTC quota (default GN; TQ for Tatkal)"),
-            "site" to prop("string", "Which site to open", listOf("irctc", "confirmtkt", "erail")),
+            "site" to prop("string", "Which route to open", listOf("irctc", "app", "confirmtkt", "erail")),
             "open" to prop("boolean", "Open the site in Mayra's browser now (default true)")))
         put(tool("jarvis_train_login",
             "The IRCTC login, kept in the encrypted vault. save stores the username and password (never shown again), " +
-                "fill types them into the IRCTC login page, status says whether one is saved, forget removes it. Ask for " +
-                "the username and password only after the user confirmed the train and date; ask the user to type the " +
-                "password in the chat and never speak or repeat it.",
+                "fill types them into the IRCTC website, fill_username_app / fill_password_app type them into the " +
+                "focused field of the Rail Connect app (the password never goes through the chat), status says whether " +
+                "one is saved, forget removes it. Ask for the username and password only after the user confirmed the " +
+                "train and date; ask the user to type the password in the chat and never speak or repeat it.",
             emptyList(),
-            "action" to prop("string", "save, status, fill or forget (default status)", listOf("save", "status", "fill", "forget")),
+            "action" to prop("string", "save, status, fill, fill_username_app, fill_password_app or forget (default status)",
+                listOf("save", "status", "fill", "fill_username_app", "fill_password_app", "forget")),
             "username" to prop("string", "IRCTC username or registered mobile/email"),
-            "password" to prop("string", "IRCTC password (stored encrypted; never spoken back)")))
+            "password" to prop("string", "IRCTC password (stored encrypted; never spoken back)"),
+            "element_id" to prop("string", "For fill_username_app / fill_password_app: the field from the latest phone tree; omit for the focused field")))
         put(tool("jarvis_train_passengers",
             "Passenger profiles for IRCTC bookings, kept in the encrypted vault. save takes a JSON array of " +
                 "{\"name\":\"…\",\"age\":30,\"gender\":\"M\",\"berth\":\"LB\"}; list shows who is saved; clear removes them. " +
@@ -133,14 +139,15 @@ object JarvisTrain {
         val quota = args.optString("quota", "GN").trim().uppercase(Locale.US).ifBlank { "GN" }
 
         val rawClasses = args.optString("classes").trim()
-        val classes = if (rawClasses.isBlank()) defaultClasses
+        val asked = if (rawClasses.isBlank()) emptyList()
         else rawClasses.split(',', '/', ' ').map { it.trim().uppercase(Locale.US) }.filter { it.isNotEmpty() }.distinct()
-        if (classes.isEmpty()) return err("Give at least one class (SL, 3A, 2A, 1A, 3E, CC, EC or 2S).")
-        val unknown = classes.filter { it !in classLabels.keys }
+        val unknown = asked.filter { it !in classLabels.keys }
         if (unknown.isNotEmpty()) {
             return err("Unknown class ${unknown.joinToString(", ")}. Use one of: ${classLabels.keys.joinToString(", ")}.")
         }
-        val defaultClass = if ("SL" in classes) "SL" else classes.first()
+        // Sleeper, 3A and 2A are always reported; an explicitly asked class is added to that set.
+        val classes = (defaultClasses + asked).distinct()
+        val defaultClass = if (asked.isEmpty() || "SL" in asked) "SL" else asked.first()
 
         val dates = JSONArray()
         var day = requested
@@ -163,32 +170,59 @@ object JarvisTrain {
         }
 
         val site = args.optString("site", "irctc").trim().lowercase(Locale.US).let {
-            if (it in setOf("irctc", "confirmtkt", "erail")) it else "irctc"
+            if (it in setOf("irctc", "app", "confirmtkt", "erail")) it else "irctc"
         }
         val url = when (site) {
             "confirmtkt" -> CONFIRMTKT_URL
             "erail" -> ERAIL_URL
+            "app" -> RAIL_CONNECT_URL
             else -> IRCTC_URL
         }
         val open = if (args.has("open")) args.optBoolean("open") else true
+        var appOpened = false
         if (open) {
-            withContext(Dispatchers.Main) {
-                com.mayraa.ui.browser.BrowserSessionManager.instance.openUrl(url, newTab = true)
+            if (site == "app") {
+                appOpened = withContext(Dispatchers.Main) {
+                    val intent = context.packageManager.getLaunchIntentForPackage(RAIL_CONNECT_PACKAGE)
+                        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    intent != null && runCatching { context.startActivity(intent) }.isSuccess
+                }
+                if (!appOpened) {
+                    // No Rail Connect app: show its Play Store page instead of silently doing nothing.
+                    withContext(Dispatchers.Main) {
+                        com.mayraa.ui.browser.BrowserSessionManager.instance.openUrl(RAIL_CONNECT_URL, newTab = true)
+                    }
+                    JarvisController.vm.requestViewMode("BROWSER")
+                }
+            } else {
+                withContext(Dispatchers.Main) {
+                    com.mayraa.ui.browser.BrowserSessionManager.instance.openUrl(url, newTab = true)
+                }
+                JarvisController.vm.requestViewMode("BROWSER")
             }
-            JarvisController.vm.requestViewMode("BROWSER")
         }
 
         val dateList = (0 until dates.length()).joinToString(", ") { dates.getJSONObject(it).optString("label") }
         val flow = JSONArray()
-            .put("Search on IRCTC: From \"$from\", To \"$to\", date ${label(requested)}, class $defaultClass, " +
+        if (site == "app") {
+            flow.put("IRCTC Rail Connect app: use jarvis_phone_tree to read the screen, jarvis_phone_tap to tap, " +
+                "jarvis_phone_type to type and jarvis_phone_key for Back. Search From \"$from\", To \"$to\", " +
+                "date ${label(requested)}, class $defaultClass, quota $quota. Android Automation must be on.")
+        } else {
+            flow.put("Search on IRCTC: From \"$from\", To \"$to\", date ${label(requested)}, class $defaultClass, " +
                 "quota $quota. On ConfirmTkt or eRail, type the same stations and date.")
+        }
+        flow
             .put("Read the results and report each useful train: number and name, departure–arrival, duration, and " +
                 "availability for ${classes.joinToString(", ")}. Say the Sleeper number first.")
             .put("If ${label(requested)} has no seats or a long waitlist, search the next dates ($dateList) and offer " +
                 "the best comparisons. Do not change the travel date without telling the user and getting a yes.")
             .put("Repeat the chosen train, date, class, passengers and quota; ask for a clear yes with jarvis_ask.")
-            .put("Only after that yes: jarvis_train_login action=status; if a login is saved, action=fill. Otherwise ask " +
-                "for the IRCTC username and password, save them with action=save, then fill.")
+            .put("Only after that yes: jarvis_train_login action=status; if a login is saved, action=fill on the website. " +
+                "In the Rail Connect app, focus the username field and use action=fill_username_app, then focus the " +
+                "password field and use action=fill_password_app; the password never goes through the chat. Otherwise " +
+                "ask the user to type the IRCTC username and password in the chat (never speak the password), save with " +
+                "action=save, then fill.")
             .put("Fill the passengers from jarvis_train_passengers action=list; when none are saved, ask for name, age " +
                 "and gender and save them. Check the review page with the user.")
             .put("Stop at every captcha, OTP and payment page. Say exactly what the user must do. Never read an OTP " +
@@ -216,9 +250,11 @@ object JarvisTrain {
                 .put("next_days", nextDays))
             .put("classes", classesJson)
             .put("dates", dates)
-            .put("opened", JSONObject().put("site", site).put("url", url).put("opened", open))
+            .put("opened", JSONObject().put("site", site).put("url", url).put("opened", open).put("app_opened", appOpened))
             .put("sites", JSONObject()
                 .put("irctc", IRCTC_URL)
+                .put("app", RAIL_CONNECT_URL)
+                .put("rail_connect_package", RAIL_CONNECT_PACKAGE)
                 .put("confirmtkt", CONFIRMTKT_URL)
                 .put("erail", ERAIL_URL))
             .put("flow", flow)
@@ -227,6 +263,10 @@ object JarvisTrain {
         if (nextDays > 0) {
             out.put("note", "If the requested date has no seats, compare ${dates.length()} dates and tell the user " +
                 "the best one instead of silently changing the date.")
+        }
+        if (site == "app" && open && !appOpened) {
+            out.put("app_note", "The IRCTC Rail Connect app is not installed, so its Play Store page is open. " +
+                "Ask the user to install it, or use the IRCTC website route with site=irctc.")
         }
         return text(out.toString(2))
     }
@@ -257,6 +297,8 @@ object JarvisTrain {
                 }
                 JarvisVault.call(context, "jarvis_vault_fill", JSONObject().put("site", IRCTC_SITE))
             }
+            "fill_username_app" -> fillRailConnect(context, args, password = false)
+            "fill_password_app" -> fillRailConnect(context, args, password = true)
             "forget" -> JarvisVault.call(context, "jarvis_vault_delete", JSONObject().put("site", IRCTC_SITE))
             "status", "" -> {
                 if (!JarvisVault.has(context, IRCTC_SITE)) {
@@ -265,7 +307,30 @@ object JarvisTrain {
                     text("An IRCTC login is saved for ${JarvisVault.username(context, IRCTC_SITE)}. Use action=fill on the IRCTC login page; the password is never shown.")
                 }
             }
-            else -> err("Unknown action \"$action\". Use save, status, fill or forget.")
+            else -> err("Unknown action \"$action\". Use save, status, fill, fill_username_app, fill_password_app or forget.")
+        }
+    }
+
+    /**
+     * Types the saved IRCTC username or password into the Rail Connect app through the accessibility service. The
+     * password is read here and handed straight to the field, so it never passes through the model or the chat.
+     */
+    private suspend fun fillRailConnect(context: Context, args: JSONObject, password: Boolean): JSONObject {
+        if (!JarvisVault.has(context, IRCTC_SITE)) {
+            return err("No IRCTC login is saved yet. Ask the user to type the username and password, save them with action=save, then fill.")
+        }
+        val value = if (password) JarvisVault.secret(context, IRCTC_SITE) else JarvisVault.username(context, IRCTC_SITE)
+        if (value.isBlank()) {
+            return err("The saved IRCTC ${if (password) "password" else "username"} is empty. Save the login again with action=save.")
+        }
+        val target = JSONObject().put("text", value)
+        val element = args.optString("element_id").trim()
+        if (element.isNotEmpty()) target.put("element_id", element)
+        val result = com.mayraa.data.automation.AndroidAutomation.call(context, "android_type_text", target)
+        return if (result.optBoolean("isError")) {
+            err("Could not type the IRCTC ${if (password) "password" else "username"} into the app. Tap the field first (Android Automation must be on), then try again.")
+        } else {
+            text("Typed the saved IRCTC ${if (password) "password" else "username"} into the app field. The password was never shown or spoken.")
         }
     }
 

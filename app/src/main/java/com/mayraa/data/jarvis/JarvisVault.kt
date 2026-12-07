@@ -278,6 +278,10 @@ object JarvisVault {
     fun notes(context: Context, site: String): String =
         load(context).sites.optJSONObject(siteKey(site))?.optString("notes").orEmpty()
 
+    /** The stored password, for an in-app fill that must not pass the secret through the model. */
+    fun secret(context: Context, site: String): String =
+        load(context).sites.optJSONObject(siteKey(site))?.optString("password").orEmpty()
+
     private suspend fun saveEntry(context: Context, args: JSONObject): JSONObject = withContext(Dispatchers.IO) {
         val key = siteKey(args.optString("site"))
         if (key.isBlank()) return@withContext err("site is required")

@@ -743,6 +743,11 @@ app/build/outputs/apk/debug/app-debug.apk
         </details>
 
         <details class="faq">
+          <summary>Can Mayra book a train ticket completely by itself?</summary>
+          <p>It prepares the booking: route, date, Sleeper (default), 3A and 2A availability, the next 1–3 dates, the IRCTC login from the vault and the passenger details. It stops at captcha, OTP and payment, because those are yours. IRCTC has no public booking API, and automating a payment would be unsafe. Mayra only says “booked” when the page shows a PNR. This works with the IRCTC website in Mayra’s browser and with the IRCTC Rail Connect app through Android Automation.</p>
+        </details>
+
+        <details class="faq">
           <summary>Why is the download a debug APK?</summary>
           <p>It is built with <code>:app:assembleDebug</code> on GitHub Actions, not a Play Store release. It is debug-signed, larger than a release build, and installs over older Mayra builds with the same key. Release builds need a separate signing setup.</p>
         </details>
@@ -779,7 +784,7 @@ app/build/outputs/apk/debug/app-debug.apk
       <div class="container cta-inner">
         <img src="assets/mayra-icon.png" alt="" width="64" height="64" aria-hidden="true">
         <h2>Talk to your phone.</h2>
-        <p>Mayra reads the screen, works inside apps and keeps listening until you say bye.</p>
+        <p>Mayra reads the screen, works inside apps, checks train seats and keeps listening until you say bye.</p>
         <div class="hero-actions center">
           <a class="btn btn-primary btn-lg" href="https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk" data-download>Download APK</a>
           <a class="btn btn-ghost btn-lg" href="https://github.com/termux-learn-crypto/mayra-build" target="_blank" rel="noopener">Star on GitHub</a>
