@@ -91,7 +91,8 @@ chat_issue.md
 /mayra_languages/
 /mayra_website/
 /my_website/
-/website/
+
+# The Mayra website is part of this repository now (website/), so it is not ignored.
 
 # Build outputs / local
 app/build/

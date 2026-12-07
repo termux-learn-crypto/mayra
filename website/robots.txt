@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://termux-learn-crypto.github.io/mayra-build/sitemap.xml

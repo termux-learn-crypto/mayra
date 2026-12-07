@@ -1,0 +1,8 @@
+# Mayra website — ads.txt
+#
+# After Google AdSense approves the site, replace the comment below
+# with the exact line AdSense shows in Sites → ads.txt:
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+#
+# The publisher ID must match the `ads.client` value in config.js.

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy — Mayra</title>
+  <meta name="description" content="Mayra privacy policy: what this website collects, how Google AdSense cookies work, and what the Mayra app does with your data.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0b0712">
+  <link rel="canonical" href="https://termux-learn-crypto.github.io/mayra-build/privacy.html">
+  <link rel="icon" type="image/png" href="assets/mayra-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header scrolled" id="siteHeader">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Mayra home">
+        <img src="assets/mayra-icon.png" alt="" width="36" height="36">
+        <span class="brand-name">Mayra</span>
+        <span class="brand-badge">AntiGem, updated</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#install">Install</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="https://github.com/termux-learn-crypto/mayra-build" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm nav-download" href="https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk" data-download>Download APK</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="legal-hero container">
+      <span class="eyebrow">Legal</span>
+      <h1>Privacy policy</h1>
+      <p class="legal-meta">Last updated: 7 December 2026</p>
+    </div>
+
+    <div class="legal-wrap legal">
+      <div class="callout">
+        <p><strong>Short version:</strong> this website has no accounts and no first-party analytics. Ads are optional and only load if you allow them. The Mayra app sends anonymous install and update counts — never your chats, prompts, files or keys — and keeps your data on your device.</p>
+      </div>
+
+      <h2>Who we are</h2>
+      <p>Mayra is an independent, open-source project. It is an updated, rebranded build of <strong>AntiGem</strong>, which is by Santosh Kurmi and licensed under GPL-3.0. This policy covers the Mayra website at <code>termux-learn-crypto.github.io/mayra-build</code> and the Mayra Android app distributed from it.</p>
+
+      <h2>What this website collects</h2>
+      <p>This is a static website hosted on GitHub Pages. There are no user accounts, no login, no comments and no first-party cookies or analytics.</p>
+      <ul>
+        <li><strong>Hosting logs.</strong> GitHub, as the host, may process IP addresses, browser information and request times for security and abuse prevention. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy statement</a>.</li>
+        <li><strong>Local storage.</strong> Your ad choice is stored in your browser’s <code>localStorage</code> so the consent banner does not ask again. It stays on your device.</li>
+        <li><strong>Fonts.</strong> The site loads Inter and JetBrains Mono from Google Fonts. That request shares your IP address with Google. If you prefer, your browser’s font settings or an extension can block it; the site still works.</li>
+        <li><strong>GitHub API.</strong> The download card asks GitHub’s public API for the latest release so it can show the real file size and date. GitHub receives that request.</li>
+      </ul>
+
+      <h2>Advertising (Google AdSense)</h2>
+      <p>Ad slots are built into the site but are <strong>off by default</strong>. They are only switched on when the project owner adds a Google AdSense publisher ID.</p>
+      <p>When ads are enabled:</p>
+      <ul>
+        <li>Google and its partners may use cookies and similar technologies to serve ads based on your visits to this and other websites.</li>
+        <li>Google’s use of advertising cookies lets it and its partners serve ads to you based on your visit to this site and/or other sites on the internet.</li>
+        <li>You can opt out of personalized advertising in <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>. You can also opt out of some third-party vendors’ cookies at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>.</li>
+        <li>For more information, see <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">How Google uses cookies in advertising</a>.</li>
+        <li>This site asks for your choice before loading ad cookies. Rejecting ads does not limit any content or download.</li>
+      </ul>
+      <p>If you are in the EEA, the UK or Switzerland, Google may require additional consent choices before personalized ads are shown. Those choices are handled by Google’s consent tooling when it is enabled.</p>
+      <p class="legal-actions"><button class="btn btn-ghost btn-sm" id="resetConsent" type="button">Reset my ad choice</button></p>
+
+      <h2>The Mayra app</h2>
+      <p>The app does not require an account to open. It has no first-party analytics that profile what you do inside the app.</p>
+      <ul>
+        <li><strong>Anonymous install counts.</strong> The app uses TelemetryDeck to count installs and updates. It sends a salted hash of the Android ID (never the raw ID), the app version, Android version and device model. It does <strong>not</strong> collect chats, prompts, code, files, terminal output, account emails or API keys. Debug builds are marked as test data, and session tracking is disabled.</li>
+        <li><strong>Your data stays on the device.</strong> Chats, files, the encrypted vault, macros, schedules and alarms are stored locally in the app’s private storage. The vault is encrypted with AES-256-GCM using a key held by the Android Keystore.</li>
+        <li><strong>Permissions are optional.</strong> Microphone, Android Automation (accessibility), notification access, Contacts, alarms and battery exemption are requested only for the features that need them. You can use the app without granting the optional ones.</li>
+        <li><strong>Screen reading is local.</strong> The accessibility service reads the screen on the device. Only the summary that the assistant decides to send to your chosen model leaves the device.</li>
+        <li><strong>AI providers.</strong> Mayra runs on agents you connect (such as Claude Code, Codex, OpenCode or Antigravity). Prompts and context you send are handled by those providers under their own terms and privacy policies. Mayra does not control their retention.</li>
+        <li><strong>WhatsApp and other apps.</strong> Messages you send through WhatsApp are handled by WhatsApp. Contact names are read from your device’s contacts only when you use a feature that needs them.</li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>This site and the app are not directed at children under 13 (or the minimum age in your country). We do not knowingly collect personal information from children.</p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>Reject or reset ad cookies with the button above.</li>
+        <li>Block third-party requests (fonts, ads, GitHub API) with a browser extension; the site still works.</li>
+        <li>Revoke any Android permission from the system settings at any time.</li>
+        <li>Clear the app’s storage or uninstall it to remove local data.</li>
+      </ul>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, the “last updated” date above changes too. Material changes will be noted in the repository’s commit history.</p>
+
+      <h2>Contact</h2>
+      <p>Questions or requests: open an issue at <a href="https://github.com/termux-learn-crypto/mayra-build/issues" target="_blank" rel="noopener">github.com/termux-learn-crypto/mayra-build/issues</a>.</p>
+
+      <a class="legal-back" href="index.html">← Back to Mayra</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="margin-top:0;border-top:none;padding-top:0">
+      <p>© <span data-year>2026</span> Mayra project. Based on AntiGem by Santosh Kurmi, GPL-3.0. Not affiliated with Google, Anthropic, OpenAI, OpenCode or DeepSeek.</p>
+      <p class="footer-mini"><a href="terms.html">Terms</a> · <a href="index.html">Home</a></p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

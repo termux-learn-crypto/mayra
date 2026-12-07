@@ -3,10 +3,14 @@ name: Build Debug APK
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'website/**'
+      - 'docs/**'
+      - '*.md'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -71,3 +75,27 @@ jobs:
           name: mayra-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # Keeps https://github.com/<owner>/<repo>/releases/latest/download/mayra-debug.apk
+      # pointing at the newest successful debug build. The website calls this URL.
+      - name: Publish the latest debug APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="$(ls app/build/outputs/apk/debug/*.apk | head -n 1)"
+          cp "$APK" "$RUNNER_TEMP/mayra-debug.apk"
+          NOTES="$(printf '%s\n' \
+            '**Mayra debug APK** — the voice-first, updated AntiGem.' \
+            '' \
+            "Built from commit \`${GITHUB_SHA:0:7}\` by GitHub Actions run [${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})." \
+            '' \
+            'This is a **debug build**, signed with the Mayra debug key. It installs over older Mayra builds that use the same key.' \
+            '' \
+            'Mayra is an updated, rebranded build of **AntiGem** (`ai.antigem` → `com.mayraa`), licensed **GPL-3.0**. AntiGem is by Santosh Kurmi.')"
+          if gh release view debug >/dev/null 2>&1; then
+            gh release edit debug --notes "$NOTES" --latest
+          else
+            gh release create debug --title "Mayra debug build — latest APK" --notes "$NOTES" --latest
+          fi
+          gh release upload debug "$RUNNER_TEMP/mayra-debug.apk" --clobber
