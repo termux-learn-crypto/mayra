@@ -22,10 +22,10 @@
 
 > [!IMPORTANT]
 > ### Mayra is the updated AntiGem
-> AntiGem (`ai.antigem`) is now **Mayra** (`com.mayraa`). This build keeps AntiGem's coding workspace — the agents, the
-> Linux terminal, the editor, the browser and the MCP servers — and adds a phone-wide voice layer on top: continuous
-> listening, screen reading, app control, WhatsApp, browser DOM/JS automation, an encrypted login vault, replayable
-> macros, schedules, real alarms and a wake word.
+> **Mayra = AntiGem ka updated version.** AntiGem (`ai.antigem`) is now **Mayra** (`com.mayraa`). This build keeps
+> AntiGem's coding workspace — the agents, the Linux terminal, the editor, the browser and the MCP servers — and adds a
+> phone-wide voice layer on top: continuous listening, screen reading, app control, WhatsApp, browser DOM/JS automation,
+> an encrypted login vault, replayable macros, schedules, real alarms and a wake word.
 >
 > This README covers **this build**. The foundation is credited at the [bottom](#credits--license).
 
