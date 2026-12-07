@@ -82,6 +82,7 @@
         <a href="#voice">Voice</a>
         <a href="#whatsapp">WhatsApp</a>
         <a href="#browser">Browser</a>
+        <a href="#trains">Trains</a>
         <a href="#screens">Screens</a>
         <a href="#install">Install</a>
         <a href="#faq">FAQ</a>
@@ -99,8 +100,8 @@
           <h1>Your phone,<br><span class="grad-text">now voice-first.</span></h1>
           <p class="lede">
             <strong>Mayra is the updated AntiGem.</strong> Talk in Hindi, Hinglish or English. It reads the screen,
-            works inside apps, sends WhatsApp messages, drives the browser, fills your logins, replays macros and sets
-            alarms — then keeps listening until you say <em>“bye”</em>.
+            works inside apps, sends WhatsApp messages, drives the browser, fills your logins, checks train seats and
+            prepares IRCTC bookings, replays macros and sets alarms — then keeps listening until you say <em>“bye”</em>.
           </p>
 
           <div class="hero-actions">
@@ -233,6 +234,14 @@
           </article>
 
           <article class="feature-card reveal">
+            <span class="feature-icon icon-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 21l2-4"/><path d="M16 21l-2-4"/><circle cx="9" cy="8" r="1" fill="currentColor"/><circle cx="15" cy="8" r="1" fill="currentColor"/><path d="M8 12h8"/></svg>
+            </span>
+            <h3>Train ticket assist</h3>
+            <p>Ask for a train in Hinglish. Mayra checks the route and date, reports Sleeper (default), 3A and 2A, then tries the next 1–3 dates when the first is full. IRCTC login and passengers fill themselves; OTP, captcha and payment stay yours.</p>
+          </article>
+
+          <article class="feature-card reveal">
             <span class="feature-icon icon-violet">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4"/></svg>
             </span>
@@ -266,6 +275,7 @@
         </div>
 
         <div class="mini-features">
+          <span class="mini-feature"><b>🚆</b> Train ticket assist</span>
           <span class="mini-feature"><b>▶</b> YouTube ad skip</span>
           <span class="mini-feature"><b>🔔</b> Notification announcements</span>
           <span class="mini-feature"><b>📞</b> Voice calls by name</span>
@@ -425,6 +435,69 @@
             </div>
             <p class="panel-foot">List, rename on save and delete them by voice. Repeatable automation without writing a script.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAIN TICKETS -->
+    <section class="section" id="trains">
+      <div class="container">
+        <header class="section-head">
+          <span class="eyebrow">Train tickets · IRCTC assist</span>
+          <h2>“Kal Delhi se Mumbai ki train check karo.”</h2>
+          <p>Mayra prepares the whole booking: route, date, class, passengers and the IRCTC login. You keep the captcha,
+            OTP and payment — the parts that must never be automated.</p>
+        </header>
+
+        <div class="two-col">
+          <div>
+            <ul class="check-list compact">
+              <li><span class="check check-cyan"></span><span><strong>Asks once:</strong> from, to, date and how many passengers. It never guesses a station or a date.</span></li>
+              <li><span class="check check-green"></span><span><strong>Sleeper first:</strong> Sleeper is the default class, and every useful train is also reported for <strong>3A</strong> and <strong>2A</strong>.</span></li>
+              <li><span class="check check-amber"></span><span><strong>No seats?</strong> It automatically checks the next 1–3 dates and reads the comparison — WL, RAC or available — before asking you to change the date.</span></li>
+              <li><span class="check check-violet"></span><span><strong>Both routes:</strong> the IRCTC website in Mayra’s in-app browser, or the IRCTC Rail Connect app through Android Automation.</span></li>
+              <li><span class="check check-cyan"></span><span><strong>Login from the vault:</strong> after you say yes, type the IRCTC username and password in the chat. Mayra stores them encrypted and fills the form — passwords are never spoken or repeated.</span></li>
+              <li><span class="check check-green"></span><span><strong>Passenger profiles:</strong> name, age, gender and berth are saved once and filled again next time.</span></li>
+              <li><span class="check check-amber"></span><span><strong>Hard stop:</strong> captcha, OTP and payment always wait for you. Mayra never reads an OTP, enters card/UPI details or presses Pay.</span></li>
+            </ul>
+
+            <div class="code-block code-block-stack">
+              <code>“13 May ko Delhi se Mumbai, Sleeper me seat hai?”</code>
+              <code>“Seat nahi hai to agle 3 din dekh lo.”</code>
+              <code>“Haan, 12952 book karo — IRCTC login vault se bharo.”</code>
+              <code>“OTP aa gaya, main daal raha hoon.”</code>
+            </div>
+
+            <p class="fine-print">A booking is confirmed only when the IRCTC page shows a PNR. A PDF or an SMS alone is
+              not proof. A different date, Tatkal or another class is always a new confirmation.</p>
+          </div>
+
+          <div class="stack-cards">
+            <article class="mini-card reveal">
+              <span class="mini-card-tag tag-cyan">Journey</span>
+              <h3>Train number, name and timing</h3>
+              <p class="mini-card-text">Results are read from the page: train number and name, departure–arrival,
+                duration, and availability for SL, 3A and 2A. Nothing is invented or guessed.</p>
+            </article>
+            <article class="mini-card reveal">
+              <span class="mini-card-tag tag-amber">Fallback</span>
+              <h3>The next dates, automatically</h3>
+              <p class="mini-card-text">When the requested date is full, Mayra compares the following dates and offers
+                the best one. It will not silently move your journey.</p>
+            </article>
+            <article class="mini-card reveal">
+              <span class="mini-card-tag tag-green">Both ways</span>
+              <h3>Website and Rail Connect app</h3>
+              <p class="mini-card-text">Use the IRCTC website with DOM/JS precision, or let Mayra work the IRCTC Rail
+                Connect app with screen reading and taps. The login, passenger and stop rules are the same.</p>
+            </article>
+            <article class="mini-card reveal">
+              <span class="mini-card-tag tag-violet">What you need</span>
+              <h3>IRCTC account + permissions</h3>
+              <p class="mini-card-text">An IRCTC account for booking. The website path needs no extra permission; the
+                app path needs Android Automation. The encrypted vault is already built in.</p>
+            </article>
+          </div>
         </div>
       </div>
     </section>

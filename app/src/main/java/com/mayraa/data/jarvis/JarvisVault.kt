@@ -248,6 +248,36 @@ object JarvisVault {
         }
     }
 
+    // ------------------------------------------------------------------ for other Jarvis modules
+
+    /**
+     * Saves an entry without going through the MCP dispatcher (train bookings keep the IRCTC login and the passenger
+     * profiles here). Null values keep what was already stored; everything still goes through the same AES-GCM file.
+     */
+    suspend fun remember(
+        context: Context,
+        site: String,
+        username: String? = null,
+        password: String? = null,
+        notes: String? = null,
+        fields: JSONObject? = null
+    ): JSONObject {
+        val args = JSONObject().put("site", site)
+        username?.let { args.put("username", it) }
+        password?.let { args.put("password", it) }
+        notes?.let { args.put("notes", it) }
+        fields?.let { args.put("fields", it.toString()) }
+        return saveEntry(context, args)
+    }
+
+    fun has(context: Context, site: String): Boolean = load(context).sites.optJSONObject(siteKey(site)) != null
+
+    fun username(context: Context, site: String): String =
+        load(context).sites.optJSONObject(siteKey(site))?.optString("username").orEmpty()
+
+    fun notes(context: Context, site: String): String =
+        load(context).sites.optJSONObject(siteKey(site))?.optString("notes").orEmpty()
+
     private suspend fun saveEntry(context: Context, args: JSONObject): JSONObject = withContext(Dispatchers.IO) {
         val key = siteKey(args.optString("site"))
         if (key.isBlank()) return@withContext err("site is required")

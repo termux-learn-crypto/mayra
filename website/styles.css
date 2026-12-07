@@ -1346,10 +1346,18 @@ body.ads-enabled .ad-slot {
 .tag-amber { color: var(--amber); background: rgba(255, 184, 107, 0.09); border: 1px solid rgba(255, 184, 107, 0.26); }
 .tag-green { color: var(--green); background: rgba(126, 231, 170, 0.09); border: 1px solid rgba(126, 231, 170, 0.26); }
 .tag-violet { color: var(--violet); background: rgba(176, 124, 255, 0.09); border: 1px solid rgba(176, 124, 255, 0.26); }
+.tag-cyan { color: var(--cyan); background: rgba(94, 231, 255, 0.09); border: 1px solid rgba(94, 231, 255, 0.26); }
 
 .mini-card h3 {
   margin: 11px 0 0;
   font-size: 15px;
+}
+
+.mini-card-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
 }
 
 .mini-card .code-block {

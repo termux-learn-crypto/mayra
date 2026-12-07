@@ -16,7 +16,7 @@
 [![Website](https://img.shields.io/badge/Website-live-5EE7FF?style=flat-square&logo=githubpages&logoColor=white)](https://termux-learn-crypto.github.io/mayra-build/)
 [![Download](https://img.shields.io/badge/Download-APK-FFB86B?style=flat-square&logo=android&logoColor=white)](https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk)
 
-[Website](https://termux-learn-crypto.github.io/mayra-build/) · [Download APK](https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk) · [What's new](#what-this-build-adds) · [Voice](#mayra-the-voice-assistant) · [WhatsApp](#whatsapp-by-voice) · [Browser](#browser-automation-at-domjs-level) · [Install](#install) · [Build](#build-from-source)
+[Website](https://termux-learn-crypto.github.io/mayra-build/) · [Download APK](https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk) · [What's new](#what-this-build-adds) · [Voice](#mayra-the-voice-assistant) · [WhatsApp](#whatsapp-by-voice) · [Browser](#browser-automation-at-domjs-level) · [Trains](#train-tickets-irctc-assist) · [Install](#install) · [Build](#build-from-source)
 
 <img src="docs/readme/mayra-hero.png" alt="Mayra — AntiGem updated, a voice-first AI workspace for Android" width="100%">
 
@@ -63,6 +63,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Browser DOM/JS** | Mayra's in-app browser exposes DOM inspection, JavaScript evaluation, form filling, clicks, typing and page text to the voice assistant. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
+| **Train tickets** | Ask for a train in Hinglish. Mayra checks the route and date, reports Sleeper (default), 3A and 2A, and tries the next 1–3 dates when the first is full. IRCTC login and passengers fill from the vault; captcha, OTP and payment stay manual. |
 | **Schedules** | Run any voice command later, daily or on chosen weekdays. Listed and deleted by voice. |
 | **Alarms** | Set, list and delete real alarms by voice (“alarm lagao 7 baje”, “alarm hatao”). They ring with a high-priority notification and speak the label. |
 | **YouTube ad skip** | While YouTube is in front, the accessibility service taps **“Skip Ad”** as soon as it appears (settings switch). |
@@ -190,6 +191,38 @@ more reliable.
 
 Macros capture the actual `browser_*` calls in order, then replay them. They can be listed, renamed during save, and
 deleted by voice. This is repeatable browser automation without writing a script.
+
+---
+
+## Train tickets (IRCTC assist)
+
+```text
+"13 May ko Delhi se Mumbai, Sleeper me seat hai?"
+"Seat nahi hai to agle 3 din dekh lo."
+"Haan, 12952 book karo — IRCTC login vault se bharo."
+"OTP aa gaya, main daal raha hoon."
+```
+
+Mayra prepares the booking end to end, but it never hides a step from you:
+
+- **One question:** from, to, date and passengers. Class defaults to **Sleeper**; every useful train is also reported
+  for **3A** and **2A**.
+- **Train details:** number and name, departure–arrival, duration and availability, read from the page. Nothing is
+  invented.
+- **No seats?** It checks the next **1–3 dates** and compares WL / RAC / available. It never changes your date without
+  a clear yes.
+- **Both ways:** the IRCTC website in Mayra's in-app browser (DOM/JS) or the IRCTC Rail Connect app through Android
+  Automation (screen reading and taps).
+- **Login:** after you confirm the train, type the IRCTC username and password in the chat. Mayra stores them in the
+  encrypted vault and fills the login form. Passwords are never spoken or repeated.
+- **Passengers:** name, age, gender and berth are saved once, then filled again next time.
+- **Hard stop:** captcha, OTP and payment are always yours. Mayra never reads an OTP aloud, never enters card/UPI
+  details and never presses **Pay**.
+- **Confirmed means PNR:** Mayra says the booking is done only when the IRCTC page shows a PNR. A PDF or an SMS alone
+  is not proof.
+
+Tools: `jarvis_train_plan` (date fallback, class order, opens the site), `jarvis_train_login` (vault: save / status /
+fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
 
 ---
 
@@ -325,6 +358,7 @@ app/                         Android app (Kotlin, Jetpack Compose)
       JarvisMacros.kt        browser macro record / replay
       JarvisWhatsApp.kt      WhatsApp send / read / reply / call
       JarvisScheduler.kt     schedules, alarms, wake word
+      JarvisTrain.kt         train search assist, IRCTC login and passengers
       JarvisContacts.kt      shared contact resolver
     ui/                      Compose UI
   src/main/res/layout/       startup_splash.xml and other layouts

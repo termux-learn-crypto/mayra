@@ -396,8 +396,8 @@ object JarvisMcp {
             // REA's DevTools endpoint is a secret and only useful to REA's website tools: keep it out of the voice tool list
             if (t.optString("name") != "browser_rea_connect") put(t)
         }
-        // ---- encrypted logins, browser macros, WhatsApp, schedules/alarms/wake word
-        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools())) {
+        // ---- encrypted logins, browser macros, WhatsApp, schedules/alarms/wake word, train tickets
+        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools())) {
             for (i in 0 until extra.length()) put(extra.getJSONObject(i))
         }
     }
@@ -645,6 +645,8 @@ object JarvisMcp {
                     JarvisMacros.handles(name) -> JarvisMacros.call(context, name, args)
                     JarvisWhatsApp.handles(name) -> JarvisWhatsApp.call(context, name, args)
                     JarvisScheduler.handles(name) -> JarvisScheduler.call(context, name, args)
+                    // train tickets: date fallback, class order, IRCTC login and passengers in the vault
+                    JarvisTrain.handles(name) -> JarvisTrain.call(context, name, args)
                     // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
                     name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
                     else -> error("Unknown tool $name")
@@ -720,6 +722,9 @@ object JarvisMcp {
         "jarvis_whatsapp_call" -> "Calling on WhatsApp"
         "jarvis_schedule_add" -> "Scheduling it"
         "jarvis_schedule_list", "jarvis_schedule_delete" -> "Checking the schedule"
+        "jarvis_train_plan" -> "Checking trains"
+        "jarvis_train_login" -> "Handling the IRCTC login"
+        "jarvis_train_passengers" -> "Updating passengers"
         "jarvis_alarm_set" -> "Setting the alarm"
         "jarvis_alarm_list", "jarvis_alarm_delete" -> "Checking the alarms"
         "jarvis_wake_word" -> "Setting the wake word"

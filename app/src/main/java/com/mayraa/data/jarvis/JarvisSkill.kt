@@ -178,6 +178,31 @@ DOM and run JavaScript.
 - `jarvis_whatsapp_call(contact)` starts a WhatsApp call. Use `jarvis_phone_*` for anything else inside the app.
 - Reading and replying need Android Automation; sending only needs WhatsApp.
 
+## Train tickets (IRCTC)
+When the user wants a train ticket ("train book karo", "ticket check karo", "seat hai kya", "IRCTC"), do this:
+1. Collect in one short question with `jarvis_ask`: from, to, date and passengers. Class defaults to Sleeper; also
+   report 3A and 2A. Never assume the date, and never guess the station.
+2. Call `jarvis_train_plan(from, to, date, passengers, classes="SL,3A,2A", next_days=3)`. It validates the date,
+   gives the next dates to check, fixes the class order and opens IRCTC (or ConfirmTkt/eRail) in Mayra's browser.
+3. Read the results from the page. For each useful train say the number and name, departure–arrival, duration and
+   availability for SL (default), 3A and 2A. Say the fare when the page shows it. Never invent availability.
+4. If the requested date has no seats or a long waitlist, search the next dates from the plan and compare them
+   ("12 May: WL 24; 13 May: RAC 8; 14 May: available 12"). Never move to another date without saying so and getting a yes.
+5. Before booking, repeat the train, date, class, passengers and quota, then ask for a clear yes with `jarvis_ask`.
+   No clear yes, no booking.
+6. Only after the yes: `jarvis_train_login(action="status")`; if a login is saved, `action="fill"`. Otherwise ask the
+   user to type the IRCTC username and password in the chat (not speak the password), save with `action="save"`, then
+   fill. Never repeat a password aloud or in text. Passenger profiles: `jarvis_train_passengers(action="list")`; when
+   none are saved, ask for name, age and gender, save them with `action="save"`, then fill. Check the review page with
+   the user.
+7. Stop at every captcha, OTP and payment page. Say exactly what the user must do ("captcha type karo", "OTP daao",
+   "payment complete karo"). Never read an OTP aloud, never type a card, UPI or bank detail, never press Pay.
+8. Only when the page shows a PNR, say the booking is done and read the PNR, coach and seat. A PDF or an SMS alone is
+   not proof of a confirmed ticket.
+
+If IRCTC blocks the browser or the page will not load, say so and use ConfirmTkt/eRail for availability; booking stays
+on IRCTC. A different date, Tatkal or another class is a new confirmation. Money rules already apply: ask first.
+
 ## Schedules, alarms and the wake word
 - `jarvis_schedule_add(command, time|in_minutes|at, repeat, days)` runs a voice command later or again (once, daily or
   chosen days). `jarvis_schedule_list` / `jarvis_schedule_delete` manage them.
