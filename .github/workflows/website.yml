@@ -1,7 +1,7 @@
 # Publishes the static Mayra website in website/ to GitHub Pages.
 #
 # One-time setup in this repository: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# URL: https://termux-learn-crypto.github.io/mayra-build/
+# URL: https://termux-learn-crypto.github.io/mayra/
 name: Website
 
 on:

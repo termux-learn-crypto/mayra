@@ -6,7 +6,7 @@
    ========================================================= */
 
 window.MAYRA_CONFIG = {
-  repo: "termux-learn-crypto/mayra-build",
+  repo: "termux-learn-crypto/mayra",
 
   /* The newest release asset. The page also asks the GitHub API
      for the real asset URL and swaps it in automatically. */

@@ -13,10 +13,10 @@
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#install)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 [![Build](https://img.shields.io/badge/Build-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)](../../actions/workflows/debug-apk.yml)
-[![Website](https://img.shields.io/badge/Website-live-5EE7FF?style=flat-square&logo=githubpages&logoColor=white)](https://termux-learn-crypto.github.io/mayra-build/)
-[![Download](https://img.shields.io/badge/Download-APK-FFB86B?style=flat-square&logo=android&logoColor=white)](https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk)
+[![Website](https://img.shields.io/badge/Website-live-5EE7FF?style=flat-square&logo=githubpages&logoColor=white)](https://termux-learn-crypto.github.io/mayra/)
+[![Download](https://img.shields.io/badge/Download-APK-FFB86B?style=flat-square&logo=android&logoColor=white)](https://github.com/termux-learn-crypto/mayra/releases/latest/download/mayra-debug.apk)
 
-[Website](https://termux-learn-crypto.github.io/mayra-build/) · [Download APK](https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk) · [What's new](#what-this-build-adds) · [Voice](#mayra-the-voice-assistant) · [WhatsApp](#whatsapp-by-voice) · [Browser](#browser-automation-at-domjs-level) · [Trains](#train-tickets-irctc-assist) · [Install](#install) · [Build](#build-from-source)
+[Website](https://termux-learn-crypto.github.io/mayra/) · [Download APK](https://github.com/termux-learn-crypto/mayra/releases/latest/download/mayra-debug.apk) · [What's new](#what-this-build-adds) · [Voice](#mayra-the-voice-assistant) · [WhatsApp](#whatsapp-by-voice) · [Browser](#browser-automation-at-domjs-level) · [Trains](#train-tickets-irctc-assist) · [Install](#install) · [Build](#build-from-source)
 
 <img src="docs/readme/mayra-hero.png" alt="Mayra — AntiGem updated, a voice-first AI workspace for Android" width="100%">
 
@@ -35,7 +35,7 @@
 
 ## Website
 
-**https://termux-learn-crypto.github.io/mayra-build/**
+**https://termux-learn-crypto.github.io/mayra/**
 
 The website has the full feature tour, screenshots, install steps, permissions, FAQ, privacy policy and the download button:
 
@@ -303,7 +303,7 @@ Mayra keeps the workspace AntiGem was built for:
 
 Mayra is installed as **`com.mayraa`**, so it can live next to the old AntiGem and the real Termux app.
 
-1. Open the **[website](https://termux-learn-crypto.github.io/mayra-build/#download)** or the **[latest release](https://github.com/termux-learn-crypto/mayra-build/releases)** and download `mayra-debug.apk`.
+1. Open the **[website](https://termux-learn-crypto.github.io/mayra/#download)** or the **[latest release](https://github.com/termux-learn-crypto/mayra/releases)** and download `mayra-debug.apk`.
 2. Install it. Android will ask to allow installs from your browser or file manager.
 3. Open Mayra and grant the permissions for the features you want:
 
@@ -377,7 +377,7 @@ working after the rename to Mayra.
 - This website has no accounts and no first-party analytics.
 - The app sends **anonymous install and update counts** to TelemetryDeck: a salted hash of the Android ID, the app version, the Android version and the device model. No chats, prompts, code, files, terminal output, emails or API keys. Debug builds are marked as test data and session tracking is off.
 - Chats, files, the encrypted vault, macros, schedules and alarms stay on the device. AI providers receive only what you send them.
-- Full policy: [Privacy](https://termux-learn-crypto.github.io/mayra-build/privacy.html).
+- Full policy: [Privacy](https://termux-learn-crypto.github.io/mayra/privacy.html).
 
 ---
 
