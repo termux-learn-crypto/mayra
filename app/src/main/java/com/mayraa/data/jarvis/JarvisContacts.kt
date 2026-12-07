@@ -63,10 +63,30 @@ object JarvisContacts {
         return out.filter { it.name.lowercase().contains(needle) }
     }
 
-    /** The one number for [name], or null when there is no match or the match is ambiguous. */
-    fun resolve(context: Context, name: String): Match? {
-        val found = matches(context, name)
-        val numbers = found.map { normalize(it.number) }.filter { it.isNotBlank() }.distinct()
-        return if (numbers.size == 1) Match(found.first().name, numbers.first()) else null
+    /** The best match for [number] from the contacts, or null when no match found. */
+    fun lookupNumber(context: Context, number: String): Match? {
+        val normalized = normalize(number)
+        if (normalized.isBlank()) return null
+        // Try exact match on normalized number
+        val all = matches(context, normalized)
+        if (all.isNotEmpty()) {
+            // Check if any match has the same normalized number
+            for (m in all) {
+                if (normalize(m.number).equals(normalized, ignoreCase = true)) {
+                    return m
+                }
+            }
+        }
+        // Try first name match
+        val firstName = normalized.split(' ').firstOrNull() ?: return null
+        val firstMatches = matches(context, firstName)
+        if (firstMatches.isNotEmpty()) {
+            for (m in firstMatches) {
+                if (normalize(m.number).equals(normalized, ignoreCase = true)) {
+                    return m
+                }
+            }
+        }
+        return null
     }
 }
