@@ -59,6 +59,9 @@ class MainActivity : ComponentActivity() {
 
     private val chatViewModel: ChatViewModel by lazy { ChatViewModelHolder.get(application) }
 
+    /** The window's own splash (logo + wordmark), on screen until the app has drawn once; see [showStartupSplash]. */
+    private var startupSplashView: android.view.View? = null
+
     /** A two-finger tap anywhere opens/closes the page overview (only while the overview is in use, see setContent). */
     private val twoFingerTaps = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     @Volatile private var twoFingerTapEnabled = false
@@ -1154,8 +1157,44 @@ class MainActivity : ComponentActivity() {
         }
         // Guards Android's copy/paste bar bug (crash in LocalFloatingToolbarPopup), see SafeActionModeLayout
         com.mayraa.ui.components.SafeActionModeLayout.wrapContent(this)
+        // The window's first frame: the logo on the splash colour. Some devices show only the splash colour (or drop
+        // the system splash early), which looked blank; this keeps the logo up until the app has had a moment to draw.
+        showStartupSplash()
     }
 
+    /**
+     * Adds the splash (the same logo and wordmark as the system splash) on top of the app's first frame, then fades it
+     * out and removes it. Called after setContent, so it belongs to the same window/first frame as the Compose UI.
+     */
+    private fun showStartupSplash() {
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        if (startupSplashView != null) return
+        val splash = layoutInflater.inflate(R.layout.startup_splash, root, false)
+        root.addView(splash)
+        startupSplashView = splash
+        // a short hold: long enough to see the mark on a fast start, short enough not to get in the way
+        splash.postDelayed({ hideStartupSplash() }, 800)
+    }
+
+    private fun hideStartupSplash() {
+        val splash = startupSplashView ?: return
+        startupSplashView = null
+        if (isFinishing || isDestroyed) {
+            (splash.parent as? android.view.ViewGroup)?.removeView(splash)
+            return
+        }
+        splash.animate().alpha(0f).setDuration(280).withEndAction {
+            (splash.parent as? android.view.ViewGroup)?.removeView(splash)
+        }.start()
+    }
+
+
+    override fun onDestroy() {
+        // the splash's delayed fade finds no view after this (and must not keep a finished screen's view around)
+        (startupSplashView?.parent as? android.view.ViewGroup)?.removeView(startupSplashView)
+        startupSplashView = null
+        super.onDestroy()
+    }
 
     // A view the app does not own (e.g. one the system puts in the window) can leave state that
     // cannot be read back on recreate; drop the old view state instead of crashing. Compose
