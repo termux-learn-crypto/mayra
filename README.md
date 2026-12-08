@@ -67,6 +67,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Thumbnail maker** | `jarvis_thumbnail_generate` draws a YouTube/reel thumbnail PNG from a title (styles, 16:9/9:16/1:1/4:5 sizes, 1–4 variants, optional photo background). No API key, saved to Downloads/Mayra/thumbnails. |
 | **Video editor** | `jarvis_video_info/trim/merge/mute/extract_audio/frame` edit existing videos on-device: lossless trim, join, silent copy, audio extraction (M4A) and poster frames (PNG). No API key, saved to Downloads/Mayra/edits. |
 | **SEO engine** | `jarvis_seo_generate` builds title ideas, meta description, slug, keywords, hashtags and a description/outline from a topic or saved script. `jarvis_seo_analyze` scores content; `jarvis_seo_page` audits a live URL. No API key. |
+| **Video uploader** | `jarvis_upload_prepare` builds an upload package; `jarvis_upload_youtube` drives YouTube Studio in the in-app browser (Create → Upload videos → file → title/description/tags → thumbnail → visibility, stops before Publish unless asked); `jarvis_upload_end_screen` adds an end-screen video (best-effort). |
 | **Caller ID & call control** | When a call arrives Mayra says the saved contact name, or the number for an unknown caller. “Call receive karo” answers; “call cut karo” hangs up. Needs notification access for the announcement and Android Automation (plus Phone permission or shell access) for answer/hangup. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
@@ -325,6 +326,25 @@ fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
 - **`jarvis_seo_analyze`** — text ka **SEO score (0–100)**: word count, keyword density, keyword title/first-paragraph me hai ya nahi, title/meta length, headings, sentence length — har check ke saath fix.
 - **`jarvis_seo_page`** — live URL padh kar on-page audit: title length, H1/H2/H3, words, keyword density, readability + fixes.
 - **No API key.** Writing template + statistics based hai (LLM se nahi), isliye facts invent nahi karta — output ko suggestions ki tarah use karo. Page audit ke liye internet chahiye, baaki offline.
+
+---
+
+## Video uploader (YouTube)
+
+```text
+"Mayra, ye video YouTube pe upload karo — title, description, tags aur thumbnail ke saath"
+"Upload taiyari karo, pehle package dikhao"
+"Video upload karo par publish mat karo"
+"End screen me pichli video lagao"
+```
+
+- **`jarvis_upload_prepare(video, title, description, tags, thumbnail, visibility, end_screen)`** — video check karta hai, thumbnail (khaali ho to `Downloads/Mayra/thumbnails` ki latest) uthata hai, aur `Downloads/Mayra/uploads` me manifest `.json` + readable `.txt` likhta hai.
+- **`jarvis_upload_youtube(..., mode=studio)`** — in-app browser (desktop view) me YouTube Studio kholta hai aur chalata hai: **Create → Upload videos → file chooser → title → description → tags → Upload thumbnail → visibility**. Default me **Publish nahi** dabata — aap dekh kar khud publish karo; `publish=true` bolo to Next/Publish bhi dabata hai.
+- **`mode=app`** — YouTube app ka upload share screen kholta hai aur title/description Android Automation se bharta hai. Tags, custom thumbnail aur end screen **Studio-only** hain, isliye app mode me sirf package me save hote hain.
+- **`jarvis_upload_end_screen(video, end_screen_video)`** — upload + processing ke baad end screen video element lagata hai (best-effort; YouTube layout badalne par exact manual step bata deta hai).
+- **Login:** Studio me pehli baar Google sign-in aap khud karo (us tab me). Mayra password/OTP nahi maangta, na type karta hai, na bol kar padhta hai.
+- **Honest limit:** YouTube Studio ka layout badalta rehta hai, isliye har step check hota hai aur jo step na mile wahi report hota hai — Publish/Delete bina kahe kabhi nahi dabta.
+
 
 ---
 
