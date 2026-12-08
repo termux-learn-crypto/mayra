@@ -211,6 +211,15 @@ object JarvisVoiceGen {
         }
     }
 
+    /**
+     * Renders [text] with the device TextToSpeech engine to a WAV file (no API key). Used by the video generator to
+     * narrate a video; the file is temporary and the caller deletes it after reading the PCM.
+     */
+    suspend fun synthesizeWav(
+        context: Context, text: String, voice: String, lang: String,
+        rate: Float, pitch: Float, outDir: File, baseName: String
+    ): Result<File> = generateAndroid(context, text, voice, lang, rate, pitch, outDir, baseName)
+
     private fun outputDir(context: Context): File {
         val pub = runCatching {
             val base = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)

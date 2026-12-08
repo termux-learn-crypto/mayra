@@ -43,6 +43,7 @@ object JarvisMcp {
         "Repeatable steps: jarvis_macro_* (record, stop, run). WhatsApp: jarvis_whatsapp_* (send, open, read, reply, unread, call). " +
         "Research to script (no API key): jarvis_script_write researches a topic on the web and writes a saved script (video/reel/podcast/news), jarvis_script_list/get/delete manage saved scripts. " +
         "Voice generator: jarvis_voice_generate turns text or a saved script into an audio file (device TTS WAV, or Google/OpenAI MP3 with key). " +
+        "Video generator: jarvis_video_generate renders text or a saved script into an MP4 (slides + optional device narration, no API key). " +
         "Later and recurring jobs: jarvis_schedule_*; alarms: jarvis_alarm_*; wake phrase: jarvis_wake_word. " +
         "Notifications: jarvis_notifications (app, sender, text). " +
         "Files: jarvis_file_* (list, read, write, edit, move, delete). " +
@@ -402,7 +403,7 @@ object JarvisMcp {
             if (t.optString("name") != "browser_rea_connect") put(t)
         }
         // ---- encrypted logins, browser macros, WhatsApp, schedules/alarms/wake word, train tickets
-        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools(), JarvisWeb.tools(), JarvisScript.tools(), JarvisVoiceGen.tools())) {
+        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools(), JarvisWeb.tools(), JarvisScript.tools(), JarvisVoiceGen.tools(), JarvisVideoGen.tools())) {
             for (i in 0 until extra.length()) put(extra.getJSONObject(i))
         }
     }
@@ -658,6 +659,8 @@ object JarvisMcp {
                     JarvisScript.handles(name) -> JarvisScript.call(context, name, args)
                     // generate voice/audio file from text or a saved script
                     JarvisVoiceGen.handles(name) -> JarvisVoiceGen.call(context, name, args)
+                    // render text/script into an MP4 (slides + optional device narration)
+                    JarvisVideoGen.handles(name) -> JarvisVideoGen.call(context, name, args)
                     // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
                     name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
                     else -> error("Unknown tool $name")
@@ -742,6 +745,7 @@ object JarvisMcp {
         "jarvis_script_write" -> "Researching and writing a script"
         "jarvis_script_list", "jarvis_script_get", "jarvis_script_delete" -> "Checking saved scripts"
         "jarvis_voice_generate" -> "Generating voice audio"
+        "jarvis_video_generate" -> "Rendering the video"
         "jarvis_alarm_set" -> "Setting the alarm"
         "jarvis_alarm_list", "jarvis_alarm_delete" -> "Checking the alarms"
         "jarvis_wake_word" -> "Setting the wake word"

@@ -63,6 +63,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Browser DOM/JS** | Mayra's in-app browser exposes DOM inspection, JavaScript evaluation, form filling, clicks, typing and page text to the voice assistant. |
 | **Web research** | `jarvis_web_search`, `jarvis_web_read` and `jarvis_web_research`: DuckDuckGo search, clean page text and a search-plus-top-pages digest. Free, no API key, no account. |
 | **Research → script** | `jarvis_script_write` researches your prompt on the web and writes a ready script (video/reel/short/podcast/news/presentation) with sources. Saved scripts: `jarvis_script_list/get/delete`. |
+| **Video generator** | `jarvis_video_generate` renders text or a saved script as an MP4: title/body slides + optional device narration, encoded on-device with H.264/AAC. No API key, saved to Downloads/Mayra. `jarvis_voice_generate` makes the audio alone. |
 | **Caller ID & call control** | When a call arrives Mayra says the saved contact name, or the number for an unknown caller. “Call receive karo” answers; “call cut karo” hangs up. Needs notification access for the announcement and Android Automation (plus Phone permission or shell access) for answer/hangup. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
@@ -258,6 +259,21 @@ fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
 - **What it does:** web research karta hai (DuckDuckGo, no API key) → top pages padhta hai → HOOK/INTRO/BODY/OUTRO/CTA script banata hai → sources ke saath phone par save karta hai.
 - **Manage:** `jarvis_script_list`, `jarvis_script_get`, `jarvis_script_delete`.
 - Facts sources se aate hain; jo confirm na ho, script me clearly bolta hai — invent nahi karta.
+
+---
+
+## Video generator (offline MP4)
+
+```text
+"Mayra, is script ka video banao, portrait me"
+"EV vs hybrid wale script ki reel banao, narration ke saath"
+"Mera saved script 'AI agents…' ko video me convert karo"
+```
+
+- **One command:** `jarvis_video_generate(text=… or script_name=…, aspect=portrait|landscape|square, style=dark|light, seconds_per_scene=3, narration=true)`.
+- **What it does:** script ko scenes me todta hai → title/body slides banata hai → device voice se narration + H.264/AAC encoding karke **MP4** banata hai → `Downloads/Mayra` me save karta hai.
+- **No API key, fully on-device** (MediaCodec/MediaMuxer). Silent chahiye to `narration=false`; sirf audio ke liye `jarvis_voice_generate`.
+- Ye slideshow video hai (AI-generated footage nahi) — reliable aur offline.
 
 ---
 
