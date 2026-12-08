@@ -960,7 +960,8 @@ object AndroidAutomation {
     private suspend fun callAction(context: Context, svc: AutomationAccessibilityService, answer: Boolean): JSONObject {
         val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
         if (answer) {
-            val canAnswer = context.checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED
+            val canAnswer = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                context.checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED
             if (canAnswer) {
                 val ok = telecom != null && runCatching { telecom.acceptRingingCall(); true }.getOrDefault(false)
                 if (ok) {
