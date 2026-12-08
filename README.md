@@ -65,6 +65,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Research → script** | `jarvis_script_write` researches your prompt on the web and writes a ready script (video/reel/short/podcast/news/presentation) with sources. Saved scripts: `jarvis_script_list/get/delete`. |
 | **Video generator** | `jarvis_video_generate` renders text or a saved script as an MP4: title/body slides + optional device narration, encoded on-device with H.264/AAC. No API key, saved to Downloads/Mayra. `jarvis_voice_generate` makes the audio alone. |
 | **Thumbnail maker** | `jarvis_thumbnail_generate` draws a YouTube/reel thumbnail PNG from a title (styles, 16:9/9:16/1:1/4:5 sizes, 1–4 variants, optional photo background). No API key, saved to Downloads/Mayra/thumbnails. |
+| **Video editor** | `jarvis_video_info/trim/merge/mute/extract_audio/frame` edit existing videos on-device: lossless trim, join, silent copy, audio extraction (M4A) and poster frames (PNG). No API key, saved to Downloads/Mayra/edits. |
 | **Caller ID & call control** | When a call arrives Mayra says the saved contact name, or the number for an unknown caller. “Call receive karo” answers; “call cut karo” hangs up. Needs notification access for the announcement and Android Automation (plus Phone permission or shell access) for answer/hangup. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
@@ -290,6 +291,23 @@ fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
 - **What it does:** title se bada auto-fitted headline, badge pill, accent bar aur optional play button draw karta hai — gradient ya aapki local photo background par — aur **PNG** `Downloads/Mayra/thumbnails` me save karta hai.
 - **Variants:** ek saath 2–4 different palettes (A/B testing ke liye). `background_image` me gallery ki photo ka path de sakte hain.
 - **No API key, fully on-device.** YouTube (16:9), reel (9:16), post (1:1 / 4:5) — teeno sizes.
+
+---
+
+## Video editor (existing videos)
+
+```text
+"Mayra, is video ko 0:30 se 1:10 tak cut karo"
+"Ye teen videos jodo, ek ke baad ek"
+"Is video ki awaaz hatao (mute)"
+"Is video se audio alag karo"
+"Video ka 5 second ka frame nikaalo"
+```
+
+- **Tools:** `jarvis_video_info(path)`, `jarvis_video_trim(path, start, end)`, `jarvis_video_merge(paths=[…])`, `jarvis_video_mute(path)`, `jarvis_video_extract_audio(path)` → M4A, `jarvis_video_frame(path, at)` → PNG poster.
+- **Lossless & fast:** tracks ko re-encode kiye bina copy karta hai (MediaExtractor/MediaMuxer) — quality waisi hi rehti hai.
+- **Merge rule:** sab videos ka codec/resolution/audio same hona chahiye (phone ke same camera se banayi videos aaram se merge hoti hain). Alag ho to pehle trim/mute karke normalise karo.
+- **Input:** file path ya `content://` URI. **Output:** `Downloads/Mayra/edits` (frames `Downloads/Mayra/frames`). No API key.
 
 ---
 

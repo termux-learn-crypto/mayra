@@ -45,6 +45,7 @@ object JarvisMcp {
         "Voice generator: jarvis_voice_generate turns text or a saved script into an audio file (device TTS WAV, or Google/OpenAI MP3 with key). " +
         "Video generator: jarvis_video_generate renders text or a saved script into an MP4 (slides + optional device narration, no API key). " +
         "Thumbnail maker: jarvis_thumbnail_generate draws a cover/thumbnail PNG from a title (styles, sizes, variants, no API key). " +
+        "Video editor: jarvis_video_info/trim/merge/mute/extract_audio/frame edit existing videos on-device (lossless track copy, no API key). " +
         "Later and recurring jobs: jarvis_schedule_*; alarms: jarvis_alarm_*; wake phrase: jarvis_wake_word. " +
         "Notifications: jarvis_notifications (app, sender, text). " +
         "Files: jarvis_file_* (list, read, write, edit, move, delete). " +
@@ -404,7 +405,7 @@ object JarvisMcp {
             if (t.optString("name") != "browser_rea_connect") put(t)
         }
         // ---- encrypted logins, browser macros, WhatsApp, schedules/alarms/wake word, train tickets
-        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools(), JarvisWeb.tools(), JarvisScript.tools(), JarvisVoiceGen.tools(), JarvisVideoGen.tools(), JarvisThumbnail.tools())) {
+        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools(), JarvisWeb.tools(), JarvisScript.tools(), JarvisVoiceGen.tools(), JarvisVideoGen.tools(), JarvisThumbnail.tools(), JarvisVideoEdit.tools())) {
             for (i in 0 until extra.length()) put(extra.getJSONObject(i))
         }
     }
@@ -664,6 +665,8 @@ object JarvisMcp {
                     JarvisVideoGen.handles(name) -> JarvisVideoGen.call(context, name, args)
                     // draw a thumbnail/cover image from a title
                     JarvisThumbnail.handles(name) -> JarvisThumbnail.call(context, name, args)
+                    // edit existing videos: trim, merge, mute, extract audio, grab a frame
+                    JarvisVideoEdit.handles(name) -> JarvisVideoEdit.call(context, name, args)
                     // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
                     name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
                     else -> error("Unknown tool $name")
@@ -750,6 +753,12 @@ object JarvisMcp {
         "jarvis_voice_generate" -> "Generating voice audio"
         "jarvis_video_generate" -> "Rendering the video"
         "jarvis_thumbnail_generate" -> "Making the thumbnail"
+        "jarvis_video_info" -> "Reading the video"
+        "jarvis_video_trim" -> "Trimming the video"
+        "jarvis_video_merge" -> "Merging the videos"
+        "jarvis_video_mute" -> "Muting the video"
+        "jarvis_video_extract_audio" -> "Extracting the audio"
+        "jarvis_video_frame" -> "Grabbing a frame"
         "jarvis_alarm_set" -> "Setting the alarm"
         "jarvis_alarm_list", "jarvis_alarm_delete" -> "Checking the alarms"
         "jarvis_wake_word" -> "Setting the wake word"
