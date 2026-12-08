@@ -62,6 +62,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Voice calls** | “Call Rahul” resolves the contact and opens the dialer, without needing the `CALL_PHONE` permission. |
 | **Browser DOM/JS** | Mayra's in-app browser exposes DOM inspection, JavaScript evaluation, form filling, clicks, typing and page text to the voice assistant. |
 | **Web research** | `jarvis_web_search`, `jarvis_web_read` and `jarvis_web_research`: DuckDuckGo search, clean page text and a search-plus-top-pages digest. Free, no API key, no account. |
+| **Research → script** | `jarvis_script_write` researches your prompt on the web and writes a ready script (video/reel/short/podcast/news/presentation) with sources. Saved scripts: `jarvis_script_list/get/delete`. |
 | **Caller ID & call control** | When a call arrives Mayra says the saved contact name, or the number for an unknown caller. “Call receive karo” answers; “call cut karo” hangs up. Needs notification access for the announcement and Android Automation (plus Phone permission or shell access) for answer/hangup. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
@@ -242,6 +243,21 @@ fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
 - **Research:** `jarvis_web_research` searches, opens the top pages and returns a digest with each source, so the answer
   is based on what the pages actually say. For sites that need JavaScript or a login, Mayra uses the in-app browser
   instead.
+
+---
+
+## Research → script engine
+
+```text
+"Mayra, AI agents par 1 minute ka reel script likho, Hinglish me"
+"EV vs hybrid par YouTube video script banao, research karke"
+"Mera saved script sunao"
+```
+
+- **One command:** `jarvis_script_write(prompt=..., style=video|reel|short|podcast|voice|explainer|news|presentation, language=Hinglish|Hindi|English, length=short|medium|long)`.
+- **What it does:** web research karta hai (DuckDuckGo, no API key) → top pages padhta hai → HOOK/INTRO/BODY/OUTRO/CTA script banata hai → sources ke saath phone par save karta hai.
+- **Manage:** `jarvis_script_list`, `jarvis_script_get`, `jarvis_script_delete`.
+- Facts sources se aate hain; jo confirm na ho, script me clearly bolta hai — invent nahi karta.
 
 ---
 
