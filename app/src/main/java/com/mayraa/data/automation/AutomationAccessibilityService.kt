@@ -38,7 +38,9 @@ class AutomationAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         instance = this
         runCatching { JarvisPreferences.init(this) }
-        // the service can be bound while YouTube is already open: start watching without waiting for an event
+        // The service can be bound while YouTube is already open (after an update, for example): note what is in front
+        // and start watching without waiting for an event.
+        runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()?.let { foregroundPackage = it }
         if (JarvisPreferences.skipYouTubeAds.value) startAdWatch()
     }
 
@@ -151,18 +153,32 @@ class AutomationAccessibilityService : AccessibilityService() {
             val interactive = runCatching {
                 (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive
             }.getOrNull() != false
-            if (interactive) {
-                val inAdApp = runCatching { scanForSkipButton() }.getOrDefault(false)
-                adWatchMisses = if (inAdApp) 0 else adWatchMisses + 1
-                // YouTube was left and its last window event was missed: stop looking, the next event starts it again.
-                if (adWatchMisses > 5) {
-                    adWatchRunning = false
-                    return
-                }
+            if (!interactive) {
+                adWatchRunning = false
+                return
             }
-            adHandler.postDelayed(this, 1_000L)
+            // A fullscreen player can be its own window with no readable root, so "no root" does not mean YouTube was
+            // left. The foreground package is the reliable signal while an ad plays (it sends no window change).
+            val adRootSeen = runCatching { scanForSkipButton() }.getOrDefault(false)
+            val fg = foregroundPackage
+            val onAdApp = adRootSeen || (fg != null && fg in AD_PACKAGES)
+            adWatchMisses = if (onAdApp) 0 else adWatchMisses + 1
+            // YouTube was really left and its last window event was missed: stop, the next event starts it again.
+            if (adWatchMisses > 60) {
+                adWatchRunning = false
+                return
+            }
+            adHandler.postDelayed(this, 700L)
         }
     }
+
+    /** Re-checks the setting, e.g. right after the user (or the voice model) switches ad skipping on or off. */
+    fun refreshAdWatch() {
+        if (JarvisPreferences.skipYouTubeAds.value) startAdWatch() else stopAdWatch()
+    }
+
+    /** One manual scan ("skip ad karo"), for when the automatic watcher is not picking the button up. */
+    fun skipAdNow(): Boolean = runCatching { scanForSkipButton() }.getOrDefault(false)
 
     private fun startAdWatch() {
         if (adWatchRunning) return
@@ -217,10 +233,14 @@ class AutomationAccessibilityService : AccessibilityService() {
             if (!node.isVisibleToUser || !node.isEnabled) continue
             val label = node.text?.toString()?.trim().orEmpty()
                 .ifEmpty { node.contentDescription?.toString()?.trim().orEmpty() }
-            if (!isSkipLabel(label)) continue
+            val byText = isSkipLabel(label)
+            val byId = isSkipViewId(node.viewIdResourceName)
+            if (!byText && !byId) continue
+            // A skip button that still shows a countdown ("Skip ad in 5 s", "5") is not ready: leave it alone.
+            if (!byText && label.any { it.isDigit() }) continue
             runCatching { node.getBoundsInScreen(rect) }
             val area = rect.width().toLong() * rect.height().toLong()
-            val score = skipLabelScore(label)
+            val score = if (byText) skipLabelScore(label) else 1
             if (area > 0 && (score < bestScore || (score == bestScore && area < bestArea))) {
                 bestScore = score
                 bestArea = area
@@ -253,11 +273,19 @@ class AutomationAccessibilityService : AccessibilityService() {
             if (!node.isVisibleToUser) continue
             val label = node.text?.toString()?.trim().orEmpty()
                 .ifEmpty { node.contentDescription?.toString()?.trim().orEmpty() }
-            if (label.isNotEmpty() && isSkipLabel(label)) add(node)
+            if ((label.isNotEmpty() && isSkipLabel(label)) || isSkipViewId(node.viewIdResourceName)) add(node)
             for (i in 0 until node.childCount) {
                 runCatching { node.getChild(i) }.getOrNull()?.let { queue.add(it) }
             }
         }
+    }
+
+    /** The skip button's view id ("skip_ad_button", "ad_skip_button", "skipAdButton"…), which survives localisation. */
+    private fun isSkipViewId(id: String?): Boolean {
+        if (id.isNullOrBlank()) return false
+        val tail = id.substringAfterLast('/').lowercase()
+        if (tail.length > 64) return false
+        return tail.contains("skip") && !tail.contains("skipped")
     }
 
     /**
@@ -312,7 +340,9 @@ class AutomationAccessibilityService : AccessibilityService() {
 
         /** Apps where an ad can be skipped by tapping a "Skip Ad" button. */
         private val AD_PACKAGES = setOf(
-            "com.google.android.youtube"
+            "com.google.android.youtube",
+            "app.revanced.android.youtube",
+            "com.vanced.android.youtube"
         )
 
         /** Pairs of (skip verb, ad noun) in the languages YouTube is commonly set to; a bare skip verb counts too. */

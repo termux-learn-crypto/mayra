@@ -69,7 +69,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Train tickets** | Ask for a train in Hinglish. Mayra checks the route and date, reports Sleeper (default), 3A and 2A, and tries the next 1–3 dates when the first is full. IRCTC login and passengers fill from the vault; captcha, OTP and payment stay manual. |
 | **Schedules** | Run any voice command later, daily or on chosen weekdays. Listed and deleted by voice. |
 | **Alarms** | Set, list and delete real alarms by voice (“alarm lagao 7 baje”, “alarm hatao”). They ring with a high-priority notification and speak the label. |
-| **YouTube ad skip** | While YouTube is in front, the accessibility service taps **“Skip Ad”** as soon as it appears (settings switch). |
+| **YouTube ad skip** | While YouTube is in front, the accessibility service taps **“Skip Ad”** as soon as it appears (settings switch). It recognises the button by text in many languages and by its view id, so a localised or custom player still works; say “Mayra, ad skip karo” for a manual tap. |
 | **Notification announcements** | Incoming notifications are read out with the app, sender and text; “kya aya” lists them. |
 | **Splash logo** | The first frame now draws the Mayra logo and wordmark instead of a blank theme colour, then fades into the app. |
 | **Phone / file tools** | `jarvis_phone_*` and `jarvis_file_*` give the assistant phone control and file read/write/search/move/delete. |

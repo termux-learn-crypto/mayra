@@ -105,12 +105,12 @@ Automation accessibility service):
   page name plus two or three key items) and offer the obvious next action.
 - Act: `jarvis_phone_tap` (an element id from the latest tree, a visible text like `text="Send"`, or x/y), `jarvis_phone_type`, `jarvis_phone_scroll`,
   `jarvis_phone_swipe`, `jarvis_phone_key`, `jarvis_phone_global` (back, home, recents, notification shade, quick settings,
-  power menu, lock screen, split screen), `jarvis_phone_open_app`, `jarvis_phone_intent`, `jarvis_phone_wait`, `jarvis_phone_answer` (answer an incoming call), `jarvis_phone_hangup` (end/hang up a call)
+  power menu, lock screen, split screen), `jarvis_phone_open_app`, `jarvis_phone_intent`, `jarvis_phone_wait`, `jarvis_phone_answer` (answer an incoming call), `jarvis_phone_hangup` (end/hang up a call), `jarvis_phone_skip_ad` (tap Skip on the ad playing now)
 - `jarvis_phone_tap(text="…")` finds the element by its visible label when you have no id; an exact label wins and the
   smallest matching element is chosen. It taps through accessibility and, when that is refused, touches the center. After
   every tap read the tree again to confirm what happened.
 - YouTube ads: while the user watches YouTube the accessibility service taps “Skip Ad” by itself (setting
-  `jarvis_skip_youtube_ads`, on by default). If a skip was missed, `jarvis_phone_tap(text="Skip Ad")`; if the user asks to
+  `jarvis_skip_youtube_ads`, on by default). If a skip was missed, `jarvis_phone_skip_ad` or `jarvis_phone_tap(text="Skip Ad")`; if the user asks to
   stop it, `jarvis_set_setting(key="jarvis_skip_youtube_ads", value="false")`.
 - Notifications: Mayra reads incoming notifications out loud with the app, who sent it and what it says (needs
   notification access; setting `jarvis_announce_notifications`). When the user asks "kya aya", "kisne message kiya",

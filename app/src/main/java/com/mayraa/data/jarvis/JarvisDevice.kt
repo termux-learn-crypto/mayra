@@ -5,6 +5,7 @@ import android.os.Environment
 import android.util.Base64
 import com.mayraa.data.adb.DeviceAccess
 import com.mayraa.data.automation.AndroidAutomation
+import com.mayraa.data.automation.AutomationAccessibilityService
 import com.mayraa.data.local.LocalEnvironmentManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -165,6 +166,10 @@ object JarvisDevice {
             "End/hang up the current phone call. Taps the End call button, then sends the ENDCALL key through shell access " +
                 "(ADB, Shizuku or root) if the button is not found.",
             emptyList()))
+        put(tool("jarvis_phone_skip_ad",
+            "Skip the YouTube ad that is playing right now. The automatic skip runs by itself when \"Skip YouTube ads\" is " +
+                "on; this is the manual version (\"Mayra, ad skip karo\"). Needs Android Automation.",
+            emptyList()))
 
         // ---- files (Mayra's home, shared storage and the app's own folders)
         put(tool("jarvis_file_list",
@@ -255,13 +260,25 @@ object JarvisDevice {
         "jarvis_phone_uninstall" to "android_uninstall_app",
         "jarvis_phone_force_stop" to "android_force_stop_app",
         "jarvis_phone_answer" to "android_global_action",
-        "jarvis_phone_hangup" to "android_global_action"
+        "jarvis_phone_hangup" to "android_global_action",
+        "jarvis_phone_skip_ad" to "android_skip_ad"
     )
 
     private suspend fun phone(context: Context, name: String, args: JSONObject): JSONObject {
         val target = phoneTools[name] ?: return error("Unknown phone tool $name")
         AndroidAutomation.notReadyMessage(context)?.let { why ->
             return error("$why\nAfter the user sets it up, call jarvis_phone_setup action=status, then try again.")
+        }
+        if (name == "jarvis_phone_skip_ad") {
+            val svc = AutomationAccessibilityService.instance
+                ?: return error("Android Automation is not running. Ask the user to turn on Mayra Android Automation.")
+            val skipped = svc.skipAdNow()
+            return json(JSONObject().apply {
+                put("manual_skip_attempted", true)
+                put("button_found_and_tapped", skipped)
+                put("note", if (skipped) "The Skip button was tapped if it was on screen."
+                    else "No YouTube skip button on screen right now (watch ads with the \"Skip YouTube ads\" setting on for automatic skipping).")
+            })
         }
         // The answer/hangup tools share android_global_action, but the model passes no action: add it here.
         when (name) {
