@@ -158,13 +158,13 @@ object JarvisDevice {
         put(tool("jarvis_phone_force_stop", "Force-stop an app. Needs shell access.", listOf("package"),
             "package" to prop("string", "Package name")))
         put(tool("jarvis_phone_answer",
-            "Answer an incoming phone call. Taps the 'Answer' button on the call screen.",
-            emptyList(),
-            "element_id" to prop("string", "Optional: element id from the latest phone tree; if omitted taps the focused call answer button")))
+            "Answer an incoming phone call. Uses Android's call API when the Phone permission is granted, otherwise taps " +
+                "the Answer button on the call screen. The caller's name (saved) or number (unsaved) is spoken when the call arrives.",
+            emptyList()))
         put(tool("jarvis_phone_hangup",
-            "End/hang up a phone call. Taps the 'End call' button on the call screen.",
-            emptyList(),
-            "element_id" to prop("string", "Optional: element id from the latest phone tree; if omitted taps the focused call end button")))
+            "End/hang up the current phone call. Taps the End call button, then sends the ENDCALL key through shell access " +
+                "(ADB, Shizuku or root) if the button is not found.",
+            emptyList()))
 
         // ---- files (Mayra's home, shared storage and the app's own folders)
         put(tool("jarvis_file_list",
@@ -263,6 +263,12 @@ object JarvisDevice {
         AndroidAutomation.notReadyMessage(context)?.let { why ->
             return error("$why\nAfter the user sets it up, call jarvis_phone_setup action=status, then try again.")
         }
+        // The answer/hangup tools share android_global_action, but the model passes no action: add it here.
+        when (name) {
+            "jarvis_phone_answer" -> args.put("action", "answer_call")
+            "jarvis_phone_hangup" -> args.put("action", "end_call")
+        }
+        args.remove("element_id")
         return AndroidAutomation.call(context, target, args)
     }
 

@@ -36,6 +36,8 @@ object JarvisMcp {
         "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). " +
         "Web pages (DOM/JS level, in Mayra's own browser): browser_* tools (browser_open_url, browser_find, browser_read_page, browser_computer, " +
         "browser_form_input, browser_eval_js, browser_get_page_text); open one first with jarvis_open_url. " +
+        "Web research without any API key: jarvis_web_search (DuckDuckGo results), jarvis_web_read (clean page text) and " +
+        "jarvis_web_research (search + read the top pages in one call). " +
         "Logins in the encrypted vault: jarvis_vault_* (save, list, fill, delete; never read a password aloud unless the user asks). " +
         "Repeatable steps: jarvis_macro_* (record, stop, run). WhatsApp: jarvis_whatsapp_* (send, open, read, reply, unread, call). " +
         "Later and recurring jobs: jarvis_schedule_*; alarms: jarvis_alarm_*; wake phrase: jarvis_wake_word. " +
@@ -397,7 +399,7 @@ object JarvisMcp {
             if (t.optString("name") != "browser_rea_connect") put(t)
         }
         // ---- encrypted logins, browser macros, WhatsApp, schedules/alarms/wake word, train tickets
-        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools())) {
+        for (extra in listOf(JarvisVault.tools(), JarvisMacros.tools(), JarvisWhatsApp.tools(), JarvisScheduler.tools(), JarvisTrain.tools(), JarvisWeb.tools())) {
             for (i in 0 until extra.length()) put(extra.getJSONObject(i))
         }
     }
@@ -647,6 +649,8 @@ object JarvisMcp {
                     JarvisScheduler.handles(name) -> JarvisScheduler.call(context, name, args)
                     // train tickets: date fallback, class order, IRCTC login and passengers in the vault
                     JarvisTrain.handles(name) -> JarvisTrain.call(context, name, args)
+                    // free web research: search, read a page, or search + read the top pages
+                    JarvisWeb.handles(name) -> JarvisWeb.call(context, name, args)
                     // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
                     name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
                     else -> error("Unknown tool $name")
@@ -725,6 +729,9 @@ object JarvisMcp {
         "jarvis_train_plan" -> "Checking trains"
         "jarvis_train_login" -> "Handling the IRCTC login"
         "jarvis_train_passengers" -> "Updating passengers"
+        "jarvis_web_search" -> "Searching the web"
+        "jarvis_web_read" -> "Reading the page"
+        "jarvis_web_research" -> "Researching on the web"
         "jarvis_alarm_set" -> "Setting the alarm"
         "jarvis_alarm_list", "jarvis_alarm_delete" -> "Checking the alarms"
         "jarvis_wake_word" -> "Setting the wake word"

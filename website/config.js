@@ -11,7 +11,7 @@ window.MAYRA_CONFIG = {
   /* The newest release asset. The page also asks the GitHub API
      for the real asset URL and swaps it in automatically. */
   downloadUrl:
-    "https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk",
+    "https://github.com/termux-learn-crypto/mayra/releases/latest/download/mayra-debug.apk",
 
   /* -------------------------------------------------------
      Google AdSense

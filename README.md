@@ -39,7 +39,7 @@
 
 The website has the full feature tour, screenshots, install steps, permissions, FAQ, privacy policy and the download button:
 
-**[Download the latest APK →](https://github.com/termux-learn-crypto/mayra-build/releases/latest/download/mayra-debug.apk)**
+**[Download the latest APK →](https://github.com/termux-learn-crypto/mayra/releases/latest/download/mayra-debug.apk)**
 
 Every successful `main` build publishes a fresh `debug` release, so that link always points at the newest APK. The
 website is the static site in [`website/`](website/), deployed by [`.github/workflows/website.yml`](.github/workflows/website.yml).
@@ -61,6 +61,8 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **WhatsApp automation** | Send, open, read, reply, list unread and start a WhatsApp call — by contact name. |
 | **Voice calls** | “Call Rahul” resolves the contact and opens the dialer, without needing the `CALL_PHONE` permission. |
 | **Browser DOM/JS** | Mayra's in-app browser exposes DOM inspection, JavaScript evaluation, form filling, clicks, typing and page text to the voice assistant. |
+| **Web research** | `jarvis_web_search`, `jarvis_web_read` and `jarvis_web_research`: DuckDuckGo search, clean page text and a search-plus-top-pages digest. Free, no API key, no account. |
+| **Caller ID & call control** | When a call arrives Mayra says the saved contact name, or the number for an unknown caller. “Call receive karo” answers; “call cut karo” hangs up. Needs notification access for the announcement and Android Automation (plus Phone permission or shell access) for answer/hangup. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
 | **Train tickets** | Ask for a train in Hinglish. Mayra checks the route and date, reports Sleeper (default), 3A and 2A, and tries the next 1–3 dates when the first is full. IRCTC login and passengers fill from the vault; captcha, OTP and payment stay manual. |
@@ -223,6 +225,36 @@ Mayra prepares the booking end to end, but it never hides a step from you:
 
 Tools: `jarvis_train_plan` (date fallback, class order, opens the site), `jarvis_train_login` (vault: save / status /
 fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
+
+---
+
+## Web research (free, no API key)
+
+```text
+"Mayra, aaj ka news research karo"
+"IPv6 aur CGNAT me difference batao, sources ke saath"
+"Is phone ka latest price dhundo"
+```
+
+- **Search:** `jarvis_web_search` returns the top DuckDuckGo results (title, URL, snippet). No key, no account, no
+  Google quota.
+- **Read:** `jarvis_web_read` turns one page into clean readable text.
+- **Research:** `jarvis_web_research` searches, opens the top pages and returns a digest with each source, so the answer
+  is based on what the pages actually say. For sites that need JavaScript or a login, Mayra uses the in-app browser
+  instead.
+
+---
+
+## Calls: caller ID, answer and hang up
+
+- **Who is calling:** with notification access, Mayra announces incoming calls out loud. A saved contact is spoken by
+  **name**; an unknown number is spoken as the **number**.
+- **Answer:** “Mayra, call receive karo” → `jarvis_phone_answer` (android_global_action `answer_call`). It uses Android's
+  Telecom API when the Phone permission is granted, otherwise taps the call screen's Answer button.
+- **Hang up:** “Mayra, call cut karo” → `jarvis_phone_hangup` (android_global_action `end_call`). It taps End call, then
+  sends the ENDCALL key through ADB/Shizuku/root if needed.
+- Needs **notification access** (announcement), **Android Automation** (screen control) and, for the most reliable
+  answer, the **Phone** permission (`ANSWER_PHONE_CALLS`). It never touches OTPs, cards or UPI.
 
 ---
 

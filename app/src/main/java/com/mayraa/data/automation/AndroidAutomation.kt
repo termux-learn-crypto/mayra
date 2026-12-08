@@ -1,10 +1,12 @@
 package com.mayraa.data.automation
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Path
@@ -14,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.telecom.TelecomManager
 import android.util.Base64
 import android.util.DisplayMetrics
 import android.view.WindowManager
@@ -256,7 +259,7 @@ object AndroidAutomation {
                     svc.awaitIdle()
                     text("Swiped. ${foreground(svc)}")
                 }
-                "android_global_action" -> globalAction(svc, args.getString("action"))
+                "android_global_action" -> globalAction(context, svc, args.getString("action"))
                 "android_list_apps" -> listApps(context, args.optString("filter"))
                 "android_launch_app" -> launchApp(context, svc, args)
                 "android_open_intent" -> openIntent(svc, args)
@@ -928,7 +931,8 @@ object AndroidAutomation {
         return text("Read ${steps + 1} screens, ${lines.size} distinct labels, $order$where.\n\n$body")
     }
 
-    private suspend fun globalAction(svc: AutomationAccessibilityService, action: String): JSONObject {
+    private suspend fun globalAction(context: Context, svc: AutomationAccessibilityService, action: String): JSONObject {
+        if (action == "answer_call" || action == "end_call") return callAction(context, svc, answer = action == "answer_call")
         val code = when (action) {
             "back" -> AccessibilityService.GLOBAL_ACTION_BACK
             "home" -> AccessibilityService.GLOBAL_ACTION_HOME
@@ -937,8 +941,6 @@ object AndroidAutomation {
             "quick_settings" -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
             "power_dialog" -> AccessibilityService.GLOBAL_ACTION_POWER_DIALOG
             "split_screen" -> AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN
-            "answer_call" -> AccessibilityService.GLOBAL_ACTION_ANSWER_CALL
-            "end_call" -> AccessibilityService.GLOBAL_ACTION_END_CALL
             "lock_screen" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN
                 else return error("lock_screen needs Android 9+")
             else -> return error("Unknown action $action")
@@ -946,6 +948,82 @@ object AndroidAutomation {
         if (!svc.performGlobalAction(code)) return error("Android refused $action.")
         svc.awaitIdle()
         return text("Done: $action. ${foreground(svc)}")
+    }
+
+    /**
+     * Answers or ends the call that is ringing / in progress.
+     *
+     * Answer goes through TelecomManager when the Phone permission is granted, otherwise it taps the call screen's
+     * Answer button; the headset hook is the last resort. End taps the in-call End button, then tries the ENDCALL key
+     * through shell access, then the headset hook. Nothing here talks to the network by itself.
+     */
+    private suspend fun callAction(context: Context, svc: AutomationAccessibilityService, answer: Boolean): JSONObject {
+        val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        if (answer) {
+            val canAnswer = context.checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED
+            if (canAnswer) {
+                val ok = telecom != null && runCatching { telecom.acceptRingingCall(); true }.getOrDefault(false)
+                if (ok) {
+                    delay(700)
+                    return text("Answered the call. ${foreground(svc)}")
+                }
+            }
+        }
+        val node = findCallButton(svc, answer)
+        if (node != null && clickNode(svc, node, false)) {
+            delay(700)
+            return text("${if (answer) "Answered" else "Ended"} the call. ${foreground(svc)}")
+        }
+        if (!answer) {
+            if (DeviceAccess.notReadyMessage() == null) {
+                val r = DeviceAccess.shell("input keyevent 6", 10)
+                if (r.exitCode == 0) {
+                    delay(500)
+                    return text("Ended the call (ENDCALL key). ${foreground(svc)}")
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK)
+            ) {
+                delay(500)
+                return text("Sent the headset hook to end the call. ${foreground(svc)}")
+            }
+            return error("I couldn't find the call's End button on screen. Ask the user to end it, or grant Mayra shell access (ADB, Shizuku or root) so the ENDCALL key can be sent.")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK)
+        ) {
+            delay(500)
+            return text("Sent the headset hook to answer the call. ${foreground(svc)}")
+        }
+        return error("I couldn't answer: the call screen's Answer button wasn't found and the Phone permission (ANSWER_PHONE_CALLS) isn't granted. Ask the user to grant Phone permission in Mayra → Settings → Permissions, or answer on screen.")
+    }
+
+    /** The clickable Answer / End button of the call screen or its notification, if it is on screen. */
+    private fun findCallButton(svc: AutomationAccessibilityService, answer: Boolean): AccessibilityNodeInfo? {
+        val keys = if (answer) listOf("answer", "answer call", "accept", "accept call", "pick up", "receive call", "answer_call")
+        else listOf("end call", "hang up", "hangup", "disconnect", "decline", "decline call", "reject call", "end_call", "incall_end")
+        val roots = runCatching { svc.windows.mapNotNull { it.root } }.getOrDefault(emptyList())
+            .ifEmpty { listOfNotNull(runCatching { svc.rootInActiveWindow }.getOrNull()) }
+        for (root in roots) {
+            val queue = ArrayDeque<AccessibilityNodeInfo>()
+            queue.add(root)
+            var visited = 0
+            while (queue.isNotEmpty() && visited < 2_000) {
+                val n = queue.removeFirst()
+                visited++
+                if (!n.isVisibleToUser) continue
+                val fields = listOf(
+                    n.text?.toString().orEmpty(),
+                    n.contentDescription?.toString().orEmpty(),
+                    n.viewIdResourceName?.substringAfter(":id/").orEmpty()
+                ).map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                val hit = fields.any { f -> keys.any { k -> f == k || f.contains(k) } }
+                if (hit && (n.isClickable || generateSequence(n) { it.parent }.any { it.isClickable })) return n
+                for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
+            }
+        }
+        return null
     }
 
     private fun launchableApps(context: Context): List<Pair<String, String>> {
