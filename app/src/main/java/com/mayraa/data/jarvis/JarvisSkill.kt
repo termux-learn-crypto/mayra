@@ -153,6 +153,7 @@ When the user gives a prompt/topic and asks for a script ("is par script likho",
 - Read the saved script back to the user (or summarise it) and mention it is saved; `jarvis_script_list/get/delete` manage saved scripts.
 - If the user wants the script as audio/voice ("audio banao", "voice me do"), call `jarvis_voice_generate` with the script_name (or text). It saves an audio file to Downloads/Mayra and returns the path. engine=android needs no key; google_cloud/openai need the TTS key set in settings.
 - If the user wants a video ("video banao", "reel banao", "video generator"), call `jarvis_video_generate` with the script_name (or text). It renders slides as an MP4 with device narration (narration=false for silent), saves it to Downloads/Mayra and returns the path. aspect=portrait|landscape|square, style=dark|light, seconds_per_scene, title are optional. It is a slideshow video (no AI footage), no API key.
+- If the user wants a thumbnail/cover ("thumbnail banao", "YouTube thumbnail", "cover image"), call `jarvis_thumbnail_generate(title=…, subtitle=…, badge=…, style=youtube|bold|neon|minimal|gradient, aspect=16:9|1:1|9:16|4:5, variants=1-4)`. It draws a PNG on the phone (optionally on a local photo via background_image) and saves it under Downloads/Mayra/thumbnails. Read out the saved path(s); with 2+ variants it made A/B options.
 - Never invent facts; if sources are thin, say so in the script.
 
 ## Web pages: the in-app browser (DOM/JS level)

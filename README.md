@@ -64,6 +64,7 @@ website is the static site in [`website/`](website/), deployed by [`.github/work
 | **Web research** | `jarvis_web_search`, `jarvis_web_read` and `jarvis_web_research`: DuckDuckGo search, clean page text and a search-plus-top-pages digest. Free, no API key, no account. |
 | **Research → script** | `jarvis_script_write` researches your prompt on the web and writes a ready script (video/reel/short/podcast/news/presentation) with sources. Saved scripts: `jarvis_script_list/get/delete`. |
 | **Video generator** | `jarvis_video_generate` renders text or a saved script as an MP4: title/body slides + optional device narration, encoded on-device with H.264/AAC. No API key, saved to Downloads/Mayra. `jarvis_voice_generate` makes the audio alone. |
+| **Thumbnail maker** | `jarvis_thumbnail_generate` draws a YouTube/reel thumbnail PNG from a title (styles, 16:9/9:16/1:1/4:5 sizes, 1–4 variants, optional photo background). No API key, saved to Downloads/Mayra/thumbnails. |
 | **Caller ID & call control** | When a call arrives Mayra says the saved contact name, or the number for an unknown caller. “Call receive karo” answers; “call cut karo” hangs up. Needs notification access for the announcement and Android Automation (plus Phone permission or shell access) for answer/hangup. |
 | **Encrypted vault** | Logins are stored as one AES-256-GCM JSON file with an Android Keystore key. Voice fill types the credentials straight into the page, so passwords never enter the chat. |
 | **Browser macros** | Start recording, do the steps with the browser tools, stop — the real `browser_*` calls are saved in order and replayed by voice later. |
@@ -274,6 +275,21 @@ fill / forget) and `jarvis_train_passengers` (vault: save / list / clear).
 - **What it does:** script ko scenes me todta hai → title/body slides banata hai → device voice se narration + H.264/AAC encoding karke **MP4** banata hai → `Downloads/Mayra` me save karta hai.
 - **No API key, fully on-device** (MediaCodec/MediaMuxer). Silent chahiye to `narration=false`; sirf audio ke liye `jarvis_voice_generate`.
 - Ye slideshow video hai (AI-generated footage nahi) — reliable aur offline.
+
+---
+
+## Thumbnail maker (offline PNG)
+
+```text
+"Mayra, 'AI agents in 2026' ka YouTube thumbnail banao"
+"Is script ka thumbnail banao, 3 variants ke saath"
+"EV vs hybrid reel ke liye cover image, 9:16 me"
+```
+
+- **One command:** `jarvis_thumbnail_generate(title=… or script_name=…, subtitle=…, badge=…, style=youtube|bold|neon|minimal|gradient, aspect=16:9|1:1|9:16|4:5, variants=1-4, background_image=…, accent=#FFCC00)`.
+- **What it does:** title se bada auto-fitted headline, badge pill, accent bar aur optional play button draw karta hai — gradient ya aapki local photo background par — aur **PNG** `Downloads/Mayra/thumbnails` me save karta hai.
+- **Variants:** ek saath 2–4 different palettes (A/B testing ke liye). `background_image` me gallery ki photo ka path de sakte hain.
+- **No API key, fully on-device.** YouTube (16:9), reel (9:16), post (1:1 / 4:5) — teeno sizes.
 
 ---
 
