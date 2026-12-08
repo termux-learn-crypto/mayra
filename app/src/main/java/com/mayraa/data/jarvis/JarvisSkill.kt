@@ -151,6 +151,7 @@ When the user gives a prompt/topic and asks for a script ("is par script likho",
 - Call `jarvis_script_write(prompt=…, style=video|reel|short|podcast|voice|explainer|news|presentation, language=Hinglish|Hindi|English, length=short|medium|long, audience=…)`.
 - It researches the web, reads the top pages, writes a ready script (HOOK/INTRO/BODY/OUTRO/CTA) with sources, and saves it.
 - Read the saved script back to the user (or summarise it) and mention it is saved; `jarvis_script_list/get/delete` manage saved scripts.
+- If the user wants the script as audio/voice ("audio banao", "voice me do"), call `jarvis_voice_generate` with the script_name (or text). It saves an audio file to Downloads/Mayra and returns the path. engine=android needs no key; google_cloud/openai need the TTS key set in settings.
 - Never invent facts; if sources are thin, say so in the script.
 
 ## Web pages: the in-app browser (DOM/JS level)
