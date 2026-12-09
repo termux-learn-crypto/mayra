@@ -674,8 +674,7 @@ object JarvisMcp {
                     JarvisSeo.handles(name) -> JarvisSeo.call(context, name, args)
                     // upload package + YouTube Studio uploader
                     JarvisUploader.handles(name) -> JarvisUploader.call(context, name, args)
-                    // YouTube channel tools
-                    JarvisYouTubeChannel.handles(name) -> JarvisYouTubeChannel.call(context, name, args)
+                    
                     // the browser's DOM/JS tools are BrowserMcp's own (routed by name on the MCP bridge too)
                     name.startsWith("browser_") -> com.mayraa.ui.browser.mcp.BrowserMcp.call(context, name, args)
                     else -> error("Unknown tool $name")
@@ -774,10 +773,6 @@ object JarvisMcp {
         "jarvis_upload_prepare" -> "Building the upload package"
         "jarvis_upload_youtube" -> "Uploading to YouTube"
         "jarvis_upload_end_screen" -> "Adding the end screen"
-        "jarvis_yc_upload" -> "Uploading to YouTube channel"
-        "jarvis_yc_playlist_add" -> "Adding video to playlist"
-        "jarvis_yc_community_post" -> "Posting to community"
-        "jarvis_yc_schedule" -> "Scheduling a video"
         "jarvis_upload_youtube" -> "Uploading to YouTube"
         "jarvis_upload_end_screen" -> "Adding the end screen"
         "jarvis_alarm_set" -> "Setting the alarm"
