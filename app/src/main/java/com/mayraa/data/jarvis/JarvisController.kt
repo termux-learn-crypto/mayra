@@ -1559,7 +1559,13 @@ object JarvisController {
                 newSession(carry = true)
                 speakOut(L.jarvis.controller.freshStartWhatsNext)
             }
-            else -> return false
+            else -> {
+                // the user's own answers (knowledge.json): a question Mayra already knows is answered at once, with no
+                // model turn. Anything that does not match goes to the agent like before.
+                val answer = JarvisKnowledge.answer(app, text) ?: return false
+                addLog("Mayra", answer)
+                speakOut(answer)
+            }
         }
         return true
     }

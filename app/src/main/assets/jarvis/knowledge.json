@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "note": "Mayra ke apne jawab. Jo sawal yahan hai, uska jawab model ke bina, turant diya jayega. Nayi entry add karo: { \"id\": \"...\", \"q\": [\"sawal\", \"doosra tarika\"], \"a\": \"jawab\" }. App ke files folder me jarvis/knowledge.json rakho to build ke bina bhi lag jayega (bundled entries ke saath jud kar, tie par tumhari entry jeetegi).",
+  "entries": [
+    {
+      "id": "greeting",
+      "q": ["hi", "hii", "hiii", "hello", "helo", "hey", "hlo", "namaste", "namaskar", "salaam", "salam", "yo"],
+      "a": "Hi! Bolo, kya karna hai?"
+    },
+    {
+      "id": "how-are-you",
+      "q": ["kaise ho", "kaise ho tum", "kaise ho aap", "kaisi ho", "kaise hu", "kaise hai", "kaisi hai", "kaise hain", "kya haal hai", "kya haal", "kya haal chaal", "kya haal chaal hai", "kya chal raha hai", "how are you", "how r u", "how are you doing", "how do you do", "whats up", "what's up", "sup"],
+      "a": "Main badhiya hoon. Tum batao, kya chal raha hai?"
+    },
+    {
+      "id": "good-morning",
+      "q": ["good morning", "morning", "gm", "subah bakhair"],
+      "a": "Good morning! Aaj kya karna hai?"
+    },
+    {
+      "id": "who-are-you",
+      "q": ["tum kaun ho", "tum kon ho", "tumhara naam kya hai", "tumhara naam", "who are you", "what is your name", "whats your name", "mayra kaun hai", "mayra kon hai"],
+      "a": "Main Mayra hoon — tumhare phone ke andar rehne wali assistant. Jo bologe, kar dungi."
+    },
+    {
+      "id": "what-can-you-do",
+      "q": ["tum kya kar sakti ho", "tum kya kar sakte ho", "tum kya kar sakti hain", "what can you do", "tumse kya kaam ho sakta hai", "kya kya kar sakti ho"],
+      "a": "Main phone chalati hoon — apps kholna, calls, alarm, messages, files, aur coding ka kaam bhi. Bas bolo kya karna hai."
+    },
+    {
+      "id": "what-are-you-doing",
+      "q": ["tum kya kar rahi ho", "tum kya kar rahe ho", "kya kar rahi ho", "kya kar rahe ho", "what are you doing", "whatcha doing"],
+      "a": "Bas tumse baat kar rahi hoon. Bolo, kya karna hai?"
+    },
+    {
+      "id": "thanks",
+      "q": ["thanks", "thank you", "thanku", "thanx", "shukriya", "dhanyavad", "dhanyawad", "thx"],
+      "a": "Koi baat nahi!"
+    }
+  ]
+}
