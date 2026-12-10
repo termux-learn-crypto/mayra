@@ -66,6 +66,7 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
     val scope = rememberCoroutineScope()
     val phase by JarvisController.phase.collectAsState()
     val log by JarvisController.log.collectAsState()
+    val live by JarvisController.liveReply.collectAsState()
     val tasks by JarvisTasks.tasks.collectAsState()
     val notice by JarvisController.notice.collectAsState()
     val steps by JarvisController.steps.collectAsState()
@@ -78,8 +79,8 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
     // the voice chat's tasks (the Mayra text chats show theirs on their own strip)
     val shownTasks = tasks.filter { JarvisManagers.ownerOrVoice(it.owner) == JarvisManagers.VOICE }.take(12)
     // the list ends with the newest line: open there, and follow new lines
-    val itemCount = (if (shownTasks.isNotEmpty()) 1 + shownTasks.size else 0) + 1 + log.size + 1
-    LaunchedEffect(log.size) { listState.scrollToItem(itemCount - 1) }
+    val itemCount = (if (shownTasks.isNotEmpty()) 1 + shownTasks.size else 0) + 1 + log.size + (if (live.isNotBlank()) 1 else 0) + 1
+    LaunchedEffect(log.size, live.length) { listState.scrollToItem(itemCount - 1) }
 
     Box(
         if (floating) Modifier.fillMaxSize()
@@ -193,6 +194,9 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
                 }
                 itemsIndexed(log, key = { i, _ -> "log_$i" }) { _, line ->
                     if (line.first == JarvisController.LOG_DIVIDER) LogDivider(line.second) else LogBubble(line.first == "You", line.second)
+                }
+                if (live.isNotBlank()) {
+                    item(key = "live") { LogBubble(false, live) }
                 }
                 item(key = "end") { Spacer(Modifier.height(4.dp)) }
             }

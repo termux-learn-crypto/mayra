@@ -69,6 +69,8 @@ object JarvisController {
     private const val TAG = "JarvisController"
     private const val NO_SPEECH_MS = 10_000L
     private const val ASK_TIMEOUT_MS = 45_000L
+    /** A Mayra chat unused this long is checked on the server (still there?) before a message is sent to it. */
+    private const val SESSION_CHECK_MS = 10 * 60_000L
     private const val LOG_KEEP = 500
     /** "Who" of a divider line in [log] (a new session began). */
     const val LOG_DIVIDER = "·"
@@ -103,6 +105,10 @@ object JarvisController {
     private val _said = MutableStateFlow("")
     /** The last thing Mayra said (or showed, in quiet mode). */
     val said: StateFlow<String> = _said.asStateFlow()
+    private val _liveReply = MutableStateFlow("")
+    /** The Mayra chat's reply while it is being written (shown live in the panel); blank when nothing is streaming. */
+    val liveReply: StateFlow<String> = _liveReply.asStateFlow()
+    private var liveJob: Job? = null
     /** The screen the user is on: chat, ide, terminal, browser, notes. */
     val screen = MutableStateFlow("chat")
     private val _log = MutableStateFlow<List<Pair<String, String>>>(emptyList())
@@ -246,6 +252,7 @@ object JarvisController {
     @Volatile private var turnOpen = false
     @Volatile private var turnSpoke = false
     @Volatile private var turnToolCalls = 0
+    @Volatile private var turnSentAt = 0L
     @Volatile private var firstTurnOfChat = false
     /** The reply text handled at the end of the previous turn (a turn without new text is not read out again). */
     @Volatile private var lastReplySeen = ""
@@ -662,6 +669,34 @@ object JarvisController {
         return raw?.let { JarvisText.reply(it) }
     }
 
+    /** The Mayra chat's last assistant text as it is being written (thinking and tool markers taken out); null: none yet. */
+    private fun streamingReply(): String? {
+        val raw = when (JarvisPreferences.currentChatAgent.value) {
+            AgentKind.CLAUDE.name -> jarvisClaude.messages.value
+            AgentKind.OPENCODE.name -> jarvisOpenCode.messages.value
+            AgentKind.CODEX.name -> jarvisCodex.messages.value
+            else -> return null
+        }.lastOrNull { it.role == MessageRole.ASSISTANT && it.content.isNotBlank() }?.content
+        return JarvisText.reply(raw).text.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * Shows the reply in the panel while the turn is still running: the log itself only gets it when the turn ends, and
+     * until then the user used to see nothing for however long the agent took. Nothing is shown when the model already
+     * spoke through jarvis_speak (that text is in the log at once).
+     */
+    private fun startLivePreview() {
+        liveJob?.cancel()
+        liveJob = scope.launch {
+            while (turnOpen) {
+                val t = if (turnSpoke) "" else streamingReply()?.take(6000).orEmpty()
+                if (_liveReply.value != t) _liveReply.value = t
+                delay(350)
+            }
+            _liveReply.value = ""
+        }
+    }
+
     /**
      * The Mayra chat finished a turn. A reply of [JarvisSkill.MCP_MISSING] means the agent has no jarvis_mcp tools: the
      * user is told how to fix that. If the model never called jarvis_speak (it answered in plain text), the start of that
@@ -670,6 +705,7 @@ object JarvisController {
     private fun onJarvisTurnEnded() {
         if (!turnOpen) return
         turnOpen = false
+        Log.i(TAG, "turn ended after ${(System.currentTimeMillis() - turnSentAt) / 1000.0}s (tools=$turnToolCalls)")
         val first = firstTurnOfChat
         firstTurnOfChat = false
         val calls = turnToolCalls
@@ -1810,8 +1846,11 @@ object JarvisController {
         turnSpoke = false
         turnToolCalls = 0
         turnOpen = true
+        turnSentAt = System.currentTimeMillis()
         firstTurnOfChat = freshChat
         val prompt = PromptExpansion.hidden(note) + m.text
+        Log.i(TAG, "send: agent=$agent boot=$needsBoot note=${note.length}ch text=${m.text.length}ch")
+        startLivePreview()
         val existingId = if (freshChat) "" else chatId
         val errorBefore = if (agent == AgentKind.CLAUDE) jarvisClaude.conversationError.value else null
         try {
@@ -1881,21 +1920,22 @@ object JarvisController {
     }
 
     private suspend fun sendOpenCode(prompt: String) {
+        val t0 = System.currentTimeMillis()
         val b = jarvisOpenCode
         if (b.state.value.isBlocking) b.refreshStatus()
         if (b.state.value.isBlocking) throw JarvisSetupException(L.jarvis.controller.opencodeIsNotAvailableStateCheck(b.state.value.label))
-        // the model Mayra uses must still exist (its provider may have been disconnected)
-        if (b.availableModels.value.isEmpty()) { b.refreshModels(); var w = 0; while (b.availableModels.value.isEmpty() && w < 20) { delay(250); w++ } }
+        // The model Mayra uses must still exist (its provider may have been disconnected). This never blocks the send:
+        // an empty list only means it has not loaded yet, and a slow refresh must not delay every message.
+        if (b.availableModels.value.isEmpty()) b.refreshModels()
         val wanted = JarvisPreferences.modelId.value
-        if (b.availableModels.value.isEmpty()) {
-            throw JarvisSetupException(L.jarvis.controller.opencodeHasNoModelsConnectA)
-        }
-        if (wanted.isNotBlank() && b.availableModels.value.none { it.id == wanted }) {
+        if (wanted.isNotBlank() && b.availableModels.value.isNotEmpty() && b.availableModels.value.none { it.id == wanted }) {
             throw JarvisSetupException(L.jarvis.controller.theModelImSetToModel(wanted.substringAfter('/')))
         }
         var id = JarvisPreferences.currentChatId.value
-        // a Mayra chat deleted on the server is replaced by a fresh one
-        val gone = id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.OPENCODE.name && b.client.get("/session/$id").isFailure
+        // A Mayra chat deleted on the server is replaced by a fresh one. The check costs a round trip, so it is skipped
+        // while the chat is in use (a chat is not deleted mid-conversation) and only done on a chat left alone a while.
+        val stale = System.currentTimeMillis() - JarvisPreferences.lastActivityAt.value > SESSION_CHECK_MS
+        val gone = stale && id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.OPENCODE.name && b.client.get("/session/$id").isFailure
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.OPENCODE.name || gone) {
             b.startNewChat()
             delay(150)
@@ -1914,6 +1954,7 @@ object JarvisController {
             delay(700)
         }
         b.sendMessage(prompt)
+        Log.i(TAG, "OpenCode prompt queued in ${System.currentTimeMillis() - t0} ms")
     }
 
     private suspend fun sendCodex(prompt: String) {

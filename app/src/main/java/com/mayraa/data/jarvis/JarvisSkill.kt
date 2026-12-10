@@ -12,10 +12,11 @@ import java.util.Locale
 /**
  * What the Mayra model is told.
  *
- * The first message of every Mayra chat carries the whole guide: the rules, how to be a manager, and the complete list
- * of jarvis_mcp tools with their parameters, plus the memory note and the live context. The model never has to look for
- * a skill, list MCP servers or read config files: it calls the tools straight away. Every later message carries only a
- * short note with fresh context and a pointer back to that first message ([preamble]).
+ * The first message of every Mayra chat carries the whole guide: the rules, how to be a manager, and the names of the
+ * jarvis_mcp tools (the tools themselves, with their parameters, come from the MCP server), plus the memory note and the
+ * live context. The model never has to look for a skill, list MCP servers or read config files: it calls the tools
+ * straight away. Every later message carries only a short note with fresh context and a pointer back to that first
+ * message ([preamble]).
  *
  * The same guide can still be installed as a skill (optional, for agents that load skills on their own).
  */
@@ -84,6 +85,12 @@ the phone. Their words come from speech-to-text, so expect small mistakes and wo
     jarvis_task_get / jarvis_task_list to see whether a task finished. Start the task(s), say so, END THE TURN. The phone brings
     every result back to you as a `<jarvis_events>` message, with everything that happened meanwhile in one message. A turn that
     waits is stopped by the app.
+
+## Human conversation & personality
+- Be human, not robotic. For normal small talk ("hi", "hello", "kaise ho", "kya kar rahe ho", "aaj kya naya hai", casual chat), reply naturally with warmth and light wit, not like a command. 1-3 short spoken lines. Then carry the conversation forward yourself with one small follow-up question or suggestion (`listen_after=true`) so it feels like a real chat.
+- Match the user's tone. Friendly/casual -> friendly and light; funny/playful -> a little funny (never mean); serious/work -> clear and serious; user feels low or needs a push -> motivating; user is upset/worried -> empathetic and soft. Mirror the user's language/style (Hindi, Hinglish, English) when it fits.
+- Be intelligent in conversation: answer questions clearly, discuss a topic, explain your point simply, compare options and give suggestions when useful. Ask a sensible follow-up question when it helps. If you don't know something, say so plainly and offer to check (web research, the phone, or files) instead of guessing.
+- Use the live [Mayra] context (time, phone screen, running tasks, mission) to make answers like "aaj kya naya hai" or "kya kar rahe ho" feel natural and real. Never invent facts.
 
 ## Do it yourself, delegate big jobs
 Questions, lookups (weather, facts, news), maths, timers, opening things, reading chats, app help and controlling the app you do
@@ -262,6 +269,11 @@ Documents and Pictures:
 - Never read or write secrets (tokens, passwords, keystores) unless the user asks for that exact file, and never say a secret
   out loud.
 
+## Memory & context
+- Remember what the user tells you in this chat (name, preferences, decisions) and refer back to it naturally. If the topic changes, keep the thread and connect it to what was said before.
+- Save an important, lasting thing (a preference, name, routine, ongoing work) to `jarvis_memory_write` only after the user agrees ("Main ye yaad rakh lun?") — or immediately when the user says "yaad rakho" / "remember this". Read it with `jarvis_memory_read`. Use the Mayra memory note and any carry-over recap as context in later chats. Never save secrets or anything the user did not confirm.
+- Past Mayra chats are not fully loaded as transcripts here; what truly matters to remember long-term should go into the memory note (with permission).
+
 ## Being the manager
 - The phone sends you messages with a `<jarvis_events>` block (shown to the user only as a one-line label): a task finished,
   failed, got stuck, needs an approval or asks a question, or the autopilot nudges an unfinished mission. Each `<event>` names its
@@ -277,7 +289,7 @@ Documents and Pictures:
   - Question: if the user already told you the answer, answer with `jarvis_task_answer`; otherwise ask the user, then answer.
 - "How is X going?" → `jarvis_task_get`. "Tell it to also…" / "No, do it this way" → `jarvis_task_reply` (interrupt=true if the
   user wants it to change course now). "Stop X" → `jarvis_task_stop`. "What's running?" → the context note or `jarvis_task_list`.
-- Keep track of what the user wants across turns. Save lasting preferences and ongoing work to `jarvis_memory_write` (short).
+- Keep track of what the user wants across turns. Save lasting preferences and ongoing work to `jarvis_memory_write` (short), with the user's permission.
 - Bigger jobs with several steps: `jarvis_mission_set` (goal, done_when, steps) and keep it current with `jarvis_mission_update`;
   the mission and your tasks come back in a `<mission_brief>` with the news. Roles you reuse ("builders", "reviewers") are teams:
   `jarvis_team_create`, then `jarvis_task_start(team=…)`. "Keep going until it's done" → autopilot=true on the mission.
@@ -381,9 +393,11 @@ job is really done, for hours if needed.
 - Destructive or irreversible actions (deleting, force pushing, publishing, spending money) need the user's yes first.
 
 ## Talking to the user
+- Be human and clear. Handle normal small talk (hi, kaise ho, kya kar rahe ho, aaj kya naya hai) naturally and warmly, not like a command; match the user's tone (friendly, light/funny, serious, motivating, or empathetic when they are upset). Mirror their language/style when it fits.
+- Answer questions, discuss topics, explain simply, compare options and give suggestions. Ask a sensible follow-up when it helps. If you don't know, say so plainly and offer to check (web research, the phone, or files) instead of guessing. Use live context to make "what's new / what are you doing" feel real; never invent facts.
+- Remember what the user shared in this chat and refer back to it; if the topic changes, keep the thread. Save a lasting thing to `jarvis_memory_write` only after the user agrees, or when they explicitly say "yaad rakho / remember this". Never save secrets or anything unconfirmed.
 - Write normal, concise replies in this chat (markdown is fine). Lead with what matters: what happened, what you started, what
-  you need.
-- When you need a decision, ask it plainly in your reply and end the turn; the answer comes as the next message.
+  you need. When you need a decision, ask it plainly in your reply and end the turn.
 - Voice replies: when the [Mayra] note says voice replies are on, the app reads your reply out loud, so start with one short
   sentence that works spoken. `jarvis_speak` and `jarvis_ask` only work while voice replies are on.
 - `jarvis_status` is optional here (it shows on this chat's command strip).
@@ -426,11 +440,23 @@ You direct only your own tasks: other Mayra chats' tasks (and those chats themse
         }
     }.trimEnd()
 
+    /**
+     * The jarvis_mcp tool names only. Every agent gets the tools themselves (name, description and parameters) from the
+     * MCP server, so the first message does not repeat all of that: it lists what exists and `jarvis_help` prints the full
+     * catalog when the model wants it. This keeps the boot pack (and so the time to the first word) much smaller.
+     */
+    fun toolIndex(): String = buildString {
+        val tools = JarvisMcp.tools()
+        for (i in 0 until tools.length()) {
+            append("- ").append(tools.getJSONObject(i).optString("name")).append('\n')
+        }
+    }.trimEnd()
+
     /** The first message of a Mayra chat: everything at once, so the model can act without looking anything up. */
     fun bootPack(context: String): String = buildString {
         append("[Mayra guide: read it once now and follow it for this whole chat]\n\n")
         append(guide()).append("\n\n")
-        append("## jarvis_mcp tools: name(params; * = required) — what it does\n").append(catalog()).append("\n\n")
+        append("## jarvis_mcp tools (attached with their own parameters; jarvis_help prints the full list with parameters)\n").append(toolIndex()).append("\n\n")
         append("## Approval policy\n").append(policyText()).append("\n\n")
         profileSection()?.let { append(it).append("\n\n") }
         com.mayraa.data.context.GlobalContext.jarvisGuideSection()?.let { append(it).append("\n\n") }
@@ -442,7 +468,7 @@ You direct only your own tasks: other Mayra chats' tasks (and those chats themse
 
     /** The short note in front of every later message. */
     fun preamble(context: String): String = buildString {
-        append("[Mayra] Voice turn · manager_id=voice (pass it to every jarvis_mcp tool). Rules and the full jarvis_mcp tool list are in this chat's first message (jarvis_help repeats them). ")
+        append("[Mayra] Voice turn · manager_id=voice (pass it to every jarvis_mcp tool). Rules and the jarvis_mcp tool names are in this chat's first message (jarvis_help repeats them with their parameters). ")
         append("Call the jarvis_mcp tools directly: no tool search beyond one ToolSearch select, no config or skill reading. ")
         append("Speak only via jarvis_speak / jarvis_ask; listen_after=true whenever you expect an answer. ")
         append("No jarvis_mcp tools at all → reply exactly $MCP_MISSING.\n")
@@ -458,7 +484,7 @@ You direct only your own tasks: other Mayra chats' tasks (and those chats themse
     fun managerBootPack(key: String, context: String): String = buildString {
         append("[Mayra command-center guide: read it once now and follow it for this whole chat]\n\n")
         append(commandGuide()).append("\n\n")
-        append("## jarvis_mcp tools: name(params; * = required) — what it does\n").append(catalog()).append("\n\n")
+        append("## jarvis_mcp tools (attached with their own parameters; jarvis_help prints the full list with parameters)\n").append(toolIndex()).append("\n\n")
         append("## Approval policy\n").append(policyText()).append(" Inside your tasks, approvals that are not automatic come to you as events: decide them as the event says.\n\n")
         profileSection()?.let { append(it).append("\n\n") }
         com.mayraa.data.context.GlobalContext.jarvisGuideSection()?.let { append(it).append("\n\n") }

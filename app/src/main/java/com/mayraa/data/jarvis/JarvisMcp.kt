@@ -386,7 +386,7 @@ object JarvisMcp {
             emptyList(), "carry_over" to prop("boolean", "Bring the Mayra memory and a short recap along (default true)")))
         put(tool("jarvis_memory_read", "Read the Mayra memory note that survives new sessions.", emptyList()))
         put(tool("jarvis_memory_write",
-            "Save to the Mayra memory note (preferences, names, what is in progress). Keep it short.",
+            "Save to the Mayra memory note (preferences, names, what is in progress). Keep it short. Save only when the user asked to remember it or clearly agreed (or said \"yaad rakho\"/\"remember this\"). Never save secrets.",
             listOf("text"), "text" to prop("string", "Text to save"),
             "mode" to prop("string", "replace (default) or append", listOf("replace", "append"))))
         // ---- notifications
