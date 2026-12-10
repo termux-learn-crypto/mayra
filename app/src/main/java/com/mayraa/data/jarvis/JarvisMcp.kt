@@ -333,7 +333,7 @@ object JarvisMcp {
             "reason" to prop("string", "When rejecting: what to tell the agent")))
         // ---- screens and IDE
         put(tool("jarvis_open_screen", "Switch the app to a screen.", listOf("screen"),
-            "screen" to prop("string", "Where to go", listOf("chat", "ide", "terminal", "browser", "notes", "files"))))
+            "screen" to prop("string", "Where to go", listOf("chat", "ide", "terminal", "browser", "notes", "files", "run", "network"))))
         put(tool("jarvis_ide_list_projects", "List the IDE's projects and which one is active.", emptyList(),
             "query" to prop("string", "Part of a name or path"), limit, offset))
         put(tool("jarvis_ide_open_project",
@@ -625,7 +625,11 @@ object JarvisMcp {
                 )
                 "jarvis_open_screen" -> {
                     val s = args.optString("screen").lowercase()
-                    if (s !in listOf("chat", "ide", "terminal", "browser", "notes", "files")) return error("Unknown screen $s")
+                    if (s !in listOf("chat", "ide", "terminal", "browser", "notes", "files", "run", "network")) return error("Unknown screen $s")
+                    // the Network page only exists while its engine is on (MainActivity would ignore the request)
+                    if (s == "network" && !com.mayraa.data.netcap.NetcapFeature.isActive(context)) {
+                        return error("The Network Interceptor is off. Turn it on in Settings → Network Interceptor first.")
+                    }
                     JarvisController.vm.requestViewMode(s.uppercase())
                     text("Opened $s.")
                 }

@@ -40,7 +40,13 @@ object HomeLinks {
         IDE("IDE", { L.homescreen.homeLinks.codeEditor }),
         FILES("FILES", { L.homescreen.homeLinks.files }),
         NOTES("NOTES", { L.homescreen.homeLinks.notes }),
-        RUN("RUN", { L.homescreen.homeLinks.run });
+        RUN("RUN", { L.homescreen.homeLinks.run }),
+
+        /** Encrypted vault: the link opens it, its own lock still asks for the password / biometric. */
+        PRIVATE_SPACE("PRIVATE_SPACE", { L.privateSpace.title }),
+
+        /** Shown only while the Network Interceptor is on (MainActivity ignores it otherwise). */
+        NETWORK("NETWORK", { L.netcap.ui.title });
         val label: String get() = labelText()
     }
 

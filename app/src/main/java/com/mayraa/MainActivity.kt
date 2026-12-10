@@ -216,6 +216,7 @@ class MainActivity : ComponentActivity() {
                     "NOTES" -> AppViewMode.NOTES
                     "FILES" -> AppViewMode.FILES
                     "RUN" -> AppViewMode.RUN
+                    "PRIVATE_SPACE" -> AppViewMode.PRIVATE_SPACE
                     "NETWORK" -> if (com.mayraa.data.netcap.NetcapFeature.isActive(this@MainActivity)) AppViewMode.NETWORK else AppViewMode.CHAT
                     else -> AppViewMode.CHAT
                 }
@@ -269,6 +270,11 @@ class MainActivity : ComponentActivity() {
                         "RUN" -> {
                             previousViewMode = currentViewMode
                             currentViewMode = AppViewMode.RUN
+                        }
+
+                        "PRIVATE_SPACE" -> {
+                            previousViewMode = currentViewMode
+                            currentViewMode = AppViewMode.PRIVATE_SPACE
                         }
 
                         "NETWORK" -> if (com.mayraa.data.netcap.NetcapFeature.isActive(this@MainActivity)) {

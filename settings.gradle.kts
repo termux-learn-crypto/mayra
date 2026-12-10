@@ -30,7 +30,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "Gemini"
+rootProject.name = "Mayra"
 include(":app")
 // am.apk (the `am` command's Java code) from the termux-am submodule (termux/TermuxAm), built for com.mayraa
 include(":termux-am")

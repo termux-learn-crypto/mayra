@@ -177,10 +177,15 @@ class AutomationAccessibilityService : AccessibilityService() {
         if (JarvisPreferences.skipYouTubeAds.value) startAdWatch() else stopAdWatch()
     }
 
-    /** Forces the ad watcher to always re-scan regardless of foreground package changes. */
+    /** Restarts the watcher and scans once now (e.g. right after the setting was switched on, or an ad was missed). */
     fun forceRefreshAdWatch() {
-        adWatchRunning = true
-        adHandler.postDelayed({ runCatching { scanForSkipButton() } }, 200L)
+        adWatchMisses = 0
+        if (JarvisPreferences.skipYouTubeAds.value) {
+            startAdWatch()
+            adHandler.postDelayed({ runCatching { scanForSkipButton() } }, 200L)
+        } else {
+            stopAdWatch()
+        }
     }
 
     /** One manual scan ("skip ad karo"), for when the automatic watcher is not picking the button up. */
@@ -228,8 +233,8 @@ class AutomationAccessibilityService : AccessibilityService() {
             val pkg = runCatching { root.packageName?.toString() }.getOrNull()
             if (pkg == null) continue
             // Accept YouTube, Revanced, Vanced, or any package with "youtube" in name
-            val isYouTubeRelated = pkg in AD_PACKAGES || pkg.toLowerCase().contains("youtube") 
-                || pkg.toLowerCase().contains("revanced") || pkg.toLowerCase().contains("vanced")
+            val isYouTubeRelated = pkg in AD_PACKAGES || pkg.lowercase().contains("youtube") ||
+                pkg.lowercase().contains("revanced") || pkg.lowercase().contains("vanced")
             if (!isYouTubeRelated) continue
             adRootSeen = true
             collectSkipNodes(root, candidates)
