@@ -67,6 +67,7 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
     val phase by JarvisController.phase.collectAsState()
     val log by JarvisController.log.collectAsState()
     val live by JarvisController.liveReply.collectAsState()
+    val stats by JarvisController.turnStats.collectAsState()
     val tasks by JarvisTasks.tasks.collectAsState()
     val notice by JarvisController.notice.collectAsState()
     val steps by JarvisController.steps.collectAsState()
@@ -79,8 +80,8 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
     // the voice chat's tasks (the Mayra text chats show theirs on their own strip)
     val shownTasks = tasks.filter { JarvisManagers.ownerOrVoice(it.owner) == JarvisManagers.VOICE }.take(12)
     // the list ends with the newest line: open there, and follow new lines
-    val itemCount = (if (shownTasks.isNotEmpty()) 1 + shownTasks.size else 0) + 1 + log.size + (if (live.isNotBlank()) 1 else 0) + 1
-    LaunchedEffect(log.size, live.length) { listState.scrollToItem(itemCount - 1) }
+    val itemCount = (if (shownTasks.isNotEmpty()) 1 + shownTasks.size else 0) + 1 + log.size + (if (live.isNotBlank()) 1 else 0) + (if (stats.isNotBlank()) 1 else 0) + 1
+    LaunchedEffect(log.size, live.length, stats) { listState.scrollToItem(itemCount - 1) }
 
     Box(
         if (floating) Modifier.fillMaxSize()
@@ -197,6 +198,14 @@ fun JarvisPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: 
                 }
                 if (live.isNotBlank()) {
                     item(key = "live") { LogBubble(false, live) }
+                }
+                if (stats.isNotBlank()) {
+                    item(key = "stats") {
+                        Text(
+                            stats, color = Color.White.copy(alpha = 0.35f), fontSize = 10.5.sp, lineHeight = 14.sp,
+                            modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
+                        )
+                    }
                 }
                 item(key = "end") { Spacer(Modifier.height(4.dp)) }
             }

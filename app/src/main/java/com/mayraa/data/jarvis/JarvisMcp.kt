@@ -32,8 +32,8 @@ import java.util.TimeZone
 object JarvisMcp {
 
     const val INSTRUCTIONS = "Mayra controls the Mayra app, the whole phone and its files, and leads teams of sub-agents. The first message of a Mayra chat " +
-        "has the full guide and tool list; jarvis_help repeats it. Call these tools directly by name (no searching, no config reading). " +
-        "In the voice chat everything the user should hear goes through jarvis_speak; in a Mayra text chat you write normal replies. " +
+        "has the guide and the tool names; jarvis_help prints the full guide and every tool. Call these tools directly by name (no searching, no config reading). " +
+        "In the voice chat your final message text is spoken aloud (jarvis_speak is for a line mid-turn or listen_after=true); in a Mayra text chat you write normal replies. " +
         "Phone control: jarvis_phone_* (see the screen, tap, type, scroll, navigate, open apps, shell). " +
         "Web pages (DOM/JS level, in Mayra's own browser): browser_* tools (browser_open_url, browser_find, browser_read_page, browser_computer, " +
         "browser_form_input, browser_eval_js, browser_get_page_text); open one first with jarvis_open_url. " +
@@ -468,7 +468,7 @@ object JarvisMcp {
                     text("ok")
                 }
                 "jarvis_ignore" -> { JarvisController.onIgnored(args.optString("reason")); text("Ignored. Say nothing.") }
-                "jarvis_help" -> text((if (textChat) JarvisSkill.commandGuide() else JarvisSkill.guide()) + "\n\n## jarvis_mcp tools\n" + JarvisSkill.catalog())
+                "jarvis_help" -> text((if (textChat) JarvisSkill.commandGuide() else JarvisSkill.fullGuide()) + "\n\n## jarvis_mcp tools\n" + JarvisSkill.catalog())
                 "jarvis_task_start" -> taskStart(args, caller)
                 "jarvis_task_list" -> taskList(args, caller)
                 "jarvis_task_get" -> taskGet(args, caller)

@@ -58,7 +58,7 @@ import com.mayraa.i18n.L
  * It listens (orb, notification, Quick Settings tile, headset button or wake phrase), decides when a sentence is finished
  * (smart pause, fixed pause, a send word or manual), filters out what was said to other people, handles the simple
  * phrases itself (stop, repeat, slower, thanks) and sends the rest to a hidden chat of the chosen agent. The first
- * message of that chat carries the whole guide and tool list ([JarvisSkill.bootPack]); every later one a short note with
+ * message of that chat carries the guide and the tool names ([JarvisSkill.bootPack]); every later one a short note with
  * live context. The model answers through jarvis_mcp ([JarvisMcp]); this class speaks, asks, answers approvals and
  * questions by voice according to the user's policy, and turns task news from [JarvisTasks] into events for the model.
  *
@@ -253,6 +253,11 @@ object JarvisController {
     @Volatile private var turnSpoke = false
     @Volatile private var turnToolCalls = 0
     @Volatile private var turnSentAt = 0L
+    @Volatile private var turnFirstWordAt = 0L
+    private var turnPromptChars = 0
+    private val _turnStats = MutableStateFlow("")
+    /** A small line under the voice chat: how long the last turn took (for speed checks). */
+    val turnStats: StateFlow<String> = _turnStats.asStateFlow()
     @Volatile private var firstTurnOfChat = false
     /** The reply text handled at the end of the previous turn (a turn without new text is not read out again). */
     @Volatile private var lastReplySeen = ""
@@ -680,6 +685,11 @@ object JarvisController {
         return JarvisText.reply(raw).text.takeIf { it.isNotBlank() }
     }
 
+    /** The first word of this turn has reached the phone: the line under the chat reports how long that took. */
+    private fun markFirstWord() {
+        if (turnOpen && turnFirstWordAt == 0L) turnFirstWordAt = System.currentTimeMillis()
+    }
+
     /**
      * Shows the reply in the panel while the turn is still running: the log itself only gets it when the turn ends, and
      * until then the user used to see nothing for however long the agent took. Nothing is shown when the model already
@@ -690,6 +700,7 @@ object JarvisController {
         liveJob = scope.launch {
             while (turnOpen) {
                 val t = if (turnSpoke) "" else streamingReply()?.take(6000).orEmpty()
+                if (t.isNotBlank()) markFirstWord()
                 if (_liveReply.value != t) _liveReply.value = t
                 delay(350)
             }
@@ -706,6 +717,15 @@ object JarvisController {
         if (!turnOpen) return
         turnOpen = false
         Log.i(TAG, "turn ended after ${(System.currentTimeMillis() - turnSentAt) / 1000.0}s (tools=$turnToolCalls)")
+        // the line under the chat: total time, time to the first word and the size of what was sent
+        val totalMs = System.currentTimeMillis() - turnSentAt
+        val firstMs = if (turnFirstWordAt > 0) turnFirstWordAt - turnSentAt else -1
+        _turnStats.value = if (turnPromptChars <= 0) "" else String.format(
+            java.util.Locale.US, "done in %.1fs · first word %s · sent ~%.1fk ch",
+            totalMs / 1000.0,
+            if (firstMs >= 0) String.format(java.util.Locale.US, "%.1fs", firstMs / 1000.0) else "—",
+            turnPromptChars / 1000.0
+        )
         val first = firstTurnOfChat
         firstTurnOfChat = false
         val calls = turnToolCalls
@@ -1847,6 +1867,9 @@ object JarvisController {
         turnToolCalls = 0
         turnOpen = true
         turnSentAt = System.currentTimeMillis()
+        turnFirstWordAt = 0L
+        turnPromptChars = note.length + m.text.length
+        _turnStats.value = ""
         firstTurnOfChat = freshChat
         val prompt = PromptExpansion.hidden(note) + m.text
         Log.i(TAG, "send: agent=$agent boot=$needsBoot note=${note.length}ch text=${m.text.length}ch")
@@ -2225,6 +2248,7 @@ object JarvisController {
     suspend fun say(text: String, listenAfter: Boolean? = null, wait: Boolean = false) {
         addLog("Mayra", text)
         turnSpoke = true
+        markFirstWord()
         val wants = listenAfter ?: text.trimEnd().endsWith("?")
         listenAfterRequested = wants
         expectingReply = wants
