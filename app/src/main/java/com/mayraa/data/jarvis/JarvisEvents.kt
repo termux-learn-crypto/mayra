@@ -60,6 +60,8 @@ object JarvisEvents {
     private val inFlight = ConcurrentHashMap<String, InFlight>()
     /** Voice news was dropped because no voice agent is set (told once per streak). */
     @Volatile private var droppedVoiceNotice = false
+    /** Failed deliveries in a row per text manager (a chat that is offline): told once, then every tenth try. */
+    private val sendFailures = ConcurrentHashMap<String, Int>()
     @Volatile var holdVoiceUntil = 0L
     private var started = false
 
@@ -321,6 +323,7 @@ object JarvisEvents {
                     spokeInTurn -= owner
                     val before = JarvisDriver.liveMessages(owner)?.size ?: -1
                     JarvisDriver.send(owner, format(owner, batch, takeGuardNote(owner))).onSuccess {
+                        sendFailures.remove(owner)
                         // a chat whose messages can be watched is checked; an off-screen Antigravity send fails loudly instead
                         if (before >= 0) inFlight[owner] = InFlight(batch, now, before)
                     }.onFailure { e ->
@@ -329,6 +332,14 @@ object JarvisEvents {
                         val q = queues.getOrPut(owner) { java.util.Collections.synchronizedList(ArrayList()) }
                         synchronized(q) { q.addAll(0, batch) }
                         sentAt[owner] = now
+                        // an offline chat must not retry in silence for ever: say so once, then every tenth try
+                        val fails = (sendFailures[owner] ?: 0) + 1
+                        sendFailures[owner] = fails
+                        if (fails == 3 || fails % 10 == 0) {
+                            JarvisController.showProblem(
+                                L.jarvis.events.couldNotDeliverUpdates(batch.size, e.message?.take(160)?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
+                            )
+                        }
                     }
                 }
             }
@@ -399,10 +410,21 @@ object JarvisEvents {
         if (!m.voiceOn) { spokeInTurn -= owner; return }
         if (spokeInTurn.remove(owner)) return
         delay(600)
-        val reply = JarvisDriver.lastReply(owner)
-        if (reply.isBlank() || spokenReply[owner] == reply) return
-        spokenReply[owner] = reply
-        if (reply.contains(JarvisSkill.MCP_MISSING)) return
-        JarvisController.announce(JarvisController.spokenForm(reply))
+        val reply = JarvisDriver.lastReplyOrError(owner)
+        if (reply.text.isBlank()) {
+            // the turn ended with an error and no words: say it, never leave the user with silence (as the voice chat does)
+            val err = reply.error ?: run { spokeInTurn -= owner; return }
+            val seen = "error|$err"
+            if (spokenReply[owner] == seen) return
+            spokenReply[owner] = seen
+            JarvisController.announce(
+                L.jarvis.controller.sorryIRanIntoAProblem(err.lineSequence().firstOrNull().orEmpty().take(160))
+            )
+            return
+        }
+        if (spokenReply[owner] == reply.text) return
+        spokenReply[owner] = reply.text
+        if (reply.text.contains(JarvisSkill.MCP_MISSING)) return
+        JarvisController.announce(JarvisController.spokenForm(reply.text))
     }
 }

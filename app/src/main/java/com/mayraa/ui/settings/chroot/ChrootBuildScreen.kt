@@ -58,7 +58,7 @@ private sealed class ChrootBuildStep {
     data class Failed(val message: String) : ChrootBuildStep()
 }
 
-private const val RELEASES_PAGE = "https://github.com/Santoshkurmi/mayra/releases/latest"
+private val RELEASES_PAGE = "https://github.com/${com.mayraa.BuildConfig.MAYRA_REPO}/releases/latest"
 
 /**
  * The normal build has no Linux bridge, which the Ubuntu chroot runs: instead of the chroot setup, this page downloads

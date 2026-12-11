@@ -27,14 +27,14 @@ import java.util.concurrent.TimeUnit
  * or, on launch while the app is in a community language, [LanguageUpdateCheck] looks for that language's update.
  */
 object LanguageRepo {
-    const val REPO = "Santoshkurmi/mayra_languages"
-    const val PAGE = "https://github.com/$REPO"
-    const val CONTRIBUTING = "$PAGE/blob/HEAD/CONTRIBUTING.md"
-    const val SHARE_FORM = "$PAGE/issues/new?template=share-translation.yml"
-    const val PROBLEM_FORM = "$PAGE/issues/new?template=translation-problem.yml"
-    private const val RAW = "https://raw.githubusercontent.com/$REPO"
+    val REPO = com.mayraa.BuildConfig.MAYRA_OWNER + "/mayra_languages"
+    val PAGE = "https://github.com/$REPO"
+    val CONTRIBUTING = "$PAGE/blob/HEAD/CONTRIBUTING.md"
+    val SHARE_FORM = "$PAGE/issues/new?template=share-translation.yml"
+    val PROBLEM_FORM = "$PAGE/issues/new?template=translation-problem.yml"
+    private val RAW = "https://raw.githubusercontent.com/$REPO"
     /** HEAD = the repository's default branch. */
-    const val INDEX_URL = "$RAW/HEAD/index.json"
+    val INDEX_URL = "$RAW/HEAD/index.json"
     private const val MAX_SIZE = 8L * 1024 * 1024
 
     val PACK_ID = Regex("^[a-z0-9]+(-[a-z0-9]+)*$")

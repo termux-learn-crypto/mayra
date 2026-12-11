@@ -574,7 +574,7 @@ private fun SwitchRow(title: String, text: String, checked: Boolean, enabled: Bo
 private fun ManualSetupCard(state: ReaManager.State, cardBg: Color, cardBorder: BorderStroke) {
     var open by remember { mutableStateOf(false) }
     val repo = runCatching { com.mayraa.ui.browser.PluginRepositories.parse(state.source) }.getOrNull()
-    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "Santoshkurmi/mayra_plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/rea/skills/rea/scripts"
+    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: ReaManager.DEFAULT_SOURCE.substringBefore("@")}/${repo?.ref?.ifBlank { "main" } ?: "main"}/rea/skills/rea/scripts"
     // In the Ubuntu chroot the scripts run inside it, as root (Mayra copies the files to /opt/mayra/share/mayra-rea)
     val chrootSetup = "sudo env MAYRA_RUNTIME=chroot bash /opt/mayra/share/mayra-rea/rea-setup.sh"
     val steps = if (state.chroot) listOf(

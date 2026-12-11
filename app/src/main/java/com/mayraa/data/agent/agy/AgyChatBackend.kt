@@ -2469,9 +2469,12 @@ class AgyChatBackend(
                 if (sendRes.isFailure) {
                     val err = sendRes.exceptionOrNull()?.message ?: L.agent.agyChatBackend.failedToSendMessage
                     Log.e("ChatViewModel", "sendUserPrompt error: $err")
-                    // If trajectory was not found on daemon (e.g. daemon restarted or session expired),
-                    // attempt to re-start cascade and retry sending the prompt once!
-                    if (err.contains("trajectory not found", ignoreCase = true) || err.contains("not found", ignoreCase = true)) {
+                    // If the trajectory was not found on the daemon (daemon restarted or the session expired),
+                    // attempt to re-start the cascade and retry sending the prompt once. Any other "not found"
+                    // (a model, a skill, a stray 404) is a real error: retrying would only send the prompt twice.
+                    val trajectoryLost = err.contains("trajectory", ignoreCase = true) &&
+                        (err.contains("not found", ignoreCase = true) || err.contains("notfound", ignoreCase = true))
+                    if (trajectoryLost) {
                         Log.i("ChatViewModel", "Trajectory not found on daemon. Attempting to restart cascade ${conv.id} and retry...")
                         val restartRes = agyHubClient.startCascade(
                             cascadeId = conv.id,

@@ -473,7 +473,7 @@ private fun SkillCard(state: AndroidDevManager.State, busy: Boolean, cardBg: Col
 private fun TerminalCard(state: AndroidDevManager.State, cardBg: Color, cardBorder: BorderStroke) {
     var open by remember { mutableStateOf(false) }
     val repo = runCatching { com.mayraa.ui.browser.PluginRepositories.parse(state.source) }.getOrNull()
-    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "Santoshkurmi/mayra_plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/android-dev/skills/android-dev/scripts"
+    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: AndroidDevManager.DEFAULT_SOURCE.substringBefore("@")}/${repo?.ref?.ifBlank { "main" } ?: "main"}/android-dev/skills/android-dev/scripts"
     val s = "\$PREFIX/share/mayra-android/android-setup.sh"
     // In the Ubuntu chroot the script runs inside it, as root (Mayra copies the files to /opt/mayra/share/mayra-android)
     val c = "sudo env MAYRA_RUNTIME=chroot bash /opt/mayra/share/mayra-android/android-setup.sh"

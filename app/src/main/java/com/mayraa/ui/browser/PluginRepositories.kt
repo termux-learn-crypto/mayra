@@ -60,8 +60,7 @@ object PluginRepositories {
      * repository added later still reaches users who already got the earlier ones. A removed one stays removed.
      */
     private val DEFAULT_REPOS = listOf(
-        "dipeshkrydv/mayra_plugins" to "default_repo_added",
-        "Santoshkurmi/mayra_plugins" to "default_repo_added_santoshkurmi"
+        com.mayraa.BuildConfig.MAYRA_REPO + "_plugins" to "default_repo_added_santoshkurmi"
     )
     private val NAME = "[A-Za-z0-9_.-]+"
 

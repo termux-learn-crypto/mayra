@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 import com.mayraa.i18n.L
 
 private const val TAG = "AppUpdateManager"
-private const val DEFAULT_VERSION_URL = "https://raw.githubusercontent.com/santoshkurmi/mayra/standalone/version.json"
+private val DEFAULT_VERSION_URL = "https://raw.githubusercontent.com/${com.mayraa.BuildConfig.MAYRA_REPO}/main/version.json"
 // the updater's prefs (UpdateCheckWorker keeps its "last notified" version there too)
 private const val UPDATE_PREFS = "app_update_prefs"
 // the version_code beta updates were turned on at (on a beta build: the beta's own, kept up to date by offNoticeDue)
@@ -196,7 +196,7 @@ class AppUpdateManager(private val context: Context) {
     }
 
     private fun apkUrl(versionName: String, suffix: String) =
-        "https://github.com/santoshkurmi/mayra/releases/download/v$versionName/Mayra-v$versionName$suffix.apk"
+        "https://github.com/${com.mayraa.BuildConfig.MAYRA_REPO}/releases/download/v$versionName/Mayra-v$versionName$suffix.apk"
 
     /** Whether the release file is on GitHub (a release is published before CI has uploaded its APKs). */
     private fun isPublished(url: String): Boolean = try {

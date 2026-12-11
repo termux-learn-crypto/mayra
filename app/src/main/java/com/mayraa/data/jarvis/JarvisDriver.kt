@@ -162,9 +162,15 @@ object JarvisDriver {
     }
 
     /** The chat's last reply text (hidden blocks taken out). */
-    suspend fun lastReply(id: String): String {
+    suspend fun lastReply(id: String): String = lastReplyOrError(id).text
+
+    /**
+     * The chat's last reply: its words, and the error the turn ended with when it wrote none (so a manager can say
+     * "this failed" instead of staying silent).
+     */
+    suspend fun lastReplyOrError(id: String): JarvisText.Reply {
         val msgs = liveMessages(id)?.takeIf { it.isNotEmpty() } ?: runCatching { JarvisController.readChat(id) }.getOrDefault(emptyList())
         val raw = msgs.lastOrNull { it.role == MessageRole.ASSISTANT && it.content.isNotBlank() }?.content.orEmpty()
-        return JarvisText.reply(raw).text
+        return JarvisText.reply(raw)
     }
 }

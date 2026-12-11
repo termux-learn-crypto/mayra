@@ -455,7 +455,7 @@ caches …), Mayra's own files, logs, the apt lists and cache, Mayra's sudo rule
 creates the user again (with Ubuntu's usual home files) and runs `apt update` before installing packages.
 
 **To publish it as Mayra's prebuilt Ubuntu:** upload both files to the GitHub release **`chroot-ubuntu-v1`** of
-`Santoshkurmi/mayra`. The setup page's **Mayra Ubuntu (prebuilt)** source then turns on by itself and checks the
+`termux-learn-crypto/mayra`. The setup page's **Mayra Ubuntu (prebuilt)** source then turns on by itself and checks the
 download against the `.sha256`. Make the image from a fresh install with the packages you want in it, not from your
 daily one.
 

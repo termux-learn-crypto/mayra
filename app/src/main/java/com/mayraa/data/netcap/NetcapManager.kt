@@ -9,6 +9,7 @@ import android.system.OsConstants
 import android.util.Log
 import com.mayraa.BuildConfig
 import com.mayraa.data.local.LocalEnvironmentManager
+import com.mayraa.i18n.L
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -494,7 +495,7 @@ object NetcapManager {
 
     /** Hands the VPN tunnel to the engine (called by [NetcapVpnService]). */
     suspend fun sendTun(fd: FileDescriptor, apps: List<String>, mtu: Int) {
-        if (!ensureStarted(appContext)) throw IOException(state.value.error ?: "the engine did not start")
+        if (!ensureStarted(appContext)) throw IOException(state.value.error ?: L.netcap.service.engineDidNotStart)
         val m = JSONObject().put("type", "tun").put("mtu", mtu).put("apps", JSONArray(apps)).put("dns", JSONArray(dnsServers()))
         request(m, 15_000, fd)
         _state.update { it.copy(capturing = true, apps = apps) }
@@ -505,7 +506,7 @@ object NetcapManager {
      * that send those uids' TCP there. It also listens on [::1] where it can (used where the phone has IPv6 NAT).
      */
     suspend fun startTransparent(groups: List<NetcapRootCapture.Group>): List<NetcapRootCapture.Port> {
-        if (!ensureStarted(appContext)) throw IOException(state.value.error ?: "the engine did not start")
+        if (!ensureStarted(appContext)) throw IOException(state.value.error ?: L.netcap.service.engineDidNotStart)
         val g = JSONArray(groups.map { JSONObject().put("uid", it.uid).put("apps", JSONArray(it.apps)) })
         val r = request(JSONObject().put("type", "transparent").put("groups", g).put("v6", true)
             .put("dns", JSONArray(dnsServers())), 15_000)

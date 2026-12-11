@@ -95,7 +95,7 @@ Interceptor, so the engine (~7.4 MB xz, ~29 MB unpacked) isn't packed into the n
 saves all of it for everyone who doesn't use the feature, so the merge was dropped.)
 
 - **Version:** `netcap/release.json` = `{"version": "1.0.0"}` (committed). Bump it when netcap changes.
-- **URL pattern:** `https://github.com/Santoshkurmi/mayra/releases/download/netcap-v<version>/netcap-<version>-android-<arch>.xz`,
+- **URL pattern:** `https://github.com/termux-learn-crypto/mayra/releases/download/netcap-v<version>/netcap-<version>-android-<arch>.xz`,
   `arch` = `arm64` (phone APKs) or `amd64` (x86_64 APK). Its own release tag, not an app release (`--latest=false`).
 - **Releases are automatic:** the app's release workflow runs `scripts/netcap_release/netcap_release.sh ci` before
   building the APKs. When `netcap-v<version>` doesn't exist it builds both files (`-trimpath -buildvcs=false`) and

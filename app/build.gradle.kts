@@ -112,6 +112,11 @@ val targetAbi = (findProperty("abi") as String?)?.trim()?.ifEmpty { null } ?: "a
 require(targetAbi == "arm64" || targetAbi == "x86_64") { "-Pabi must be arm64 or x86_64, not $targetAbi" }
 val isX86 = targetAbi == "x86_64"
 
+// The app's own GitHub repository: the crash screen's "Report" button, the updater, the chroot/render/engine downloads
+// and the About links all come from here. Kept in one place, so a repository transfer cannot leave a dead URL behind.
+val mayraRepo = "termux-learn-crypto/mayra"
+val mayraOwner = mayraRepo.substringBefore('/')
+
 // The rooted Ubuntu chroot runs a Linux build of the bridge (~4 MB), so the normal arm64 release leaves it out and the
 // chroot one carries it: `-Pchroot=true` (Mayra-v<version>-chroot.apk). The x86_64 APK always has it (there is one
 // x86_64 APK). Without the flag debug builds have it and release builds don't; `-Pchroot=false` leaves it out of debug
@@ -146,7 +151,7 @@ val netcapArch = if (isX86) "amd64" else "arm64"
 val netcapAsset = (netcapPin["assets"] as? Map<*, *>)?.get(netcapArch) as? Map<*, *>
 val netcapSha256 = netcapAsset?.get("sha256") as? String
 val netcapSize = (netcapAsset?.get("size") as? Number)?.toLong() ?: 0L
-val netcapUrl = "https://github.com/Santoshkurmi/mayra/releases/download/netcap-v$netcapVersion/netcap-$netcapVersion-android-$netcapArch.xz"
+val netcapUrl = "https://github.com/$mayraRepo/releases/download/netcap-v$netcapVersion/netcap-$netcapVersion-android-$netcapArch.xz"
 
 // the APK's name suffix in a release: the in-app updater downloads the file of its own kind
 val apkSuffix = when {
@@ -171,6 +176,9 @@ android {
         ndk { abiFilters += if (isX86) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
         // "arm64" or "x86_64": picks the glibc loader and the bundled glibc at run time
         buildConfigField("String", "TARGET_ABI", "\"$targetAbi\"")
+        // the app's own repository (owner/repo) and owner: links, updater, downloads
+        buildConfigField("String", "MAYRA_REPO", "\"$mayraRepo\"")
+        buildConfigField("String", "MAYRA_OWNER", "\"$mayraOwner\"")
         // "", "-chroot" or "-x86_64": the release file the in-app updater downloads (Mayra-v<version><suffix>.apk)
         buildConfigField("String", "APK_SUFFIX", "\"$apkSuffix\"")
         // the Network Interceptor engine this APK downloads (NetcapManager checks the SHA-256)

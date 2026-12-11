@@ -249,6 +249,8 @@ class CodexTranscript(var threadId: String = "") {
         clientId: String, text: String, attachmentNames: List<String>, startsTurn: Boolean,
         images: List<com.mayraa.domain.model.ChatAttachment> = emptyList()
     ) {
+        // A new prompt is a new attempt: a card about the last failed send must not stay under its reply
+        if (startsTurn) errorCards.clear()
         localPrompts[clientId] = LocalPrompt(clientId, text, attachmentNames, System.currentTimeMillis(), images)
         if (startsTurn) awaitingStart = true
     }

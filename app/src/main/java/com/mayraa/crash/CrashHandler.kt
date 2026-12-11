@@ -36,6 +36,9 @@ object CrashHandler {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             val shown = runCatching {
                 reportFile(app).apply { parentFile?.mkdirs() }.writeText(buildReport(app, thread, error))
+                // taken away by CrashActivity once the report is on screen; still there at the next launch means the
+                // screen never opened (a background crash), so MainActivity shows it then
+                pendingFile(app).writeText("")
                 app.startActivity(
                     Intent(app, CrashActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -55,6 +58,23 @@ object CrashHandler {
 
     fun reportFile(context: Context): File = File(context.filesDir, "crash/last_crash.txt")
 
+    /** The report has not been on screen yet (a background crash could not open [CrashActivity]). */
+    fun pendingFile(context: Context): File = File(context.filesDir, "crash/pending")
+
+    /**
+     * How many crashes happened in the last two minutes (the report says so): a crash at every start is a crash loop,
+     * and the count points at it. Best effort, never fails the handler.
+     */
+    private fun recentCrashCount(context: Context): Int = runCatching {
+        val file = File(context.filesDir, "crash/recent")
+        val now = System.currentTimeMillis()
+        val kept = (file.readLines().mapNotNull { it.toLongOrNull() } + now)
+            .filter { now - it <= 120_000 }.takeLast(20)
+        file.parentFile?.mkdirs()
+        file.writeText(kept.joinToString("\n") + "\n")
+        kept.size
+    }.getOrDefault(0)
+
     private fun processName(context: Context): String =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Application.getProcessName()
         else runCatching { File("/proc/self/cmdline").readText().trimEnd('\u0000') }.getOrDefault(context.packageName)
@@ -68,6 +88,8 @@ object CrashHandler {
         val report = buildString {
             appendLine("Mayra crash report")
             appendLine("Time: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())}")
+            // a crash at every start: say so, the count is the first thing worth seeing (1 = the usual single crash)
+            recentCrashCount(context).takeIf { it > 1 }?.let { appendLine("Repeated: $it crashes within 2 minutes") }
             appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.APPLICATION_ID} ${BuildConfig.BUILD_TYPE}")
             // which release APK it is (normal, -chroot or -x86_64): each has its own R8 mapping
             val variant = when {

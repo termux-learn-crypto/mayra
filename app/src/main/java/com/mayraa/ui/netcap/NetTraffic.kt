@@ -98,12 +98,27 @@ internal fun TrafficTab() {
     Column(Modifier.fillMaxSize()) {
         if (ui.selecting) SelectionBar() else FilterBar()
         ChipRow()
+        // the live stream's own errors were never shown: the page looked fine while its rows were stale
+        val liveError by NetStore.error.collectAsState()
+        liveError?.takeIf { it.isNotBlank() }?.let { LiveErrorLine(it) }
         ui.scope?.let { (m, key) -> ScopeLine(m, key) }
         Box(Modifier.weight(1f)) {
             if (ui.group == GroupMode.LIST || ui.scope != null) FlowList() else GroupList(ui.group)
         }
     }
     if (ui.showFilterHelp) FilterHelpSheet { ui.showFilterHelp = false }
+}
+
+@Composable
+private fun LiveErrorLine(why: String) {
+    Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = L.netcap.ui.liveStopped(why),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
 }
 
 @Composable

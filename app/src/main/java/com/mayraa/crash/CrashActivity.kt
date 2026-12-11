@@ -67,6 +67,9 @@ class CrashActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // The report has now been shown: drop the "not shown yet" marker (a background crash could not open this
+        // screen; the marker then stays and MainActivity opens it at the next launch).
+        runCatching { CrashHandler.pendingFile(this).delete() }
         // scrubbed before it is shown: what the user sees is exactly what a report, copy or share sends
         val report = runCatching { CrashHandler.reportFile(this).readText() }.getOrNull()
             ?.takeIf { it.isNotBlank() }?.let { CrashReportScrubber.scrub(this, it) } ?: L.crash.activity.noCrashReportWasSaved
@@ -152,7 +155,7 @@ class CrashActivity : ComponentActivity() {
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     private companion object {
-        const val ISSUES_URL = "https://github.com/Santoshkurmi/mayra/issues/new"
+        val ISSUES_URL = "https://github.com/${com.mayraa.BuildConfig.MAYRA_REPO}/issues/new"
         const val MAX_URL_CHARS = 7500
     }
 }

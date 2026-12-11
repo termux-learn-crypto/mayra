@@ -256,7 +256,7 @@ class NetcapVpnService : VpnService() {
         suspend fun startCapture(context: Context, apps: List<String>): Result<Unit> {
             // the engine first (it may have to be downloaded): the VPN waits for it only 30 s
             if (!NetcapManager.ensureStarted(context)) {
-                return Result.failure(IllegalStateException(NetcapManager.state.value.error ?: "the engine did not start"))
+                return Result.failure(IllegalStateException(NetcapManager.state.value.error ?: L.netcap.service.engineDidNotStart))
             }
             // the root certificate is gone after a reboot: put it back first when the user asked for that (a failure
             // doesn't stop the capture; HTTPS then shows as not decrypted)
@@ -279,7 +279,9 @@ class NetcapVpnService : VpnService() {
                     .putExtra(EXTRA_ROOT, root))
             // root: the root prompt may wait for the user (30 s), then the script runs
             val r = withTimeoutOrNull(if (root) 150_000 else 30_000) { d.await() }
-                ?: Result.failure(IllegalStateException(if (root) "the root capture did not start in 150 s" else "the VPN did not start in 30 s"))
+                ?: Result.failure(IllegalStateException(
+                    if (root) L.netcap.service.rootStartTimeout(150) else L.netcap.service.vpnStartTimeout(30)
+                ))
             if (r.isSuccess) NetcapManager.Prefs.setLastApps(context, apps)
             return r
         }

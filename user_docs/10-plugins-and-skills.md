@@ -86,7 +86,7 @@ Lists all active webview extensions:
 ### B. Repositories Tab
 Browse community and third-party plugin repositories to install pre-built add-ons with a single tap.
 
-Two official repositories are in the list by default: `dipeshkrydv/mayra_plugins` and `Santoshkurmi/mayra_plugins` (which has the REA reverse-engineering skill). Mayra adds each one once; if you remove one, it stays removed until you add it again.
+One official repository is in the list by default: `termux-learn-crypto/mayra_plugins` (which has the REA reverse-engineering skill). Mayra adds it once; if you remove it, it stays removed until you add it again.
 
 ### C. Installing & Updating from ZIP:
 1. Tap **Install ZIP** and pick an archive:

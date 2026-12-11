@@ -53,7 +53,7 @@ object AndroidDevManager {
     private const val PREFS = "android_dev_settings"
 
     /** Where the setup files and the skill plugin come from (owner/repo@branch). */
-    const val DEFAULT_SOURCE = ReaManager.DEFAULT_SOURCE
+    val DEFAULT_SOURCE = ReaManager.DEFAULT_SOURCE
     private const val SCRIPTS_PATH = "android-dev/skills/android-dev/scripts"
     const val PLUGIN_ID = "android-dev"
     const val CONTAINER = ReaManager.CONTAINER

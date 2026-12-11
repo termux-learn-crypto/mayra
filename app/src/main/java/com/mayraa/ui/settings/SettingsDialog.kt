@@ -9592,7 +9592,7 @@ private fun AboutSubScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/santoshkurmi/mayra"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${com.mayraa.BuildConfig.MAYRA_REPO}"))
                             context.startActivity(intent)
                         }
                 ) {
@@ -9619,7 +9619,7 @@ private fun AboutSubScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "github.com/santoshkurmi/mayra",
+                                    text = "github.com/${com.mayraa.BuildConfig.MAYRA_REPO}",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -9640,7 +9640,7 @@ private fun AboutSubScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/santoshkurmi/mayra/releases"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${com.mayraa.BuildConfig.MAYRA_REPO}/releases"))
                             context.startActivity(intent)
                         }
                 ) {

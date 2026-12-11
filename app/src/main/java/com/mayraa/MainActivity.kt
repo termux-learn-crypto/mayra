@@ -114,6 +114,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         instanceRef = java.lang.ref.WeakReference(this)
+        // A crash while the app was in the background could not open the crash screen: show its saved report now,
+        // once (CrashActivity removes the marker as soon as it is on screen).
+        if (savedInstanceState == null && com.mayraa.crash.CrashHandler.pendingFile(this).exists()) {
+            runCatching { startActivity(Intent(this, com.mayraa.crash.CrashActivity::class.java)) }
+        }
         com.mayraa.data.jarvis.JarvisPreferences.init(this)
         com.mayraa.data.context.GlobalContext.init(this)
         com.mayraa.data.memory.AgentMemory.init(this)

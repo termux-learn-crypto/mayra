@@ -1487,7 +1487,7 @@ fun AgentErrorCard(
                         val copyText = buildString {
                             appendLine(L.components.markdown.errorTitle(error.title))
                             if (error.userMessage.isNotBlank()) appendLine(L.components.markdown.messageUsermessage(error.userMessage))
-                            if (error.shortError.isNotBlank()) appendLine(L.components.markdown.detailShorterror(error.shortError))
+                            if (error.shortError.isNotBlank() && error.shortError != error.userMessage) appendLine(L.components.markdown.detailShorterror(error.shortError))
                             if (error.errorCode != null) appendLine(L.components.markdown.codeErrorcode(error.errorCode))
                             if (error.errorId.isNotBlank()) appendLine("ID: ${error.errorId}")
                             if (error.fullError.isNotBlank()) appendLine(L.components.markdown.fullTraceFullerror(error.fullError))
@@ -3139,8 +3139,10 @@ fun parseMarkdownBlocks(
         // Fast-path for tool tags, errors & thoughts
         if (line.contains('<')) {
             // -0.5. Structured Agent Error Block <!-- error -->...<!-- /error -->
+            // Only a marker that starts its line is a real block: a reply that talks about the marker
+            // ("the parser looks for <!-- error --> first") must stay text.
             val errorStartMatch = ERROR_START_REGEX.find(line)
-            if (errorStartMatch != null) {
+            if (errorStartMatch != null && line.substring(0, errorStartMatch.range.first).isBlank()) {
                 val errorLines = mutableListOf<String>()
                 if (line.contains("</error>", ignoreCase = true) || line.contains("<!-- /error -->", ignoreCase = true)) {
                     val raw = line.replace(ERROR_START_REGEX, "").replace(ERROR_END_REGEX, "").trim()

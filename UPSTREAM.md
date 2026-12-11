@@ -4,7 +4,7 @@ Ye folder Maira project me **reference/vendor snapshot** ke roop me rakha gaya
 hai. Ye Maira ke Gradle build ka part nahi hai — isse Maira APK me compile
 nahi kiya jata.
 
-- Upstream: https://github.com/Santoshkurmi/mayra
+- Upstream: https://github.com/termux-learn-crypto/mayra
 - Branch: `standalone`
 - Commit: `c35268f89aef88ec155d8866182eff8707f518b2`
 - Commit date: 2026-12-02

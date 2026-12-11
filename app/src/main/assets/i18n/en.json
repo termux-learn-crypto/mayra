@@ -3834,6 +3834,10 @@
       "one": "{count} update for the voice Mayra could not be delivered: {why}.",
       "other": "{count} updates for the voice Mayra could not be delivered: {why}."
     },
+    "jarvis.events.couldNotDeliverUpdates": {
+      "one": "{count} update for this chat could not be delivered: {why}. It stays queued and is sent again.",
+      "other": "{count} updates for this chat could not be delivered: {why}. They stay queued and are sent again."
+    },
     "jarvis.floating.jarvisNeedsTheMicrophoneAllowIt": "Mayra needs the microphone: allow it in Mayra.",
     "jarvis.floating.jarvisIsHiddenTalkToJarvis": "Mayra is hidden. Talk to Mayra in Mayra to bring it back.",
     "jarvis.floating.hideJarvis": "Hide Mayra",
@@ -8928,6 +8932,9 @@
     "netcap.service.status": "{apps} · {count} requests",
     "netcap.service.allowVpn": "Allow the VPN to start the capture",
     "netcap.service.vpnDenied": "The VPN was not allowed",
+    "netcap.service.vpnStartTimeout": "The VPN did not start in {seconds} s",
+    "netcap.service.rootStartTimeout": "The root capture did not start in {seconds} s",
+    "netcap.service.engineDidNotStart": "The engine did not start",
     "netcap.ui.title": "Network Interceptor",
     "netcap.ui.switcherLabel": "Network Interceptor (capture apps' traffic)",
     "netcap.ui.sessionLine": "{name} · {count} requests",
@@ -9588,6 +9595,7 @@
     "netcap.ui.openFor": "open · {time}",
     "netcap.ui.waitingFor": "waiting {time}",
     "netcap.ui.openStill": "Open: the connection is still in use (apps keep some open for minutes or hours; UDP ends after 60 s of silence)",
+    "netcap.ui.liveStopped": "Live view stopped: {why}. Reconnecting…",
     "netcap.ui.selectText": "Select text",
     "netcap.ui.selectOn": "Text selection on: hold a line to select (scrolling is a bit slower)",
     "netcap.ui.selectOff": "Text selection off",
