@@ -254,6 +254,7 @@ object JarvisController {
     @Volatile private var turnToolCalls = 0
     @Volatile private var turnSentAt = 0L
     @Volatile private var turnFirstWordAt = 0L
+    @Volatile private var turnLearnPrompt = ""
     private var turnPromptChars = 0
     private val _turnStats = MutableStateFlow("")
     /** A small line under the voice chat: how long the last turn took (for speed checks). */
@@ -729,6 +730,9 @@ object JarvisController {
         val first = firstTurnOfChat
         firstTurnOfChat = false
         val calls = turnToolCalls
+        // what the user said this turn (only a turn with no tools may be learned) and the answer it got
+        val learnPrompt = if (calls == 0) turnLearnPrompt else ""
+        turnLearnPrompt = ""
         scope.launch {
             delay(700) // a late jarvis_speak may still be on its way
             val reply = lastJarvisReply() ?: JarvisText.Reply("", null)
@@ -756,6 +760,10 @@ object JarvisController {
                 // a plain-text answer that asks something still opens the microphone for the reply
                 if (spoken.trimEnd().endsWith("?")) { listenAfterRequested = true; expectingReply = true }
                 speakOut(spoken)
+                // a short, plain answer to a short question, with no tool work: remember it for the next time
+                if (learnPrompt.isNotEmpty() && reply.error == null && !spoken.trimEnd().endsWith("?")) {
+                    JarvisKnowledge.learn(app, learnPrompt, spoken)
+                }
             }
         }
     }
@@ -1875,6 +1883,8 @@ object JarvisController {
         turnSentAt = System.currentTimeMillis()
         turnFirstWordAt = 0L
         turnPromptChars = note.length + m.text.length
+        // remember the user's own words so a safe plain answer can be learned for next time (never for phone events)
+        turnLearnPrompt = if (m.event) "" else m.text.trim()
         _turnStats.value = ""
         firstTurnOfChat = freshChat
         val prompt = PromptExpansion.hidden(note) + m.text

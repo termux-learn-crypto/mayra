@@ -37,6 +37,10 @@ object JarvisKnowledge {
     /** Where the user's own answers live, inside the app's files directory. */
     const val USER_PATH = "jarvis/knowledge.json"
 
+    /** Answers Mayra learned from earlier chats (auto). Separate from the user's curated file. */
+    private const val LEARNED_PATH = "Mayra/learned.json"
+    private const val MAX_LEARNED = 300
+
     /** How close a question must be to a stored one to be answered from here (0..1). */
     private const val THRESHOLD = 0.8
 
@@ -66,11 +70,22 @@ object JarvisKnowledge {
         "Mayra/knowledge.json"
     )
 
-    private fun userFiles(context: Context): List<File> = listOf(userFile(context), publicFile()).filter { it.isFile }
+    /** Answers Mayra learned from earlier chats: `/sdcard/Mayra/learned.json`. */
+    private fun learnedFile(): File = File(
+        runCatching { Environment.getExternalStorageDirectory() }.getOrNull() ?: File("/storage/emulated/0"),
+        LEARNED_PATH
+    )
+
+    /** Answers Mayra learned from earlier chats: `/sdcard/Mayra/learned.json`, or the app's files when that is not writable. */
+    private fun learnedFiles(context: Context): List<File> =
+        listOf(learnedFile(), File(context.filesDir, LEARNED_PATH)).filter { it.isFile }
+
+    /** The user's curated answers: the app's files first, then the public one. */
+    private fun curatedFiles(context: Context): List<File> = listOf(userFile(context), publicFile()).filter { it.isFile }
 
     /**
      * The stored answer for [text], or null when nothing matches closely enough (then the agent handles it as usual).
-     * The bundled file is read once; the user's file is re-read whenever its modification time changes.
+     * The bundled file is read once; the user's files are re-read whenever their modification time changes.
      */
     suspend fun answer(context: Context, text: String): String? {
         // a stored question is a short line; a long message is a request for the agent
@@ -80,6 +95,62 @@ object JarvisKnowledge {
         val hit = withContext(Dispatchers.IO) { best(entries(context), q) } ?: return null
         Log.i(TAG, "answered from knowledge: ${hit.id} (score ${hit.score})")
         return hit.answer
+    }
+
+    /**
+     * Remembers a question and the answer Mayra gave, so the same question can be answered next time with no model
+     * call. Only short, plain chat answers should be passed here (no tool/action turns, no errors). The answer is
+     * stored in `/sdcard/Mayra/learned.json` (or the app's files when the phone storage is not writable); delete it to
+     * forget everything learned.
+     */
+    suspend fun learn(context: Context, questionText: String, answerText: String) {
+        val qRaw = questionText.trim().replace(Regex("\\s+"), " ")
+        val a = answerText.trim().replace(Regex("\\s+"), " ")
+        if (qRaw.isEmpty() || a.isEmpty()) return
+        if (qRaw.length > 140 || a.length > 500) return
+        val q = question(qRaw)
+        if (q.length < 2) return
+        // never learn an error-looking reply
+        val lower = a.lowercase()
+        if (lower.startsWith("error:") || lower.contains("provider blocked") || lower.contains("mcp_missing")) return
+
+        withContext(Dispatchers.IO) {
+            val ok = writeLearned(learnedFile(), qRaw, q, a) ||
+                writeLearned(File(context.filesDir, LEARNED_PATH), qRaw, q, a)
+            if (!ok) Log.w(TAG, "learn failed: no writable file")
+        }
+    }
+
+    /** Adds [qRaw] with [a] to [file], replacing an older answer for the same [q]; false when the file cannot be written. */
+    private fun writeLearned(file: File, qRaw: String, q: String, a: String): Boolean = runCatching {
+        file.parentFile?.mkdirs()
+        val root = if (file.isFile) runCatching { JSONObject(file.readText()) }.getOrNull() else null
+        val entries = root?.optJSONArray("entries") ?: JSONArray()
+        // drop an older answer for the same question
+        val kept = JSONArray()
+        for (i in 0 until entries.length()) {
+            val entry = entries.optJSONObject(i) ?: continue
+            val existing = when (val v = entry.opt("q")) {
+                is JSONArray -> (0 until v.length()).map { index -> question(v.optString(index)) }
+                is String -> listOf(question(v))
+                else -> emptyList()
+            }
+            if (existing.any { it == q }) continue
+            kept.put(entry)
+        }
+        kept.put(JSONObject().put("id", "learned-${System.currentTimeMillis()}").put("q", JSONArray().put(qRaw)).put("a", a))
+        // keep the newest entries, cap the size
+        val trimmed = JSONArray()
+        val start = (kept.length() - MAX_LEARNED).coerceAtLeast(0)
+        for (i in start until kept.length()) trimmed.put(kept.opt(i))
+        file.writeText(JSONObject().put("version", 1).put("entries", trimmed).toString())
+        // force the next lookup to re-read the files
+        synchronized(this) { cachedStamp = null }
+        Log.i(TAG, "learned: $q")
+        true
+    }.getOrElse {
+        Log.w(TAG, "learn failed (${file.absolutePath}): ${it.message}")
+        false
     }
 
     /** The words of [text] that are matched: lower case, no punctuation, with Mayra's name and politeness removed. */
@@ -93,13 +164,17 @@ object JarvisKnowledge {
     }
 
     private fun entries(context: Context): List<Entry> {
-        val files = userFiles(context)
-        val stamp = files.joinToString("|") { "${it.absolutePath}:${it.lastModified()}" }
+        val learned = learnedFiles(context)
+        val curated = curatedFiles(context)
+        val stamp = (learned + curated).joinToString("|") { "${it.absolutePath}:${it.lastModified()}" }
         if (cachedStamp == stamp) return cache
         synchronized(this) {
             if (cachedStamp == stamp) return cache
-            val list = ArrayList<Entry>(readBundled(context))
-            for (file in files) list += parse(runCatching { file.readText() }.getOrElse { "" })
+            val list = ArrayList<Entry>()
+            // learned first and curated last: a curated (and then a bundled) answer wins a tie with a learned one
+            for (file in learned) list += parse(runCatching { file.readText() }.getOrElse { "" })
+            list += readBundled(context)
+            for (file in curated) list += parse(runCatching { file.readText() }.getOrElse { "" })
             cache = list
             cachedStamp = stamp
             return list
