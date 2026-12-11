@@ -288,8 +288,8 @@ object JarvisNotifications {
         }
         if (JarvisController.isAttached) {
             announcedAt = System.currentTimeMillis()
-            // waitForReply = true: baad me sunne ke liye microphone khul jayegi
-            JarvisController.announce(text, waitForReply = true)
+            // waitForReply = false: sirf sender bolna shuru, pooche par poora message suno
+            JarvisController.announce(text, waitForReply = false)
             return
         }
         // Notification access can start the process without the app: speak on our own, through the same voice.
