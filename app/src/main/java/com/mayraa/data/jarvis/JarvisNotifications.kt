@@ -24,9 +24,8 @@ import org.json.JSONObject
  * "kisne message kiya" with `jarvis_notifications`, and it announces new ones out loud when the user allowed
  * notification access and left "Speak incoming notifications" on. An announcement only names the app and who sent it:
  * the message itself is read later, when the user asks for it ("kya likha", "haan", "Rahul ka padho"), so a private
- * message is never read out to whoever happens to be there. Only when the microphone is already continuously open does
- * it also ask "pura batau kya?"; the announcement never opens the microphone by itself. It waits while Mayra is
- * listening so it never talks over the user.
+ * message is never read out to whoever happens to be there. It waits while Mayra is listening so it never talks over
+ * the user.
  */
 object JarvisNotifications {
     private const val TAG = "JarvisNotifications"
@@ -44,9 +43,6 @@ object JarvisNotifications {
 
     /** A bare "haan" counts for the announcement just made, not for a "haan" said much later to something else. */
     private const val JUST_ANNOUNCED_MS = 90_000L
-
-    /** Said after the sender only while the microphone is continuously open, so the message can be asked for in place. */
-    private const val OFFER = "Pura batau kya?"
 
     /** One notification Mayra has seen. [sender] is the person in a messaging notification, when the app exposes it. */
     data class Item(
@@ -291,11 +287,9 @@ object JarvisNotifications {
             while (held.size > HELD_KEEP) held.removeLast()
         }
         if (JarvisController.isAttached) {
-            // the answer can only come while something is listening, so the offer is made only with a continuous
-            // microphone; the announcement itself never opens one
-            val asks = waits && JarvisController.continuousListening()
             announcedAt = System.currentTimeMillis()
-            JarvisController.announce(if (asks) "$text $OFFER" else text)
+            // waitForReply = false: sirf sender bolna shuru, pooche par poora message suno
+            JarvisController.announce(text, waitForReply = false)
             return
         }
         // Notification access can start the process without the app: speak on our own, through the same voice.
