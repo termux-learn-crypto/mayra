@@ -24,9 +24,10 @@ import java.io.File
  * `q` holds every way the question can be said (one or more, a plain string also works); `a` is the answer said out loud
  * as it is. `id` is only used in the log.
  *
- * Two copies are read: [BUNDLED] (shipped with the app) and the user's own, added after the bundled ones and winning
- * a tie. The user's own can be `<app files>/jarvis/knowledge.json` or, easier to edit, `/sdcard/Mayra/knowledge.json`;
- * both are re-read as soon as they change, with no rebuild and no restart.
+ * Four copies are read, and a later one wins a tie with an earlier one: the answers Mayra learned from earlier chats,
+ * [BUNDLED] (shipped with the app), the files downloaded from the user's GitHub repository
+ * ([JarvisKnowledgeSync]), and the user's own. The user's own can be `<app files>/jarvis/knowledge.json` or, easier to
+ * edit, `/sdcard/Mayra/knowledge.json`; all of them are re-read as soon as they change, with no rebuild and no restart.
  */
 object JarvisKnowledge {
     private const val TAG = "JarvisKnowledge"
@@ -166,15 +167,18 @@ object JarvisKnowledge {
 
     private fun entries(context: Context): List<Entry> {
         val learned = learnedFiles(context)
+        val synced = JarvisKnowledgeSync.files(context)
         val curated = curatedFiles(context)
-        val stamp = (learned + curated).joinToString("|") { "${it.absolutePath}:${it.lastModified()}" }
+        val stamp = JarvisKnowledgeSync.generation.toString() + "|" +
+            (learned + synced + curated).joinToString("|") { "${it.absolutePath}:${it.lastModified()}" }
         if (cachedStamp == stamp) return cache
         synchronized(this) {
             if (cachedStamp == stamp) return cache
             val list = ArrayList<Entry>()
-            // learned first and curated last: a curated (and then a bundled) answer wins a tie with a learned one
+            // learned first and the user's own last: they win a tie with a GitHub answer, which wins over a bundled one
             for (file in learned) list += parse(runCatching { file.readText() }.getOrElse { "" })
             list += readBundled(context)
+            for (file in synced) list += parse(runCatching { file.readText() }.getOrElse { "" })
             for (file in curated) list += parse(runCatching { file.readText() }.getOrElse { "" })
             cache = list
             cachedStamp = stamp

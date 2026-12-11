@@ -293,6 +293,8 @@ object JarvisController {
         scope.launch { questionLoop() }
         scope.launch { ChatCompletionMonitor.events.collect { c -> runCatching { onChatDone(c) } } }
         JarvisEvents.start(scope)
+        // the answers kept in the user's GitHub repository: refresh the copy on the phone every few hours
+        scope.launch { JarvisKnowledgeSync.maybeSync(app) }
     }
 
     /** Turns Mayra on or off (Settings). */

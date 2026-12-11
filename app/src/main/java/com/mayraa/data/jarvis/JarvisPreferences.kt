@@ -246,6 +246,22 @@ object JarvisPreferences {
     /** How much of the orb's disc the custom picture fills (0.6 … 1, 1 = up to the ring). */
     val avatarScale = pref("avatar_scale", 1f)
 
+    // ---- answers from the user's GitHub repository (see [JarvisKnowledgeSync])
+    /** Public repository holding the answers: owner/repo. */
+    val knowledgeRepo = pref("knowledge_repo", "termux-learn-crypto/mayra")
+    val knowledgeBranch = pref("knowledge_branch", "main")
+    /** Folder in the repository that holds index.json. */
+    val knowledgeFolder = pref("knowledge_folder", "knowledge")
+    /** Check the repository on app start (at most once every [JarvisKnowledgeSync.CHECK_EVERY_MS]). */
+    val knowledgeAuto = pref("knowledge_auto", true)
+    /** When the index was last checked (success or not). */
+    val knowledgeLastCheck = pref("knowledge_last_check", 0L)
+    /** When the copy on the phone was last updated from the repository. */
+    val knowledgeLastSync = pref("knowledge_last_sync", 0L)
+    /** How many answers the last sync downloaded. */
+    val knowledgeEntries = pref("knowledge_entries", 0)
+    val knowledgeVersion = pref("knowledge_version", "")
+
     // ---- state kept between launches
     /** Hands-free mode (microphone service) was switched on. */
     val handsFree = pref("hands_free", false)

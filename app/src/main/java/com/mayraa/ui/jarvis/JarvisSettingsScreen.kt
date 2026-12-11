@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mayraa.data.agent.claude.ClaudeMcpAddRequest
 import com.mayraa.data.jarvis.JarvisAvatar
 import com.mayraa.data.jarvis.JarvisController
+import com.mayraa.data.jarvis.JarvisKnowledgeSync
 import com.mayraa.data.jarvis.JarvisNotifications
 import com.mayraa.data.jarvis.JarvisPreferences
 import com.mayraa.data.jarvis.JarvisSkill
@@ -49,7 +50,7 @@ import com.mayraa.i18n.L
 private val JarvisCyan = Color(0xFF22D3EE)
 
 /** The sections of Settings → Mayra: each opens on its own page (Settings → Mayra → section). */
-enum class JarvisSettingsPage { AGENT, PERSONALITY, SETUP, WAKE, LISTEN, VOICE, TASKS, APPROVALS, SCREEN, CHAT }
+enum class JarvisSettingsPage { AGENT, PERSONALITY, SETUP, WAKE, LISTEN, VOICE, TASKS, APPROVALS, SCREEN, CHAT, KNOWLEDGE }
 
 /**
  * Settings → Mayra: the on/off switch, then one row per section ([JarvisSettingsPage]); a section opens on its own
@@ -66,6 +67,7 @@ fun JarvisSettingsScreen(cardBg: Color, cardBorder: BorderStroke, onOpen: (Jarvi
     val quiet by P.quietMode.state.collectAsState()
     val policy by P.permissionPolicy.state.collectAsState()
     val voiceSide by P.voiceAssistant.state.collectAsState()
+    val knowledgeEntries by P.knowledgeEntries.state.collectAsState()
 
     Column(
         Modifier.fillMaxSize().bouncyVerticalScroll(rememberScrollState()).padding(16.dp),
@@ -141,7 +143,8 @@ fun JarvisSettingsScreen(cardBg: Color, cardBorder: BorderStroke, onOpen: (Jarvi
                     else -> L.jarvis.settings.askEachTime
                 }),
                 row(JarvisSettingsPage.SCREEN, I.Visibility, c.info, L.jarvis.settings.screenLook),
-                row(JarvisSettingsPage.CHAT, I.ChatBubbleOutline, JarvisCyan, L.jarvis.settings.jarvisChat)
+                row(JarvisSettingsPage.CHAT, I.ChatBubbleOutline, JarvisCyan, L.jarvis.settings.jarvisChat),
+                row(JarvisSettingsPage.KNOWLEDGE, I.CloudDownload, c.success, L.jarvis.settings.knowledge, L.jarvis.knowledge.entryCount(knowledgeEntries))
             )
         ).filter { it.isNotEmpty() }.forEach { com.mayraa.ui.settings.SettingsRowGroup(it, cardBg) }
     }
@@ -782,6 +785,39 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                     )
                 }
             }
+            JarvisSettingsPage.KNOWLEDGE -> {
+                JCard(cardBg, cardBorder, L.jarvis.knowledge.title) {
+                    val repo by P.knowledgeRepo.state.collectAsState()
+                    val branch by P.knowledgeBranch.state.collectAsState()
+                    val folder by P.knowledgeFolder.state.collectAsState()
+                    val auto by P.knowledgeAuto.state.collectAsState()
+                    val last by P.knowledgeLastSync.state.collectAsState()
+                    val entries by P.knowledgeEntries.state.collectAsState()
+                    val sync by JarvisKnowledgeSync.state.collectAsState()
+                    val busy = sync is JarvisKnowledgeSync.State.Running
+                    JField(L.jarvis.knowledge.repository, repo) { P.knowledgeRepo.set(it.trim()) }
+                    JField(L.jarvis.knowledge.branch, branch) { P.knowledgeBranch.set(it.trim()) }
+                    JField(L.jarvis.knowledge.folder, folder) { P.knowledgeFolder.set(it.trim()) }
+                    JSwitch(L.jarvis.knowledge.checkOnStart, L.jarvis.knowledge.checkOnStartHint, auto) { P.knowledgeAuto.set(it) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(onClick = { scope.launch { JarvisKnowledgeSync.sync(context) } }, enabled = !busy) {
+                            Text(if (busy) L.jarvis.knowledge.syncing else L.jarvis.knowledge.syncNow, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            when (val s = sync) {
+                                is JarvisKnowledgeSync.State.Failed -> L.jarvis.knowledge.failed(s.message)
+                                else -> L.jarvis.knowledge.lastSyncValue(if (last > 0) lastSyncAgo(last) else L.jarvis.knowledge.never)
+                            },
+                            fontSize = 12.sp,
+                            color = if (sync is JarvisKnowledgeSync.State.Failed) Color(0xFFF59E0B)
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Text(L.jarvis.knowledge.entryCount(entries), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                    JHint(L.jarvis.knowledge.hint)
+                }
+            }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -998,6 +1034,17 @@ private fun JarvisAvatarSection(cardBg: Color, cardBorder: BorderStroke) {
                 }
             }
         }
+    }
+}
+
+/** "2 h ago"-style age of the last successful knowledge sync (the sync stores only the time). */
+private fun lastSyncAgo(at: Long): String {
+    val mins = ((System.currentTimeMillis() - at) / 60000).coerceAtLeast(0L)
+    return when {
+        mins < 1 -> L.jarvis.knowledge.justNow
+        mins < 60 -> L.jarvis.knowledge.minutesAgo(mins.toInt())
+        mins < 24 * 60 -> L.jarvis.knowledge.hoursAgo((mins / 60).toInt())
+        else -> L.jarvis.knowledge.daysAgo((mins / (24 * 60)).toInt())
     }
 }
 

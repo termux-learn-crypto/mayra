@@ -153,6 +153,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     JARVIS_APPROVALS({ L.settings.dialog.jarvisApprovals }, { L.settings.dialog.approvalsByVoiceAndAppSetting }),
     JARVIS_SCREEN({ L.settings.dialog.jarvisScreenLook }, { L.settings.dialog.screenOnTheOrbAndWhat }),
     JARVIS_CHAT({ L.settings.dialog.jarvisJarvisChat }, { L.settings.dialog.liveContextFreshChatsAndJarvis }),
+    JARVIS_KNOWLEDGE({ L.settings.dialog.jarvisKnowledge }, { L.settings.dialog.answersKeptInAGithubRepositoryRefreshed }),
     DIAGNOSTICS({ L.settings.dialog.diagnosticsPerformance }, { L.settings.dialog.liveNetworkConnectionsActiveStreams }),
     UTILITIES({ L.settings.dialog.utilities }, { L.settings.dialog.handyDeviceTools }),
     GITHUB({ "GitHub" }, { L.settings.dialog.signInWithTheGithubCli }),
@@ -184,6 +185,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         JARVIS_APPROVALS -> com.mayraa.ui.jarvis.JarvisSettingsPage.APPROVALS
         JARVIS_SCREEN -> com.mayraa.ui.jarvis.JarvisSettingsPage.SCREEN
         JARVIS_CHAT -> com.mayraa.ui.jarvis.JarvisSettingsPage.CHAT
+        JARVIS_KNOWLEDGE -> com.mayraa.ui.jarvis.JarvisSettingsPage.KNOWLEDGE
         else -> null
     }
 
@@ -806,7 +808,7 @@ fun SettingsDialog(
                     SettingsSection.JARVIS_AGENT, SettingsSection.JARVIS_PERSONALITY, SettingsSection.JARVIS_SETUP,
                     SettingsSection.JARVIS_WAKE, SettingsSection.JARVIS_LISTEN, SettingsSection.JARVIS_VOICE,
                     SettingsSection.JARVIS_TASKS, SettingsSection.JARVIS_APPROVALS, SettingsSection.JARVIS_SCREEN,
-                    SettingsSection.JARVIS_CHAT -> com.mayraa.ui.jarvis.JarvisSettingsSectionPage(
+                    SettingsSection.JARVIS_CHAT, SettingsSection.JARVIS_KNOWLEDGE -> com.mayraa.ui.jarvis.JarvisSettingsSectionPage(
                         page = section.jarvisPage!!,
                         cardBg = cardBg,
                         cardBorder = cardBorder

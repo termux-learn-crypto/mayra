@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "greeting",
+      "q": ["hi", "hii", "hiii", "hello", "helo", "hey", "hlo", "namaste", "namaskar", "salaam", "salam", "yo"],
+      "a": "Hi! Bolo, kya karna hai?"
+    },
+    {
+      "id": "good-morning",
+      "q": ["good morning", "morning", "gm", "subah bakhair"],
+      "a": "Good morning! Aaj kya karna hai?"
+    },
+    {
+      "id": "thanks",
+      "q": ["thanks", "thank you", "thanku", "thanx", "shukriya", "dhanyavad", "dhanyawad", "thx"],
+      "a": "Koi baat nahi!"
+    }
+  ]
+}
