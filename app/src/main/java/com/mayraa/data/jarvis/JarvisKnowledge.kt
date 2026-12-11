@@ -107,7 +107,8 @@ object JarvisKnowledge {
         val qRaw = questionText.trim().replace(Regex("\\s+"), " ")
         val a = answerText.trim().replace(Regex("\\s+"), " ")
         if (qRaw.isEmpty() || a.isEmpty()) return
-        if (qRaw.length > 140 || a.length > 500) return
+        // a short chat line only: a long answer is cut when it is spoken, so it must not be replayed
+        if (qRaw.length > 140 || a.length > 320) return
         val q = question(qRaw)
         if (q.length < 2) return
         // never learn an error-looking reply
