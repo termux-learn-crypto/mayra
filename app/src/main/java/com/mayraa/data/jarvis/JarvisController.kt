@@ -1026,10 +1026,9 @@ object JarvisController {
 
     /**
      * Says [text] once the user is not talking (a Mayra text chat's reply with voice replies on, an announcement).
-     * [waitForReply]: the microphone opens afterwards, for the answer to what was just said (a notification's message is
-     * held back until the user asks for it).
+     * It never opens the microphone: a notification is offered only while the microphone is already continuously open.
      */
-    fun announce(text: String, waitForReply: Boolean = false) {
+    fun announce(text: String) {
         val t = text.trim()
         if (t.isEmpty() || !JarvisPreferences.enabled.value) return
         scope.launch {
@@ -1046,8 +1045,6 @@ object JarvisController {
             // close the idle microphone so Mayra does not hear its own announcement; hands-free reopens it after speaking
             if (listening.value) cancelListening()
             addLog("Mayra", t)
-            // the message is held back: open the microphone for "haan" / "kya likha" like after any question
-            if (waitForReply) { listenAfterRequested = true; expectingReply = true; inConversation = true }
             speakOut(t, wait = true)
         }
     }
