@@ -111,9 +111,10 @@ After Mayra speaks it listens for a reply when it expects one (or always / never
 mic closes. Settings → Mayra → Personality & you: whom Mayra speaks as (female, male, neutral: matters in Hindi and similar
 languages) and notes about you (what to call you, language, context), sent with the first message of every Mayra chat.
 The side-talk filter ignores what you say to other people. Quiet mode shows answers instead of speaking. Keep-screen-on, orb size and look are in the Look section.
-Notifications: allow Notification access in Setup and Mayra says which app sent one, who wrote and what it says; ask "kya aya",
-"kisne message kiya" or "notifications batao" to hear the latest (jarvis_notifications). The speaker and message can be left out,
-and announcements can be limited to some apps.
+Notifications: allow Notification access in Setup and Mayra says which app sent one and who wrote it; the message itself is
+read only when you ask ("kya likha", "haan", "Rahul ka padho"), within a few minutes of the announcement. Ask "kya aya",
+"kisne message kiya" or "notifications batao" to hear the latest (jarvis_notifications). Announcements can be limited to
+some apps, and the message is never read when that option is off.
 Mayra's own options can be changed by voice (jarvis_set_setting keys starting with jarvis_).
 """.trim()),
             Entry("tasks", listOf("task", "background", "monitor", "manager", "running", "progress", "status", "redirect"), """

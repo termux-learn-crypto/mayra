@@ -22,8 +22,10 @@ import org.json.JSONObject
  *
  * The listener records every notification (also while Mayra itself is closed) so the model can answer "kya aya",
  * "kisne message kiya" with `jarvis_notifications`, and it announces new ones out loud when the user allowed
- * notification access and left "Speak incoming notifications" on. The microphone is not touched: an announcement is
- * only speech, and it waits while Mayra is listening so it never talks over the user.
+ * notification access and left "Speak incoming notifications" on. An announcement only names the app and who sent it:
+ * the message itself is read later, when the user asks for it ("kya likha", "haan", "Rahul ka padho"), so a private
+ * message is never read out to whoever happens to be there. It waits while Mayra is listening so it never talks over
+ * the user.
  */
 object JarvisNotifications {
     private const val TAG = "JarvisNotifications"
@@ -32,6 +34,15 @@ object JarvisNotifications {
     private const val KEEP = 100
     private const val ANNOUNCE_DETAIL_MAX = 320
     private const val SAME_FINGERPRINT_MS = 15_000L
+
+    /** How many announced messages wait for "kya likha" (newest first). */
+    private const val HELD_KEEP = 5
+
+    /** A held message is forgotten after this long: the notification list still has it for "notifications batao". */
+    private const val HELD_MS = 10 * 60_000L
+
+    /** A bare "haan" counts for the announcement just made, not for a "haan" said much later to something else. */
+    private const val JUST_ANNOUNCED_MS = 90_000L
 
     /** One notification Mayra has seen. [sender] is the person in a messaging notification, when the app exposes it. */
     data class Item(
@@ -73,6 +84,12 @@ object JarvisNotifications {
     private val items = ArrayDeque<Item>()
     private var loaded = false
     private val lastAnnounced = HashMap<String, Pair<Long, String>>()
+
+    /** A notification said out loud with only the sender: its message waits here until the user asks for it. */
+    private class Held(val item: Item, val at: Long)
+
+    private val held = ArrayDeque<Held>()
+    @Volatile private var announcedAt = 0L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Notification access is granted for Mayra (Settings → Notifications → Device & app notifications). */
@@ -115,14 +132,14 @@ object JarvisNotifications {
     fun clear(context: Context) = synchronized(lock) {
         load(context)
         items.clear()
+        held.clear()
         save(context)
     }
 
-    /** What Mayra says for [item], e.g. "WhatsApp se notification. Rahul: kal milte hain". */
-    fun announcement(item: Item, details: Boolean = true): String {
+    /** What Mayra says when a notification arrives: which app and who sent it, never the message itself. */
+    fun announcement(item: Item): String {
         val app = item.app.ifBlank { item.packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() } }
         val who = item.sender.ifBlank { item.title }.trim().replace(Regex("\\s+"), " ")
-        val body = item.text.trim().replace(Regex("\\s+"), " ")
         if (item.category == Notification.CATEGORY_CALL) {
             val caller = who.takeIf { it.isNotBlank() && !it.equals(app, true) }
             return buildString {
@@ -130,16 +147,34 @@ object JarvisNotifications {
                 if (caller != null) append(": ").append(caller)
             }
         }
-        if (!details) return "$app se notification aya"
-        val speaker = who.takeUnless { it.isBlank() || it.equals(app, true) }
+        // only a person the app named as the sender counts: a title can be a subject, not who sent it
+        val speaker = item.sender.trim().takeUnless { it.isBlank() || it.equals(app, true) }
+        return if (speaker != null) "$app se $speaker ka message aya" else "$app se notification aya"
+    }
+
+    /** The words held back from the announcement, e.g. "Rahul: kal milte hain". */
+    fun details(item: Item): String {
+        val who = item.sender.ifBlank { item.title }.trim().replace(Regex("\\s+"), " ")
+        val body = item.text.trim().replace(Regex("\\s+"), " ")
         return when {
-            speaker != null && body.isNotBlank() && !body.equals(speaker, true) ->
-                "$app se notification. $speaker: $body"
-            speaker != null -> "$app se notification, $speaker"
-            body.isNotBlank() -> "$app se notification: $body"
-            else -> "$app se notification aya"
+            who.isNotBlank() && body.isNotBlank() && !body.equals(who, true) -> "$who: $body"
+            who.isNotBlank() -> who
+            else -> body
         }.take(ANNOUNCE_DETAIL_MAX)
     }
+
+    /** Notifications whose message Mayra did not say yet (newest first), only from the last few minutes. */
+    fun pending(): List<Item> = synchronized(lock) {
+        val cutoff = System.currentTimeMillis() - HELD_MS
+        held.removeAll { it.at < cutoff }
+        held.map { it.item }
+    }
+
+    /** The message was read (or the user moved on): never offer it again. */
+    fun forget(item: Item) = synchronized(lock) { held.removeAll { it.item.key == item.key } }
+
+    /** The announcement was made a moment ago, so a bare "haan"/"yes" is probably for it. */
+    fun justAnnounced(): Boolean = System.currentTimeMillis() - announcedAt < JUST_ANNOUNCED_MS
 
     // ------------------------------------------------------------------ reading a StatusBarNotification
 
@@ -239,10 +274,21 @@ object JarvisNotifications {
     }
 
     private fun announce(context: Context, item: Item) {
-        val text = announcement(item, JarvisPreferences.announceNotificationDetails.value)
-        if (text.isBlank()) return
+        val text = announcement(item)
+        // the message itself is never said on arrival: it waits for "kya likha", "haan" or the sender's name
+        val body = item.text.trim()
+        val waits = JarvisPreferences.announceNotificationDetails.value &&
+            item.category != Notification.CATEGORY_CALL &&
+            body.isNotBlank() && !body.equals(item.sender.trim(), true) &&
+            details(item) != text
+        if (waits) synchronized(lock) {
+            held.removeAll { it.item.key == item.key }
+            held.addFirst(Held(item, System.currentTimeMillis()))
+            while (held.size > HELD_KEEP) held.removeLast()
+        }
         if (JarvisController.isAttached) {
-            JarvisController.announce(text)
+            announcedAt = System.currentTimeMillis()
+            JarvisController.announce(text, waitForReply = waits)
             return
         }
         // Notification access can start the process without the app: speak on our own, through the same voice.
@@ -252,6 +298,7 @@ object JarvisNotifications {
             JarvisPreferences.init(app)
             JarvisVoice.init(app)
         }.onFailure { Log.w(TAG, "voice is not ready: ${it.message}") ; return }
+        announcedAt = System.currentTimeMillis()
         scope.launch { runCatching { JarvisVoice.speak(text) }.onFailure { Log.w(TAG, "could not speak: ${it.message}") } }
     }
 

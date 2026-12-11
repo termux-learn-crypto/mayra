@@ -1024,8 +1024,12 @@ object JarvisController {
         }
     }
 
-    /** Says [text] once the user is not talking (a Mayra text chat's reply with voice replies on, an announcement). */
-    fun announce(text: String) {
+    /**
+     * Says [text] once the user is not talking (a Mayra text chat's reply with voice replies on, an announcement).
+     * [waitForReply]: the microphone opens afterwards, for the answer to what was just said (a notification's message is
+     * held back until the user asks for it).
+     */
+    fun announce(text: String, waitForReply: Boolean = false) {
         val t = text.trim()
         if (t.isEmpty() || !JarvisPreferences.enabled.value) return
         scope.launch {
@@ -1042,6 +1046,8 @@ object JarvisController {
             // close the idle microphone so Mayra does not hear its own announcement; hands-free reopens it after speaking
             if (listening.value) cancelListening()
             addLog("Mayra", t)
+            // the message is held back: open the microphone for "haan" / "kya likha" like after any question
+            if (waitForReply) { listenAfterRequested = true; expectingReply = true; inConversation = true }
             speakOut(t, wait = true)
         }
     }
@@ -1494,6 +1500,81 @@ object JarvisController {
         postStatus(L.jarvis.controller.ignoredValue(reason.take(40)), explicit = false)
     }
 
+    // ------------------------------------------------------------------ notifications held back
+
+    /** "kya likha", "message batao": sentences that ask for the message Mayra only named. */
+    private val HELD_ASKS = listOf(
+        "kya likha", "kya likha hai", "kya likhi", "kya aya", "kya aaya", "kya message aya", "kya msg aya",
+        "message kya hai", "message kya", "msg kya", "usne kya likha", "usne kya bheja", "uska message",
+        "uski message", "kya keh raha", "kya keh rahi", "kya kehta", "kya kehti", "message batao", "msg batao",
+        "message padho", "msg padho", "poora batao", "pura batao", "poora padho", "pura padho",
+        "detail batao", "details batao", "full message", "read the message", "what does it say", "what did it say",
+        "what did they say", "what did he say", "what did she say"
+    )
+
+    /** Short words that only mean "read it" while a notification message is held. */
+    private val HELD_SHORT_ASKS = setOf(
+        "batao", "bata", "batado", "bataiye", "bolo", "bol", "padho", "padh", "parho", "sunao", "sunade", "sunado"
+    )
+
+    /** Everything that may surround the sender's name ("Rahul ka message padho"). */
+    private val HELD_FILLER = setOf(
+        "ka", "ki", "ke", "ko", "se", "wala", "wali", "wale", "uska", "uski", "unka", "unki", "message", "msg",
+        "text", "notification", "abhi", "zara", "please", "plz", "mayra", "jarvis", "haan", "han", "ha", "yes",
+        "ok", "okay", "hai", "bolo", "batao", "bata", "do", "de", "padho", "padh", "sunao", "poora", "pura",
+        "full", "detail", "details", "sab", "saare", "sare", "saari", "sari", "all", "them"
+    )
+
+    private val HELD_YES = setOf(
+        "haan", "han", "ha", "hn", "haanji", "hanji", "yes", "yeah", "yep", "yup", "bilkul"
+    )
+
+    private val HELD_ALL = listOf(
+        "sab batao", "sab padho", "saare batao", "sare batao", "sab sunao", "saari batao",
+        "read them all", "all of them", "all messages"
+    )
+
+    /**
+     * A notification Mayra announced with only the sender: say its message now when these words ask for it, without a
+     * model turn. False when the words mean something else, so they go on to the agent like always.
+     */
+    private suspend fun readHeldNotification(text: String): Boolean {
+        val held = JarvisNotifications.pending()
+        if (held.isEmpty()) return false
+        val said = JarvisPhrases.normalize(text)
+        if (said.isBlank()) return false
+        val words = said.split(' ').filter { it.isNotBlank() }
+        val names = held.map { item ->
+            JarvisPhrases.normalize(item.sender.ifBlank { item.title }).split(' ').filter { it.length >= 3 }
+        }
+        val namedAt = names.indexOfFirst { who -> who.any { it in words } }
+        val named = held.getOrNull(namedAt)
+        val strongAsk = HELD_ASKS.any { " $said ".contains(" $it ") }
+        // a bare "batao"/"padho" (with only filler around it): "kuch batao" is a new request, not "read it"
+        val shortAsk = words.size <= 3 && words.any { it in HELD_SHORT_ASKS } &&
+            words.all { it in HELD_SHORT_ASKS || it in HELD_FILLER }
+        val all = HELD_ALL.any { " $said ".contains(" $it ") }
+        val yes = words.size <= 5 && words.first() in HELD_YES &&
+            words.drop(1).all { it in HELD_SHORT_ASKS || it in HELD_FILLER } &&
+            JarvisNotifications.justAnnounced()
+        val nameOnly = namedAt >= 0 && words.size <= 5 &&
+            words.all { it in HELD_FILLER || it in names[namedAt] }
+        val wanted = when {
+            // "Rahul ka padho": the sender's name decides which message
+            named != null && (strongAsk || shortAsk || all || nameOnly) -> listOf(named)
+            all && words.size <= 4 -> held
+            yes || strongAsk || shortAsk -> listOf(held.first())
+            else -> return false
+        }
+        val answers = wanted.mapNotNull { JarvisNotifications.details(it).takeIf { it.isNotBlank() } }
+        if (answers.isEmpty()) return false
+        wanted.forEach { JarvisNotifications.forget(it) }
+        val answer = answers.joinToString(". ")
+        addLog("Mayra", answer)
+        speakOut(answer)
+        return true
+    }
+
     // ------------------------------------------------------------------ phrases handled without the model
 
     /**
@@ -1503,6 +1584,8 @@ object JarvisController {
      */
     private suspend fun handleLocalCommand(text: String, @Suppress("UNUSED_PARAMETER") origin: Origin): Boolean {
         val P = JarvisPreferences
+        // a notification Mayra only named: the message itself on the user's word, without a model turn
+        if (readHeldNotification(text)) return true
         fun said(pref: JarvisPreferences.Pref<String>) = JarvisPhrases.isShortcut(text, pref.value)
         val callTarget = parseCallTarget(text)
         when {
