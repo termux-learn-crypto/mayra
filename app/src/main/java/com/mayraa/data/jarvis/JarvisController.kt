@@ -1512,6 +1512,8 @@ object JarvisController {
                 inConversation = false
                 expectingReply = false
                 listenAfterRequested = false
+                // the next greeting can welcome the user back (see JarvisKnowledge)
+                JarvisPreferences.greetingByeAt.set(System.currentTimeMillis())
                 speakOut(L.jarvis.controller.okay)
             }
             said(P.cmdStop) -> {

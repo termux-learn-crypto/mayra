@@ -201,15 +201,17 @@ object JarvisKnowledgeSync {
         val arr = root.optJSONArray("entries") ?: throw SyncException(L.jarvis.knowledge.errorFile(name))
         for (i in 0 until arr.length()) {
             val entry = arr.optJSONObject(i) ?: throw SyncException(L.jarvis.knowledge.errorFile(name))
-            if (entry.optString("a").isBlank()) throw SyncException(L.jarvis.knowledge.errorFile(name))
-            val hasQuestion = when (val q = entry.opt("q")) {
-                is JSONArray -> (0 until q.length()).any { q.optString(it).isNotBlank() }
-                is String -> q.isNotBlank()
-                else -> false
-            }
-            if (!hasQuestion) throw SyncException(L.jarvis.knowledge.errorFile(name))
+            if (!hasText(entry.opt("a") ?: entry.opt("responses"))) throw SyncException(L.jarvis.knowledge.errorFile(name))
+            if (!hasText(entry.opt("q") ?: entry.opt("input"))) throw SyncException(L.jarvis.knowledge.errorFile(name))
         }
         return arr.length()
+    }
+
+    /** A JSON string or list of strings with at least one non-blank line. */
+    private fun hasText(value: Any?): Boolean = when (value) {
+        is JSONArray -> (0 until value.length()).any { value.optString(it).isNotBlank() }
+        is String -> value.isNotBlank()
+        else -> false
     }
 
     private fun fetch(url: String, max: Int): String {

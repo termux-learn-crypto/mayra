@@ -262,6 +262,11 @@ object JarvisPreferences {
     val knowledgeEntries = pref("knowledge_entries", 0)
     val knowledgeVersion = pref("knowledge_version", "")
 
+    // ---- greetings (see [JarvisKnowledge]): the last answers, so the same one is not said twice, and when the user
+    // said goodbye, so the next greeting can welcome them back
+    val greetingRecent = pref("greeting_recent", "{}")
+    val greetingByeAt = pref("greeting_bye_at", 0L)
+
     // ---- state kept between launches
     /** Hands-free mode (microphone service) was switched on. */
     val handsFree = pref("hands_free", false)

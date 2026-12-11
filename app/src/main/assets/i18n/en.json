@@ -9707,6 +9707,8 @@
     "jarvis.knowledge.checkOnStartHint": "At most every 6 hours, and only the small index.json first. Off: the copy already on the phone stays.",
     "jarvis.knowledge.syncNow": "Sync now",
     "jarvis.knowledge.syncing": "Syncing…",
+    "jarvis.knowledge.fallbackHinglish": "Haan, bolo! Kya karna hai?",
+    "jarvis.knowledge.fallbackEnglish": "Yes, tell me — what do you need?",
     "jarvis.knowledge.lastSyncValue": "Last sync: {value}",
     "jarvis.knowledge.never": "never",
     "jarvis.knowledge.justNow": "just now",

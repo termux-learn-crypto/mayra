@@ -1,8 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "files": [
-    "greetings.json",
-    "smalltalk.json",
-    "about-mayra.json"
+    "about-mayra.json",
+    "greetings.json"
   ]
 }

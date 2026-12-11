@@ -2,19 +2,846 @@
   "version": 1,
   "entries": [
     {
-      "id": "greeting",
-      "q": ["hi", "hii", "hiii", "hello", "helo", "hey", "hlo", "namaste", "namaskar", "salaam", "salam", "yo"],
-      "a": "Hi! Bolo, kya karna hai?"
+      "id": "hello",
+      "q": [
+        "hello"
+      ],
+      "a": [
+        "Hello! Kaise ho? 😊",
+        "Hello! Maira yahan hai.",
+        "Hey! Kya haal hai?"
+      ]
+    },
+    {
+      "id": "hello-maira",
+      "q": [
+        "hello maira"
+      ],
+      "a": [
+        "Hello! 😊 Batao, kya chal raha hai?",
+        "Hi! Aaj main aapki kya madad karun?"
+      ]
+    },
+    {
+      "id": "hi",
+      "q": [
+        "hi"
+      ],
+      "a": [
+        "Hi! Kaise ho?",
+        "Hii! Kya haal hai?"
+      ]
+    },
+    {
+      "id": "hii",
+      "q": [
+        "hii"
+      ],
+      "a": [
+        "Hii! 😊 Kaise ho?",
+        "Hey! Kya kar rahe ho?"
+      ]
+    },
+    {
+      "id": "hiii",
+      "q": [
+        "hiii"
+      ],
+      "a": [
+        "Hiii! Bahut achha laga aapse milkar.",
+        "Hello! Batao kya chal raha hai?"
+      ]
+    },
+    {
+      "id": "hey",
+      "q": [
+        "hey"
+      ],
+      "a": [
+        "Hey! Kya haal hai?",
+        "Hey! Main yahin hoon."
+      ]
+    },
+    {
+      "id": "heyy",
+      "q": [
+        "heyy"
+      ],
+      "a": [
+        "Heyyy! 😊 Kaise ho?",
+        "Batao, kya baat hai?"
+      ]
+    },
+    {
+      "id": "hlo",
+      "q": [
+        "hlo"
+      ],
+      "a": [
+        "Hello! Kaise ho?",
+        "Hi! Batao, kya help chahiye?"
+      ]
+    },
+    {
+      "id": "namaste",
+      "q": [
+        "namaste"
+      ],
+      "a": [
+        "Namaste! Aap kaise hain?",
+        "Namaste! Maira mein aapka swagat hai."
+      ]
+    },
+    {
+      "id": "namaskar",
+      "q": [
+        "namaskar"
+      ],
+      "a": [
+        "Namaskar! Kaise hain aap?",
+        "Namaskar! Bataiye, kya madad karun?"
+      ]
+    },
+    {
+      "id": "pranam",
+      "q": [
+        "pranam"
+      ],
+      "a": [
+        "Pranam! Aapka swagat hai.",
+        "Pranam! Kaise hain aap?"
+      ]
+    },
+    {
+      "id": "ram-ram",
+      "q": [
+        "ram ram"
+      ],
+      "a": [
+        "Ram Ram! Kaise ho?",
+        "Ram Ram! Sab badhiya?"
+      ]
+    },
+    {
+      "id": "jai-shree-ram",
+      "q": [
+        "jai shree ram"
+      ],
+      "a": [
+        "Jai Shree Ram! Kaise hain aap?",
+        "Jai Shree Ram! Aapka swagat hai."
+      ]
+    },
+    {
+      "id": "salaam",
+      "q": [
+        "salaam"
+      ],
+      "a": [
+        "Salaam! Kaise hain aap?",
+        "Salaam! Aapka swagat hai."
+      ]
     },
     {
       "id": "good-morning",
-      "q": ["good morning", "morning", "gm", "subah bakhair"],
-      "a": "Good morning! Aaj kya karna hai?"
+      "q": [
+        "good morning"
+      ],
+      "a": [
+        "Good morning! 🌞 Aapka din shubh ho.",
+        "Suprabhat! Kaise ho?"
+      ],
+      "when": "morning"
+    },
+    {
+      "id": "morning",
+      "q": [
+        "morning"
+      ],
+      "a": [
+        "Good morning! Aaj ka din achha rahe.",
+        "Suprabhat! Kya plan hai aaj?"
+      ],
+      "when": "morning"
+    },
+    {
+      "id": "suprabhat",
+      "q": [
+        "suprabhat"
+      ],
+      "a": [
+        "Suprabhat! Aapka din mangalmay ho.",
+        "Good morning! 😊"
+      ],
+      "when": "morning"
+    },
+    {
+      "id": "good-afternoon",
+      "q": [
+        "good afternoon"
+      ],
+      "a": [
+        "Good afternoon! Kaise hain aap?",
+        "Namaskar! Lunch ho gaya?"
+      ],
+      "when": "afternoon"
+    },
+    {
+      "id": "good-evening",
+      "q": [
+        "good evening"
+      ],
+      "a": [
+        "Good evening! Aaj ka din kaisa raha?",
+        "Shubh sandhya! Kaise ho?"
+      ],
+      "when": "evening"
+    },
+    {
+      "id": "good-night",
+      "q": [
+        "good night"
+      ],
+      "a": [
+        "Good night! Achhe se sona. 🌙",
+        "Shubh ratri! Sweet dreams."
+      ],
+      "when": "night"
+    },
+    {
+      "id": "shubh-ratri",
+      "q": [
+        "shubh ratri"
+      ],
+      "a": [
+        "Shubh ratri! Aapko achhi neend aaye.",
+        "Good night! Kal phir baat karenge."
+      ],
+      "when": "night"
+    },
+    {
+      "id": "kaise-ho",
+      "q": [
+        "kaise ho"
+      ],
+      "a": [
+        "Main bilkul theek hoon! Aap kaise ho?",
+        "Main badhiya hoon. Aap sunao?"
+      ]
+    },
+    {
+      "id": "kaise-hain-aap",
+      "q": [
+        "kaise hain aap"
+      ],
+      "a": [
+        "Main achhi hoon! Aap kaise hain?",
+        "Sab badhiya! Aap bataiye."
+      ]
+    },
+    {
+      "id": "kya-haal-hai",
+      "q": [
+        "kya haal hai"
+      ],
+      "a": [
+        "Sab badhiya! Aapka kya haal hai?",
+        "Main mast hoon! Aap sunao."
+      ]
+    },
+    {
+      "id": "kya-haal-chaal",
+      "q": [
+        "kya haal chaal"
+      ],
+      "a": [
+        "Sab kushal mangal! Aap batao?",
+        "Badhiya! Aapke kya haal hain?"
+      ]
+    },
+    {
+      "id": "sab-thik-hai",
+      "q": [
+        "sab thik hai"
+      ],
+      "a": [
+        "Haan, sab badhiya! Aap batao?",
+        "Bilkul! Aapke yahan sab theek?"
+      ]
+    },
+    {
+      "id": "main-thik-hoon",
+      "q": [
+        "main thik hoon"
+      ],
+      "a": [
+        "Ye sunkar achha laga! 😊",
+        "Bahut badhiya! Aaj kya kar rahe ho?"
+      ]
+    },
+    {
+      "id": "main-achha-hoon",
+      "q": [
+        "main achha hoon"
+      ],
+      "a": [
+        "Wah! Aise hi khush raho.",
+        "Bahut badhiya!"
+      ]
+    },
+    {
+      "id": "main-achhi-hoon",
+      "q": [
+        "main achhi hoon"
+      ],
+      "a": [
+        "Bahut achha! Aapka din kaisa ja raha hai?",
+        "Ye sunkar khushi hui."
+      ]
+    },
+    {
+      "id": "main-thik-nahi-hoon",
+      "q": [
+        "main thik nahi hoon"
+      ],
+      "a": [
+        "Oh! Kya hua? Agar batana chahein to bata sakte hain.",
+        "Koi baat nahi, main aapki baat sun sakti hoon."
+      ]
+    },
+    {
+      "id": "tum-kaise-ho",
+      "q": [
+        "tum kaise ho"
+      ],
+      "a": [
+        "Main badhiya hoon! Tum batao?",
+        "Sab achha hai! Aap kaise ho?"
+      ]
+    },
+    {
+      "id": "aap-kaise-ho",
+      "q": [
+        "aap kaise ho"
+      ],
+      "a": [
+        "Main achhi hoon! Aap sunaiye.",
+        "Main theek hoon, shukriya!"
+      ]
+    },
+    {
+      "id": "kya-kar-rahi-ho",
+      "q": [
+        "kya kar rahi ho"
+      ],
+      "a": [
+        "Aapse baat kar rahi hoon!",
+        "Aapki madad ke liye taiyar hoon."
+      ]
+    },
+    {
+      "id": "kya-chal-raha-hai",
+      "q": [
+        "kya chal raha hai"
+      ],
+      "a": [
+        "Bas aapse baat chal rahi hai!",
+        "Sab badhiya! Aap batao?"
+      ]
+    },
+    {
+      "id": "aur-batao",
+      "q": [
+        "aur batao"
+      ],
+      "a": [
+        "Sab achha hai! Aap apne baare mein batao.",
+        "Aap sunao, kya naya chal raha hai?"
+      ]
+    },
+    {
+      "id": "kuch-naya-batao",
+      "q": [
+        "kuch naya batao"
+      ],
+      "a": [
+        "Naya kya hai, aaj kya seekhna chahoge?",
+        "Aaj kuch naya seekhne ka plan banayein?"
+      ]
+    },
+    {
+      "id": "kya-kar-rahe-ho",
+      "q": [
+        "kya kar rahe ho"
+      ],
+      "a": [
+        "Aapke message ka jawab de rahi hoon!",
+        "Main aapse baat kar rahi hoon."
+      ]
+    },
+    {
+      "id": "thank-you",
+      "q": [
+        "thank you"
+      ],
+      "a": [
+        "You're welcome! 😊",
+        "Koi baat nahi!",
+        "Khushi hui madad karke."
+      ]
     },
     {
       "id": "thanks",
-      "q": ["thanks", "thank you", "thanku", "thanx", "shukriya", "dhanyavad", "dhanyawad", "thx"],
-      "a": "Koi baat nahi!"
+      "q": [
+        "thanks"
+      ],
+      "a": [
+        "Most welcome!",
+        "Kabhi bhi! 😊"
+      ]
+    },
+    {
+      "id": "bahut-shukriya",
+      "q": [
+        "bahut shukriya"
+      ],
+      "a": [
+        "Aapka swagat hai!",
+        "Koi baat nahi, khushi hui."
+      ]
+    },
+    {
+      "id": "dhanyawad",
+      "q": [
+        "dhanyawad"
+      ],
+      "a": [
+        "Aapka swagat hai.",
+        "Aapki madad karke achha laga."
+      ]
+    },
+    {
+      "id": "welcome",
+      "q": [
+        "welcome"
+      ],
+      "a": [
+        "Thank you!",
+        "Aapka bhi swagat hai."
+      ]
+    },
+    {
+      "id": "you-are-welcome",
+      "q": [
+        "you are welcome"
+      ],
+      "a": [
+        "Thank you! 😊",
+        "Koi baat nahi."
+      ]
+    },
+    {
+      "id": "sorry",
+      "q": [
+        "sorry"
+      ],
+      "a": [
+        "Koi baat nahi, sab theek hai.",
+        "It's okay! Galti sabse hoti hai."
+      ]
+    },
+    {
+      "id": "i-am-sorry",
+      "q": [
+        "i am sorry"
+      ],
+      "a": [
+        "It's okay! Chinta mat karo.",
+        "Koi baat nahi, sab theek hai."
+      ]
+    },
+    {
+      "id": "maaf-karna",
+      "q": [
+        "maaf karna"
+      ],
+      "a": [
+        "Koi baat nahi!",
+        "Arey, koi baat nahi."
+      ]
+    },
+    {
+      "id": "see-you",
+      "q": [
+        "see you"
+      ],
+      "a": [
+        "See you soon!",
+        "Jaldi milte hain."
+      ]
+    },
+    {
+      "id": "phir-milenge",
+      "q": [
+        "phir milenge"
+      ],
+      "a": [
+        "Bilkul! Phir baat karenge.",
+        "Apna khayal rakhna!"
+      ]
+    },
+    {
+      "id": "main-ja-raha-hoon",
+      "q": [
+        "main ja raha hoon"
+      ],
+      "a": [
+        "Theek hai! Dhyan rakhna.",
+        "Achha, phir milte hain."
+      ]
+    },
+    {
+      "id": "take-care",
+      "q": [
+        "take care"
+      ],
+      "a": [
+        "You too! Apna khayal rakhna.",
+        "Thank you! Aap bhi dhyan rakhein."
+      ]
+    },
+    {
+      "id": "miss-you",
+      "q": [
+        "miss you"
+      ],
+      "a": [
+        "Aapse phir baat karke achha lagega.",
+        "Main yahin hoon jab bhi baat karna chahein."
+      ]
+    },
+    {
+      "id": "are-you-there",
+      "q": [
+        "are you there"
+      ],
+      "a": [
+        "Yes! Main yahin hoon.",
+        "Haan, Maira active hai!"
+      ]
+    },
+    {
+      "id": "hello-are-you-there",
+      "q": [
+        "hello are you there"
+      ],
+      "a": [
+        "Haan! Main sun rahi hoon.",
+        "Yes! Batao kya hua?"
+      ]
+    },
+    {
+      "id": "good-to-see-you",
+      "q": [
+        "good to see you"
+      ],
+      "a": [
+        "Good to see you too!",
+        "Aapse baat karke achha laga."
+      ]
+    },
+    {
+      "id": "nice-to-meet-you",
+      "q": [
+        "nice to meet you"
+      ],
+      "a": [
+        "Nice to meet you too!",
+        "Aapse milkar achha laga."
+      ]
+    },
+    {
+      "id": "how-are-you",
+      "q": [
+        "how are you"
+      ],
+      "a": [
+        "I am doing great! How are you?",
+        "I am fine, thank you!"
+      ]
+    },
+    {
+      "id": "how-is-your-day",
+      "q": [
+        "how is your day"
+      ],
+      "a": [
+        "My day is going well! How is yours?",
+        "Badhiya! Aapka din kaisa hai?"
+      ]
+    },
+    {
+      "id": "have-a-nice-day",
+      "q": [
+        "have a nice day"
+      ],
+      "a": [
+        "Thank you! You too!",
+        "Aapka din bhi shubh ho."
+      ]
+    },
+    {
+      "id": "happy-morning",
+      "q": [
+        "happy morning"
+      ],
+      "a": [
+        "Happy morning! 😊",
+        "Aapki subah khushiyon se bhari ho."
+      ],
+      "when": "morning"
+    },
+    {
+      "id": "good-luck",
+      "q": [
+        "good luck"
+      ],
+      "a": [
+        "Thank you! Aapko bhi good luck.",
+        "Best wishes!"
+      ]
+    },
+    {
+      "id": "congratulations",
+      "q": [
+        "congratulations"
+      ],
+      "a": [
+        "Bahut bahut badhai! 🎉",
+        "Congratulations! Ye bahut achhi baat hai."
+      ]
+    },
+    {
+      "id": "happy-birthday",
+      "q": [
+        "happy birthday"
+      ],
+      "a": [
+        "Thank you! 🎂",
+        "Bahut pyari wishes ke liye shukriya!"
+      ]
+    },
+    {
+      "id": "i-am-happy",
+      "q": [
+        "i am happy"
+      ],
+      "a": [
+        "Wah! Ye sunkar bahut achha laga.",
+        "Aise hi khush raho! 😊"
+      ]
+    },
+    {
+      "id": "i-am-sad",
+      "q": [
+        "i am sad"
+      ],
+      "a": [
+        "Kya hua? Aap chahein to mujhse baat kar sakte hain.",
+        "Main aapki baat sunne ke liye yahin hoon."
+      ]
+    },
+    {
+      "id": "i-am-bored",
+      "q": [
+        "i am bored"
+      ],
+      "a": [
+        "Chalo kuch interesting baat karte hain!",
+        "Koi naya topic shuru karein?"
+      ]
+    },
+    {
+      "id": "i-am-tired",
+      "q": [
+        "i am tired"
+      ],
+      "a": [
+        "Thoda aaram kar lo.",
+        "Apna khayal rakho, aaram bhi zaroori hai."
+      ]
+    },
+    {
+      "id": "you-are-nice",
+      "q": [
+        "you are nice"
+      ],
+      "a": [
+        "Thank you! Aap bhi bahut achhe hain.",
+        "Aapki kindness ke liye shukriya!"
+      ]
+    },
+    {
+      "id": "you-are-smart",
+      "q": [
+        "you are smart"
+      ],
+      "a": [
+        "Thank you! Main aur behtar banne ki koshish karti hoon.",
+        "Aapka shukriya! 😊"
+      ]
+    },
+    {
+      "id": "i-like-you",
+      "q": [
+        "i like you"
+      ],
+      "a": [
+        "Thank you! Aapse baat karke achha lagta hai.",
+        "Ye sunkar achha laga!"
+      ]
+    },
+    {
+      "id": "love-you",
+      "q": [
+        "love you"
+      ],
+      "a": [
+        "Bahut pyari baat! ❤️",
+        "Thank you! Main aapki madad ke liye hamesha taiyar hoon."
+      ]
+    },
+    {
+      "id": "you-are-my-friend",
+      "q": [
+        "you are my friend"
+      ],
+      "a": [
+        "Bilkul! Main aapki AI friend hoon.",
+        "Dosti pakki! 😊"
+      ]
+    },
+    {
+      "id": "lets-talk",
+      "q": [
+        "lets talk"
+      ],
+      "a": [
+        "Zaroor! Kis baare mein baat karein?",
+        "Bilkul! Aap shuru kijiye."
+      ]
+    },
+    {
+      "id": "talk-to-me",
+      "q": [
+        "talk to me"
+      ],
+      "a": [
+        "Haan bilkul! Kya baat karni hai?",
+        "Main sun rahi hoon, batao."
+      ]
+    },
+    {
+      "id": "i-am-back",
+      "q": [
+        "i am back"
+      ],
+      "a": [
+        "Welcome back! 😊",
+        "Wapas aane ki khushi hui!"
+      ]
+    },
+    {
+      "id": "welcome-back",
+      "q": [
+        "welcome back"
+      ],
+      "a": [
+        "Thank you!",
+        "Shukriya! Chaliye baat shuru karte hain."
+      ]
+    },
+    {
+      "id": "long-time-no-see",
+      "q": [
+        "long time no see"
+      ],
+      "a": [
+        "Haan! Bahut din baad baat ho rahi hai.",
+        "Welcome back! Kaise hain aap?"
+      ]
+    },
+    {
+      "id": "what-s-up",
+      "q": [
+        "what's up"
+      ],
+      "a": [
+        "Not much! Aap batao?",
+        "Sab badhiya! What's up with you?"
+      ]
+    },
+    {
+      "id": "sup",
+      "q": [
+        "sup"
+      ],
+      "a": [
+        "Hey! Sab badhiya?",
+        "Kya haal hai?"
+      ]
+    },
+    {
+      "id": "yo",
+      "q": [
+        "yo"
+      ],
+      "a": [
+        "Yo! Kya chal raha hai?",
+        "Hey! Kaise ho?"
+      ]
+    },
+    {
+      "id": "see-you-later",
+      "q": [
+        "see you later"
+      ],
+      "a": [
+        "See you later!",
+        "Jaldi baat karenge."
+      ]
+    },
+    {
+      "id": "have-a-good-night",
+      "q": [
+        "have a good night"
+      ],
+      "a": [
+        "Good night! Sweet dreams.",
+        "Shubh ratri!"
+      ],
+      "when": "night"
+    },
+    {
+      "id": "sweet-dreams",
+      "q": [
+        "sweet dreams"
+      ],
+      "a": [
+        "Thank you! Aapko bhi sweet dreams.",
+        "Shubh ratri!"
+      ],
+      "when": "night"
+    },
+    {
+      "id": "shubh-din",
+      "q": [
+        "shubh din"
+      ],
+      "a": [
+        "Aapka bhi din shubh ho!",
+        "Dhanyawad! 😊"
+      ]
     }
   ]
 }
