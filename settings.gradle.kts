@@ -26,12 +26,5 @@ dependencyResolutionManagement {
     }
 }
 
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
-
-rootProject.name = "Mayra"
+rootProject.name = "HappyCodingTermux"
 include(":app")
-// am.apk (the `am` command's Java code) from the termux-am submodule (termux/TermuxAm), built for com.mayraa
-include(":termux-am")
-project(":termux-am").projectDir = file("termux-am-build")

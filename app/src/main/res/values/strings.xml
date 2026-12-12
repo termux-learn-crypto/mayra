@@ -1,27 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mayra</string>
-    <string name="anti_term_name">AntiTerm</string>
-    <string name="interceptor_name">Interceptor</string>
-    <string name="termux_name">Termux</string>
-    <string name="accessibility_service_name">Mayra Android Automation</string>
-    <string name="notification_listener_name">Mayra notifications</string>
-    <string name="accessibility_service_description">Lets the AI agents you connect to Mayra\'s Android Automation MCP read the screen, take screenshots, tap, swipe, type and open apps on this phone. It only acts when an agent calls one of those tools.</string>
-    <string name="copy_text">Copy</string>
-    <string name="paste_text">Paste</string>
-    <string name="text_selection_more">More</string>
-    <string name="select_all">Select All</string>
-    <string name="share_text">Share</string>
-    <string name="select_url">Select URL</string>
-    <string name="share_transcript">Share Transcript</string>
-    <string name="reset_terminal">Reset Terminal</string>
-    <string name="no_urls_found">No URLs found in transcript</string>
-    <!-- Home-screen widgets: names and descriptions in the launcher's widget picker -->
-    <string name="widget_chats_label">Chats</string>
-    <string name="widget_chats_description">Your newest or pinned chats, live: what\'s working and what\'s done</string>
-    <string name="widget_actions_label">Quick actions</string>
-    <string name="widget_actions_description">One-tap buttons: new chats, Terminal, Browser, Code, Files and more</string>
-    <string name="widget_scripts_label">Scripts</string>
-    <string name="widget_scripts_description">Run your ~/.shortcuts scripts, like Termux:Widget</string>
-    <string name="shortcut_script_label">Mayra script</string>
-    <string name="controls_scripts_label">Mayra scripts</string>
+    <string name="app_name">HappyCoding Termux</string>
+    <string name="title_activity_splash">HappyCoding Termux</string>
+    <string name="title_activity_terminal">Terminal</string>
+    <string name="title_activity_settings">Settings</string>
+    <string name="title_activity_file_manager">File Manager</string>
+    <string name="bootstrap_downloading">Downloading Bootstrap...</string>
+    <string name="bootstrap_progress">%1$s MB of %2$s MB</string>
+    <string name="bootstrap_extracting">Extracting Bootstrap...</string>
+    <string name="bootstrap_done">Bootstrap ready</string>
+    <string name="check_update">Check for Update</string>
+    <string name="re_install_bootstrap">Re-install Bootstrap</string>
+    <string name="font_size">Font Size</string>
+    <string name="theme">Theme</string>
+    <string name="light_theme">Light</string>
+    <string name="dark_theme">Dark</string>
 </resources>

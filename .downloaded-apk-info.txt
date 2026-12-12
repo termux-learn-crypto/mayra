@@ -1,0 +1,35 @@
+Mayra Latest APK Download Information
+====================================
+
+Source: GitHub Repository - termux-learn-crypto/mayra
+Latest Debug APK Downloaded: yes
+
+Download URL: https://github.com/termux-learn-crypto/mayra/releases/latest/download/mayra-debug.apk
+
+Local Path: /data/user/0/ai.antigem/files/usr/tmp/opencode/mayra-debug.apk
+
+File Size: 8,540,160 bytes (approximately 8.5 MB)
+
+Build Type: Debug build (signed with Mayra debug key)
+Version: Latest release from GitHub Actions
+
+Installation Notes:
+- This is a debug APK, not a Play Store release
+- It installs over older Mayra builds that use the same debug key
+- Mayra = AntiGem ka updated version (ai.antigem → com.mayraa)
+- Requires Android permissions for voice features:
+  - Microphone (voice commands)
+  - Android Automation (accessibility - screen reading, taps, scrolling)
+  - Notification access (reading notifications)
+  - Contacts (call/WhatsApp by name)
+  - Alarms & reminders (voice alarms)
+  - Battery: unrestricted (hands-free with screen off)
+
+Usage:
+- Copy to /sdcard/Download/ and install via file manager
+- Or use: adb install /path/to/mayra-debug.apk
+- First run: grant all requested permissions in Android settings
+
+Verification:
+- File is valid Zip archive (APK structure)
+- Downloaded directly from GitHub releases
